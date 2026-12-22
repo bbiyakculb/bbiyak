@@ -45,26 +45,28 @@ thead th{background:#292138;color:#ebd8ff;font-weight:700}
 @media (max-width:600px) and (orientation:portrait) {
   main{padding-left:8px;padding-right:8px}
   main > .box{padding:8px}
-  #results table th,#results table td{padding:8px 7px;font-size:12px}
-  #results table th:first-child,#results table td:first-child{
-    width:112px;min-width:112px;max-width:112px;
-    padding:7px 6px;white-space:normal;overflow-wrap:anywhere;
-  }
-  #results table td:first-child .itembtn{
-    display:flex;align-items:flex-start;gap:5px;min-width:0;
-    width:100%;max-width:100%;padding:0;font-size:12px;line-height:1.35;
-    white-space:normal;text-align:left;
-  }
-  #results table td:first-child .itembtn > span:last-child{
-    flex:1;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;
-  }
-  #results table td:first-child .iconwrap,
-  #results table td:first-child .thumb{width:27px;height:27px;flex:none}
-  #results table td:first-child .sub{font-size:10px;line-height:1.3;white-space:normal}
+  #mode{display:none}
+  .mobile-equipment-list{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#f8f9fc}
+  .mobile-equipment-card{display:block;width:100%;padding:16px 13px;border:0;border-bottom:1px solid #d9dce5;border-radius:0;background:#fff;color:#182033;text-align:left}
+  .mobile-equipment-card:last-child{border-bottom:0}
+  .mobile-equipment-card:hover{border-color:#d9dce5;background:#fafbff}
+  .mobile-card-head{display:flex;align-items:center;gap:11px;margin:0 4px 12px}
+  .mobile-card-head .iconwrap,.mobile-card-head .thumb{width:62px;height:62px;border-radius:16px;background:#eef3fb;border-color:#b9c9df}
+  .mobile-card-title{display:grid;gap:2px;min-width:0}
+  .mobile-card-title strong{font-size:18px;line-height:1.3;color:#171e2e;white-space:normal;overflow-wrap:anywhere}
+  .mobile-card-title small{font-size:14px;font-weight:700;color:#5d6474}
+  .mobile-chip-list{display:flex;flex-wrap:wrap;gap:5px 6px}
+  .mobile-chip{display:inline-flex;align-items:center;max-width:100%;padding:4px 8px;border-radius:10px;background:#edf0f8;color:#202737;font-size:12px;line-height:1.25;white-space:normal}
+  .mobile-chip b{font-weight:800}
+  .mobile-chip em{font-style:normal;font-weight:800;color:#1266a5}
+  .condition-chip{font-weight:600;color:#555d6d}
+  .extra-chip{background:#f4ecd7;color:#614d18}
 }
 @media (max-width:350px) and (orientation:portrait) {
-  #results table th:first-child,#results table td:first-child{width:98px;min-width:98px;max-width:98px}
-  #results table td:first-child .iconwrap,#results table td:first-child .thumb{width:23px;height:23px}
+  .mobile-equipment-card{padding:13px 10px}
+  .mobile-card-head .iconwrap,.mobile-card-head .thumb{width:54px;height:54px}
+  .mobile-card-title strong{font-size:16px}
+  .mobile-chip{padding:4px 7px;font-size:11px}
 }
 </style></head><body><header><p>삐약 · 테일즈위버</p><h1>장비 정보</h1></header><main>
 <p class="legend">장비명, 부위, 재료 등으로 검색</p>
