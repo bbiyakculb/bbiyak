@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부가옵션 DB · 삐약</title>
+<meta name="description" content="삐약 · 테일즈위버 부가옵션 DB">
+<style>
+:root{color-scheme:dark;--ink:#f3f1ff;--muted:#c0b9d6;--line:#383049;--accent:#d6baff;--panel:#201b2d;--deep:#14101e;--chip:#2c243a;--gold:#efd28f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#302145,transparent 50%),var(--deep);color:var(--ink);font:15px/1.55 system-ui,'Malgun Gothic',sans-serif}
+header,main,footer{max-width:1200px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:28px}header p{margin:0;color:#e2c5ff;font-size:16px}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:#f8efff;line-height:1.35}.legend{font-size:12px;color:var(--muted);margin:0 0 14px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:#181321;border-radius:10px;padding:10px 13px}button{cursor:pointer;transition:.15s}button:hover{border-color:var(--accent)}button.active{background:#493362;border-color:#a58ac5;color:#fff;font-weight:750}button:disabled{cursor:default;opacity:.45}
+.tabs,.toolbar,.pages{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.tabs{margin-bottom:16px}.tabs button{padding:9px 13px}.box{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:15px}.toolbar{margin-bottom:10px}.toolbar input{flex:1;min-width:190px}.toolbar select{min-width:130px}.status{color:var(--muted);font-size:13px;margin:10px 0}.notice{padding:10px 12px;border-left:3px solid var(--gold);background:#2a2233;color:#d8cce7;font-size:12px;margin-bottom:13px}
+.scroll{overflow:auto;scrollbar-color:#8e6cae #251d33}.scroll::-webkit-scrollbar{height:13px;background:#251d33}.scroll::-webkit-scrollbar-thumb{background:#8868a7;border:2px solid #251d33;border-radius:12px}table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content}th,td{padding:11px;border-top:1px solid var(--line);border-right:1px solid #342b43;text-align:left;vertical-align:middle}th:last-child,td:last-child{border-right:0}thead th{background:#292138;color:#ebd8ff;font-size:13px}.slot{font-weight:800;color:#f8efff}.slot.common{color:var(--gold)}.grade{font-weight:800;white-space:nowrap}.g0{color:#c5bdcf}.g1{color:#75cf97}.g2{color:#73aff4}.g3{color:#e7a6ff}.effect{min-width:360px;max-width:650px;white-space:normal}.scroll-name{display:block;margin-top:4px;color:var(--accent);font-size:12px}.tag{display:inline-block;margin-left:5px;padding:1px 6px;border:1px solid #604c79;border-radius:8px;background:#3b304c;color:#efd7ff;font-size:10px}.level,.category{font-variant-numeric:tabular-nums;text-align:center}.pages{justify-content:center;margin-top:14px}.pages span{min-width:58px;text-align:center;color:var(--muted)}.empty{padding:35px;text-align:center;color:var(--muted)}.mobile-list{display:none}footer{border-top:1px solid rgba(192,185,214,.22);margin-top:28px;padding-top:20px;padding-bottom:30px;color:var(--muted);font-size:13px}
+.admin-buttons{display:flex;gap:7px;flex-wrap:wrap}.admin-actions{display:flex;gap:5px;margin-top:6px}.admin-actions button{padding:3px 7px;font-size:10px}.admin-actions button:last-child{color:#f0a1aa}.editor{width:min(650px,96vw);max-height:92vh;overflow:auto;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.editor::backdrop{background:#000b}.editor form{display:grid;gap:12px}.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.editor label{display:grid;gap:4px;color:var(--muted);font-size:12px}.editor input,.editor select,.editor textarea{width:100%}.editor textarea{min-height:100px;resize:vertical}.editor-actions{display:flex;gap:7px;justify-content:flex-end}.editor-error{margin-right:auto;color:#f4a2aa}
+@media(max-width:700px){header,main,footer{padding-left:14px;padding-right:14px}.tabs button{padding:8px 10px;font-size:13px}.box{padding:10px}}
+@media(max-width:600px) and (orientation:portrait){main{padding-left:8px;padding-right:8px}.desktop-table{display:none}.mobile-list{display:grid;overflow:hidden;border:1px solid var(--line);border-radius:16px}.mobile-card{padding:14px 12px;border-bottom:1px solid #3b324b;background:var(--panel)}.mobile-card:last-child{border-bottom:0}.mobile-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}.mobile-top strong{margin-right:auto;font-size:16px}.mobile-grade{font-size:12px}.mobile-effect{color:#f4eff9;font-weight:700;line-height:1.5}.mobile-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.mobile-chip{padding:3px 7px;border:1px solid #413653;border-radius:9px;background:var(--chip);color:var(--muted);font-size:11px}.mobile-scroll{display:block;margin-top:8px;color:var(--accent);font-size:11px}.toolbar select{min-width:110px;flex:1}.toolbar input{min-width:100%;order:3}}
+@media(max-width:600px){.editor-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><p>삐약 · 테일즈위버</p><h1>부가옵션 DB</h1></header>
+<main>
+<p class="legend">부위, 등급, 옵션 효과로 검색</p>
+<nav class="tabs" id="slots" aria-label="장비 부위"></nav>
+<section class="box">
+<div class="toolbar"><select id="grade" aria-label="등급"></select><select id="kind" aria-label="구분"></select><input id="search" type="search" placeholder="옵션 효과, 스크롤명 등으로 검색"><span class="admin-buttons"><button id="addItem" hidden disabled>추가</button><button id="backup" hidden disabled>백업</button><button id="restore" hidden disabled>복원</button><input id="restoreFile" type="file" accept=".json" hidden></span></div>
+<div class="status" id="count"></div>
+<div class="notice">공통 옵션은 모든 부위에 적용됩니다. 한 장비에 같은 카테고리 옵션은 중복되지 않으며 카테고리 0은 예외입니다. 범위 수치는 동일한 확률로 정해집니다.</div>
+<div id="results"></div>
+<div class="pages"><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></div>
+</section>
+</main>
+<footer>출처 : 이미지 저작권은 '(주)넥슨코리아'에 있으며, 요청시 즉시 삭제</footer>
+<dialog id="editor" class="editor"><h2 id="editorTitle">부가옵션 추가</h2><form id="editorForm"><div class="editor-grid"><label>부위 *<select id="edSlot"></select></label><label>등급 *<select id="edGrade"></select></label><label>구분 *<select id="edKind"><option>일반</option><option>스크롤</option></select></label><label>장비 레벨 *<input id="edLevel" required placeholder="예: 1~310"></label><label>카테고리 *<input id="edCategory" required placeholder="예: 0"></label><label>스크롤명<input id="edScrollName" placeholder="스크롤인 경우 입력"></label></div><label>옵션 효과 *<textarea id="edEffect" required></textarea></label><div class="editor-actions"><span id="editorError" class="editor-error"></span><button type="button" id="cancelEdit">취소</button><button type="submit">저장</button></div></form></dialog>
+<script src="bonus-data.js"></script>
+<script src="bonus-app.js"></script>
+<script src="bonus-admin.js"></script>
+</body>
+</html>
