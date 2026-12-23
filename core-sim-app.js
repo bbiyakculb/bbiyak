@@ -5,7 +5,12 @@ $('choices').innerHTML=[['머큐리얼/어비스','이클립스/루비코나'],[
 for(let i=0;i<=24;i++)for(const id of ['start','end'])$(id).add(new Option(stage(i),i));
 $('end').value=24;
 let c,list,cores,expected,total,random;
+function icon(label){
+ const key=label.replace('코어 ','');
+ return ['가루','결정'].includes(key)?'<img class="material" src="images/코어'+key+'.png" alt="">'+label:label;
+}
 function table(head,rows){
+ head=head.map(icon);
  return '<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
 function setup(){
@@ -27,13 +32,26 @@ function card(name,r,n){
  return '<article><h3>'+name+'</h3>'+metrics.map(([k,label,u])=>{
  const diff=+(r[k]-expected[k]*n).toFixed(2);
  const val=u==='만 시드'?money(r[k]):fmt(r[k])+u;
- return '<div class="row"><span>'+label+'</span><b>'+val+'</b>'+(random?'<small class="'+(diff>0?'plus':'minus')+'">평균 대비 '+(diff>0?'+':'')+fmt(diff)+u+'</small>':'')+'</div>';
+ return '<div class="row"><span>'+icon(label)+'</span><b>'+val+'</b>'+(random?'<small class="'+(diff>0?'plus':'minus')+'">평균 대비 '+(diff>0?'+':'')+fmt(diff)+u+'</small>':'')+'</div>';
  }).join('')+'</article>';
 }
 function render(){
  const i=+$('pick').value,r=cores[i];
  $('cards').innerHTML=card(random?'코어 '+(i+1)+'번':'코어 1개',r,1)+card('코어 6개 전체',total,6);
  $('rows').innerHTML=table(['도달 단계','확률','시도','가루','결정',c.elso?'강화 (엘소)':'강화 (만 시드)',...(c.price?['상자·분해 (만 시드)']:[]),...(!c.elso&&c.price?['합계 (만 시드)']:[])],r.rows.map(s=>[stage(s.i),fmt(s.p*100)+'%',fmt(s.tries),fmt(s.dust),fmt(s.gem),fmt(s.fee),...(c.price?[fmt(s.box)]:[]),...(!c.elso&&c.price?[fmt(s.seed)]:[])]));
+}
+function distribution({place,mean,score,bins,selected,tied}){
+ const peak=Math.max(...bins);
+ const cost=v=>c.elso?fmt(v)+' 엘소':money(v);
+ const bars=bins.map((count,i)=>{
+  const height=count?Math.max(3,100*count/peak):0;
+  return '<i class="'+(i===selected?'mine':i<selected?'before':'after')+'" style="height:'+height+'%" title="'+fmt(count)+'명"></i>';
+ }).join('');
+ return '<div class="flex"><b>운 순위 · 10,000명 중 <strong>'+fmt(place)+'등</strong> '+(tied?'(모두 동점)':'(상위 '+(place/100).toFixed(2)+'%)')+'</b><small>코어 6개 합산 · '+(c.elso?'엘소 강화 비용':'총 시드 비용')+' 기준</small></div>'+
+ '<div class="axis"><span>운 좋음</span><span>평균</span><span>운 나쁨</span></div>'+
+ '<div class="bars" role="img" aria-label="비용 분포 41구간 중 내 위치 '+(selected+1)+'번째, 같은 구간 '+fmt(bins[selected])+'명">'+bars+'</div>'+
+ '<div class="flex legend"><strong>◆ 내 비용 '+cost(score)+'</strong><span>┆ 평균 '+cost(mean)+'</span></div>'+
+ '<small>막대가 높을수록 해당 비용 구간에 사람이 많습니다. 비용이 낮을수록 순위가 높고 동점은 같은 순위입니다.</small>';
 }
 function execute(sim){
  setup();if($('sim').disabled)return;
@@ -48,7 +66,7 @@ function execute(sim){
  $('luck').hidden=!sim;
  if(sim){
  const r=rank(list,c,total);
- $('luck').innerHTML='<b>운 순위 추정 · 10,000명 중 '+fmt(r)+'등</b><progress max="10000" value="'+(10001-r)+'"></progress><small>6개 합산 '+(c.elso?'엘소 강화 비용':'총 시드 비용')+'이 적을수록 높은 순위입니다. 동점은 같은 순위로 봅니다.</small>';
+ $('luck').innerHTML=distribution(r);
  }
  render();$('output').hidden=$('detail').hidden=false;
 }

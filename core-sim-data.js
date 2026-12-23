@@ -31,10 +31,17 @@ function rank(list,c,actual){
  let less=0;
  const costs=list.map(s=>s.fee+(c.elso?0:s.dust*c.price));
  const score=c.elso?actual.fee:actual.seed;
+ const values=[score];
  for(let n=0;n<9999;n++){
   let cost=0;
   for(let j=0;j<6;j++)for(let i=0;i<list.length;i++)cost+=draw(list[i])*costs[i];
-  if(cost<score-1e-6)less++;
+  values.push(cost);
+  if(cost<score-Math.max(1e-6,score*1e-13))less++;
  }
- return less+1;
+ const mean=values.reduce((a,b)=>a+b,0)/values.length;
+ const radius=Math.max(mean-Math.min(...values),Math.max(...values)-mean);
+ const bins=Array(41).fill(0);
+ const index=v=>radius<1e-6?20:Math.max(0,Math.min(40,Math.round(20+20*(v-mean)/radius)));
+ for(const v of values)bins[index(v)]++;
+ return {place:less+1,mean,score,bins,selected:index(score),tied:radius<1e-6};
 }
