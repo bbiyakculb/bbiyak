@@ -1,0 +1,45 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>에타 계산기 · 삐약</title><meta property="og:title" content="에타 계산기 · 삐약"><meta property="og:description" content="목표 레벨까지 남은 일수와 에타 재료, 필요 TP를 확인하세요.">
+<style>
+:root{color-scheme:dark;--line:#493958;--muted:#c1b4d1;--gold:#f6d68b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#302145,transparent 50%),#14101e;color:#f4eff9;font:15px/1.55 system-ui,'Malgun Gothic',sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1200px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:28px}header p{margin:0;color:#e2c5ff;font-size:16px}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:#f8efff;line-height:1.35}
+
+main{display:grid;grid-template-columns:2fr 3fr;gap:16px;align-items:start;padding-bottom:32px}
+section,details{background:#211a2de8;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+section+section,details{margin-top:14px}h2,summary{margin:0;font-size:18px;font-weight:750}
+label,button,summary{cursor:pointer}button,input{font:inherit;color:inherit;accent-color:#c9a3ff}
+.levels,.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+small,.levels,label span,#caption,.line span{color:var(--muted);font-size:13px}
+button,input[type=number]{background:#171120;border:1px solid #59446e;border-radius:10px;text-align:center;width:100%;min-width:0;padding:10px 0}
+input[type=number]{display:block;margin-top:5px;font-size:21px;color:white;font-weight:750}
+.quick{grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px}
+button:hover,button[aria-pressed=true]{background:#50366d;border-color:#bc94f4;color:#fff}
+small{display:block;margin-top:12px}#sources label,.line,.flex,.part{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#sources label{background:#181221;border:1px solid transparent;border-radius:10px;padding:11px 9px;margin-top:7px;flex-wrap:wrap}
+#sources label:has(:checked){border-color:#79599d;background:#342544}
+input[type=checkbox]{vertical-align:middle;width:18px;height:18px;margin:0 8px 2px 0}
+#sources label span{color:var(--gold)}#hero{background:linear-gradient(125deg,#402958,#21192e);border:1px solid #79549a;border-radius:12px;padding:16px}
+#days{font-size:clamp(28px,4vw,40px);color:var(--gold);line-height:1.25;display:block;margin:6px 0}
+#tp{color:#ebd6ff;font-size:14px}#stack{display:flex;height:10px;overflow:hidden;border-radius:8px;margin-top:14px;gap:2px}
+.part,.line{padding:11px 0;border-bottom:1px solid #ffffff14}.part small{margin:2px 0 0}.part b{text-align:right;white-space:nowrap}.part b small{font-weight:400}
+img{width:23px;height:23px;object-fit:contain;vertical-align:middle;image-rendering:pixelated;margin-right:8px}
+#result h2{margin-top:20px}#hero h2{margin:0 0 5px}#caption{margin-top:8px}
+#notice,#error{color:var(--gold);margin-top:8px}#notice:empty,#error:empty{display:none}
+.line span{font-size:15px;color:#e5daee}summary{font-size:15px}details div{overflow:auto}table{width:100%;font-size:13px;text-align:right;border-collapse:collapse;white-space:nowrap}td,th{padding:8px 4px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+[hidden]{display:none!important}
+@media(max-width:850px){main{grid-template-columns:1fr}header,main{padding-inline:14px}section,details{padding:14px}#sources label{padding:8px}#hero{padding:13px}.part small{font-size:12px}body{font-size:14px}}
+</style></head><body>
+<header><p>삐약 · 테일즈위버</p><h1>에타 계산기</h1></header>
+<main><div id="settings"><section><h2>에타 레벨</h2>
+<div class="levels"><label>현재 에타 레벨<input id="start" type="number" min="1" max="100" value="1" inputmode="numeric"></label>
+<label>목표 에타 레벨<input id="end" type="number" min="1" max="100" value="100" inputmode="numeric"></label></div>
+<small>목표 바로 고르기</small><div class="quick"><button type="button" id="q21">21</button><button type="button" id="q41">41</button><button type="button" id="q61">61</button><button type="button" id="q81">81</button><button type="button" id="q91">91</button><button type="button" id="q100">100</button></div>
+<div id="error" role="alert"></div></section>
+<section><h2>획득처</h2><div id="sources"></div>
+<details><summary>획득처별 하루 수량</summary><div id="daily"></div></details></section></div>
+<section id="result"><div id="hero" aria-live="polite"><h2 id="range"></h2><div id="caption"></div><strong id="days"></strong><div id="tp"></div><div id="stack"></div></div>
+<div id="notice"></div><div id="parts"></div><h2>누적 필요 재료</h2><div id="items"></div>
+<small>루이나 라피스, 루이나 젬마, 제네로 젬마를 모으는 일수만 계산합니다. 재료별 일수를 올림한 뒤 합산하며, 다른 재료를 준비하는 시간은 별도입니다.</small></section></main>
+<script src="eta-calc-data.js"></script><script src="eta-calc-app.js"></script></body></html>
