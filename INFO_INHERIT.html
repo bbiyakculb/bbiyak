@@ -6,8 +6,8 @@
   <title>삐약 테일즈위버 · 상속서 계산기</title>
   <style>
     :root{color-scheme:dark;--bg:#15101e;--panel:#1d1729;--panel2:#251d35;--line:#403451;--text:#f2eff8;--muted:#aaa1b7;--gold:#f3d47c;--purple:#a783e5;--blue:#77b7ff;--red:#ff8f9b;--green:#8fe0b2}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(ellipse at 85% 0,#3b294f 0,transparent 52%),var(--bg)}
-    button,input{font:inherit}button{cursor:pointer}.wrap{width:min(900px,calc(100% - 28px));margin:auto}header{border-bottom:1px solid var(--line);background:#191425cc;backdrop-filter:blur(8px)}header .wrap{min-height:62px;display:flex;align-items:center}.brand{font-weight:800;color:var(--gold)}main{padding:28px 0 46px}h1{font-size:clamp(27px,5vw,40px);margin:0 0 5px}.subtitle{margin:0 0 22px;color:var(--muted)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;color:var(--text);background:radial-gradient(ellipse at 80% 0,#302145,transparent 50%),#14101e}
+    button,input{font:inherit}button{cursor:pointer}header,footer{max-width:1200px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:28px;border:0;background:transparent}header p{margin:0;color:#e2c5ff;font-size:16px}header h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:#f8efff;line-height:1.35}.wrap{width:min(900px,calc(100% - 28px));margin:auto}main{padding:0 0 46px}.subtitle{margin:0 0 22px;color:var(--muted)}
     .card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#21192f,#181420);box-shadow:0 14px 40px #09050d55;padding:20px;margin-bottom:16px}.section-title{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:19px}.num{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#6e4ca1;color:#fff;font-weight:900}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:grid;gap:7px}.field span,.label{color:#d5cfdf;font-weight:700}input[type=number]{width:100%;border:1px solid #58476d;border-radius:11px;background:#120f19;color:#fff;padding:12px 13px;outline:none}input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a783e529}
     .total{margin-top:14px;border-radius:12px;background:#110d18;padding:13px 15px;display:flex;justify-content:space-between}.total strong{color:var(--gold);font-size:19px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.choice{position:relative}.choice input{position:absolute;opacity:0}.choice span{display:grid;place-items:center;min-height:48px;padding:8px;text-align:center;border:1px solid #55446a;border-radius:12px;background:#17121f;color:#cfc7da;font-weight:750}.choice input:checked+span{border-color:#b596ef;background:#3b2954;color:#fff;box-shadow:0 0 0 2px #ad8ce638}
@@ -17,13 +17,13 @@
     .formula h2{font-size:20px;margin:0 0 12px}.formula h3{font-size:16px;margin:18px 0 7px;color:var(--gold)}.formula p{margin:8px 0;color:#c3bacd}.formula ul{margin:7px 0;padding-left:22px;color:#c3bacd}.actions{display:flex;flex-wrap:wrap;gap:9px}.btn{border:1px solid #6b5487;border-radius:10px;background:#2e2140;color:#fff;padding:9px 13px;font-weight:750}.btn:hover{background:#3d2c55}.btn.secondary{background:#191420;color:#cfc6da}
     dialog{width:min(610px,calc(100% - 28px));max-height:82vh;border:1px solid #66517f;border-radius:18px;background:#1c1627;color:var(--text);padding:0;box-shadow:0 30px 90px #000a}dialog::backdrop{background:#09050dbd}.dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:#21192e;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:19px;margin:0}.close{border:0;background:transparent;color:#ddd;font-size:25px}.excluded{columns:2;column-gap:28px;padding:10px 38px 22px}.excluded li{break-inside:avoid;margin:7px 0}
     footer{padding:0 0 30px;text-align:center;color:#91879f;font-size:13px}
-    @media(max-width:620px){main{padding-top:20px}.card{padding:16px;border-radius:15px}.grid{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.choice span{min-height:43px}.result-main{align-items:center}.excluded{columns:1}.transfer{overflow-x:auto}.transfer table{min-width:430px}}
+    @media(max-width:700px){header,footer{padding-left:14px;padding-right:14px}}
+    @media(max-width:620px){.card{padding:16px;border-radius:15px}.grid{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.choice span{min-height:43px}.result-main{align-items:center}.excluded{columns:1}.transfer{overflow-x:auto}.transfer table{min-width:430px}}
   </style>
 </head>
 <body>
-  <header><div class="wrap"><div class="brand">삐약 · 테일즈위버</div></div></header>
+  <header><p>삐약 · 테일즈위버</p><h1>상속서 계산기</h1></header>
   <main class="wrap">
-    <h1>상속서 계산기</h1>
     <p class="subtitle">인챈트 수치와 인크립트 횟수로 필요한 상속 주문서를 계산합니다.</p>
 
     <section class="card">
