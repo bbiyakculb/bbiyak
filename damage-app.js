@@ -60,7 +60,42 @@ const names8=['공격 피해량','계열 공격력','추가 피해량','시에�
 const drugs=['눈사람 특제 포션','일루미네이션 축제 음료','이자벨 대미지','특선 대미지','전투의 묘약','改-각성','클럽 Type-P','탐험 공격력','테일즈위버의 기운','괴력의 햄','이벤트'];
 const levels=[0,5,10,15,20,25,28,31,34,37,40],range=n=>Array.from({length:n},(_,i)=>i);
 const rows=range(15),cols=range(4),key=(i,j)=>'v'+i+'_'+j,sk=s=>D.skills[s.char][s.type];
-function applySkill(s){[s.rate,s.crit,s.hits]=sk(s).skills[s.skill].slice(1)}
+const locked=new Set(['v10_1','v10_3','v11_1','v11_3','v13_0','v13_2','v14_1','v14_3']);
+const skillKeys=['rate','crit','hits'];
+// Keep the original preset order for v1 save files. Skip descriptions and patch history.
+function lookupSkill(char,type,name){
+ const dbSkills=typeof SKILLS==='undefined'?[]:SKILLS[char]||[];
+ for(const entry of dbSkills){
+  if(norm(entry.n)!==norm(name))continue;
+  for(const table of entry.b){
+   if(!Array.isArray(table)||table.length<2)continue;
+   const headers=table[0].map(norm);
+   const power=headers.findIndex(h=>h===norm(weights[type][8])+'위력(%)');
+   const indexes=[power<0?headers.indexOf('위력(%)'):power,headers.indexOf('크리티컬배율(%)'),headers.indexOf('타격횟수')];
+   if(indexes.includes(-1))continue;
+   const values=indexes.map(i=>Number(String(table.at(-1)[i]).replace(/[,％%\s]/g,'')));
+   if(values.every(v=>Number.isFinite(v)&&v>0))return values;
+  }
+ }
+ return null;
+}
+for(const [c,types] of Object.entries(D.skills)){
+ for(const [type,group] of Object.entries(types)){
+  group.live=group.skills.map(([name])=>lookupSkill(c,type,name));
+ }
+}
+function skillValues(p){return sk(p).live[p.skill]||sk(p).skills[p.skill].slice(1)}
+function applySkill(p){skillKeys.forEach((k,i)=>{p[k]=skillValues(p)[i];p['manual'+i]=0})}
+function refreshLoaded(p,old){
+ const original=sk(p).skills[p.skill].slice(1),current=skillValues(p);
+ skillKeys.forEach((k,i)=>{
+  const manual=old['manual'+i]??(old[k]!=null&&old[k]!==original[i]);
+  p['manual'+i]=+!!manual;
+  p[k]=manual&&old[k]!=null?old[k]:current[i];
+ });
+ for(const k of locked)p[k]=0;
+}
+
 function fresh(char='나야트레이',type=Object.keys(D.skills[char])[0]){
  const s={char,type,skill:0,eta:1,attr:210,field:0,enemy:120,common:50,series:25};
  rows.forEach(i=>{s['use'+i]=1;cols.forEach(j=>s[key(i,j)]=0)});
@@ -82,7 +117,7 @@ function compute(s,field=s.field,ignore=0){
  sk(s).ch.forEach((name,i)=>{if(n('ch'+i))D.effects[name]?.forEach((v,j)=>m[j]+=v)});
  const parts=rows.map(i=>{
  if(!n('use'+i)||i===13&&f[2].includes('코어 제외'))return 0;
- let e=db.get(n('g'+i)),v=cols.map(j=>n(key(i,j)));v[0]+=n('ability'+i);
+ let e=db.get(n('g'+i)),v=cols.map(j=>locked.has(key(i,j))?0:n(key(i,j)));if([0,6,10].includes(i))v[0]+=n('ability'+i);
  for(let j=0;j<2;j++)m[j]+=parseFloat(e?.extraStats?.[names8[j]])||0;
  m[3]+=n('si'+i);if(i===13)m[5]+=n('coreEnd');
  return sum(v.map((x,j)=>{a[j]+=x;return x*w[j]}))
@@ -104,6 +139,7 @@ let presets=[fresh(),fresh(),fresh()],index=0,s=presets[0];
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const fieldName=f=>[f[0],f[1]].filter(Boolean).join(' · ');
 function inp(k,label,max=9999,min=0,step=1){
+ if(locked.has(k))return '<label>'+label+'<input type="number" disabled data-k="'+k+'" value="0" title="적용되지 않는 항목"></label>';
  return '<label>'+label+'<input type="number" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(Number(s[k])||0)+'"></label>'
 }
 const check=(k,l)=>'<label><input type="checkbox" data-k="'+k+'" '+(s[k]?'checked':'')+'>'+l+'</label>';
@@ -122,7 +158,7 @@ function render(){
  $('tabs').innerHTML=presets.map((_,i)=>'<button class="'+(i===index?'active':'')+'" data-tab="'+i+'">세팅 '+(i+1)+'</button>').join('')+'<button id="copy">다음 칸에 복사</button><button id="demo">아페 어려움 예시</button><button id="reset">초기화</button>';
  $('panel').innerHTML='<section><div class="line"><h2>캐릭터와 스킬</h2><img id="face" src="images/'+s.char+'.png" alt=""></div>'+
  grid(select('char','캐릭터',pairs(D.skills)),select('type','공격 타입',pairs(D.skills[s.char])),select('skill','스킬 프리셋',sk(s).skills.map(a=>a[0])),inp('rate','스킬 배율 (%)',100000,0,.01),inp('crit','크리 배율 (%)',9999,0,.01),inp('hits','타수',1000,1),inp('extra','무기 추가 대미지',1e10),inp('eta','에타 레벨',100,1),inp('attr','속성 값'))+
- '<div class="extras">'+check('combo','콤보')+check('noCrit','비치명타')+'</div></section>'+
+ '<div class="line"><span id="skillSource"></span><button type="button" id="skillReset">스킬 기본값 적용</button></div><div class="extras">'+check('combo','콤보')+check('noCrit','비치명타')+'</div></section>'+
  '<section><h2>대상 선택</h2>'+select('field','',D.fields.map(fieldName))+'<p class="muted">'+D.fields[s.field][2]+'</p>'+
  fold('속성 및 최종 계수 보정',grid(inp('enemy','적 속성 추정값'),inp('attrManual','속성 배율 (0 자동)',10,0,.01),inp('offset','최종 계수 가감',1e6,-1e6))+'<small>최종 계수는 기본 계수의 약 1.2배로 계산합니다. 원본과 차이가 있으면 가감값으로 조정하세요.</small>')+'</section>'+
  '<section><h2>능력치</h2>'+grid(inp('main',w[8]),inp('sub',w[9]),inp('dex','DEX'))+'<p id="stats"></p>'+
@@ -138,6 +174,7 @@ function render(){
  update()
 }
 function update(){
+ $('skillSource').textContent=(sk(s).live[s.skill]?'스킬 DB 연동':'스킬 DB 미연결 · 기존 프리셋 적용')+(skillKeys.some((k,i)=>s['manual'+i])?' · 직접 수정됨':'');
  let r=compute(s),w=weights[s.type],f=D.fields[s.field];
  $('stats').textContent=w[8]+' '+fmt(r.stats[0])+' / '+w[9]+' '+fmt(r.stats[1])+' / DEX '+fmt(r.stats[2]);
  rows.forEach(i=>$('part'+i).textContent=fmt(r.parts[i]));
@@ -163,10 +200,19 @@ $('tabs').onclick=e=>{
  if(t.id==='reset'&&confirm('현재 세팅을 초기화할까요?'))switchTo(index,fresh(s.char,s.type))
 };
 function number(el){let x=Math.max(+el.min,Math.min(+el.max,Number(el.value)||0));return el.step==='1'||!el.step?Math.floor(x):x}
-$('panel').oninput=e=>{let t=e.target;if(t.type==='number'){s[t.dataset.k]=number(t);update()}};
+$('panel').onclick=e=>{if(e.target.id==='skillReset'){applySkill(s);render()}};
+function editNumber(t){
+ const k=t.dataset.k;
+ if(locked.has(k))return 0;
+ s[k]=number(t);
+ const i=skillKeys.indexOf(k);
+ if(i>=0)s['manual'+i]=+(s[k]!==skillValues(s)[i]);
+ return s[k]
+}
+$('panel').oninput=e=>{let t=e.target;if(t.type==='number'){editNumber(t);update()}};
 $('panel').onchange=e=>{
  let t=e.target,k=t.dataset.k;if(!k)return;
- if(t.type==='number'){t.value=s[k]=number(t);update();return}
+ if(t.type==='number'){t.value=editNumber(t);update();return}
  if(k==='char'||k==='type'){
  let p={...s,char:k==='char'?t.value:s.char,type:k==='type'?t.value:Object.keys(D.skills[t.value])[0],skill:0};
  applySkill(p);for(let a of Object.keys(p))if(/^ch\d+$/.test(a))delete p[a];
@@ -192,7 +238,7 @@ function readSave(o){
  return o.presets.map(p=>{
  if(typeof p.char!=='string'||typeof p.type!=='string'||!Object.hasOwn(D.skills,p.char)||!Object.hasOwn(D.skills[p.char],p.type)||!Number.isInteger(p.skill)||!sk(p).skills[p.skill]||!Number.isInteger(p.field)||!D.fields[p.field]||!Number.isInteger(p.eta)||p.eta<1||p.eta>100||!levels.hasOwnProperty(p.sniper??0))throw Error();
  for(const [k,v] of Object.entries(p))if(!['char','type'].includes(k)&&(!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(k)||!Number.isFinite(v)||Math.abs(v)>1e10))throw Error();
- let q={...fresh(p.char,p.type),...p};for(let i of rows)if(!db.has(q['g'+i]))q['g'+i]=0;return q
+ let q={...fresh(p.char,p.type),...p};refreshLoaded(q,p);for(let i of rows)if(!db.has(q['g'+i]))q['g'+i]=0;return q
  })
 }
 $('file').onchange=async e=>{
