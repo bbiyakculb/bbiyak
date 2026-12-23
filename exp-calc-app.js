@@ -4,7 +4,7 @@ $('areas').innerHTML=grounds.map(([name],i)=>'<button id="g'+i+'">'+name+'</butt
 grounds.forEach((_,i)=>$('g'+i).onclick=()=>{area=i;update()});
 function option(i){
  const [name,v,file]=buffs[i],custom=Array.isArray(v);
- const img=file?'<img src="images/Exp/'+file+'.png" alt="">':'';
+ const img=file?'<img src="images/'+file+'.png" alt="">':'';
  const effect=custom?'입력':i<3?'×'+v:'+'+v+'%';
  const field=custom?'<div class="field" id="f'+i+'" hidden><input type="number" inputmode="numeric" id="v'+i+'" min="'+v[0]+'" max="'+v[1]+'" placeholder="'+v.join('~')+'" aria-label="'+name+' 증가율"> %</div>':'';
  return '<div class="buff" id="box'+i+'"><label><input type="checkbox" id="b'+i+'">'+img+'<span>'+name+'</span><b>'+effect+'</b></label>'+field+'<small id="why'+i+'" hidden></small></div>';
@@ -40,7 +40,6 @@ function update(){
  $('notice').textContent=issues.join(' · ');
  $('caption').textContent=base?'획득 경험치':'전체 배율';
  $('value').textContent=out;
- $('mini').textContent=base?out+' EXP':out;
  $('base').textContent=base?'기본 '+fmt(base)+' · 추가 +'+fmt(earned-base):'기본 경험치 미설정';
  $('summary').innerHTML=row('켠 버프',on.length+'개')+row('일반 경험치 배율','+'+fmt(sum)+'%')+row('전체 배율',total);
  $('steps').innerHTML=row('기본 경험치',base?fmt(base):'–')+on.filter(i=>i<3).map(i=>row(buffs[i][0],'×'+buffs[i][1])).join('')+row('일반 버프 합산','×'+(1+sum/100).toFixed(2))+row($('caption').textContent,out);

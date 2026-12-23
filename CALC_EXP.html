@@ -24,8 +24,8 @@ img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}.buff b{
 #value{font-size:clamp(25px,3vw,36px);display:block;overflow-wrap:anywhere;color:var(--gold)}
 .row{border-bottom:1px solid #ffffff17;padding:10px 0;font-size:14px}.row b{overflow-wrap:anywhere;text-align:right}
 #selected{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}#selected button{padding:5px 8px;font-size:12px;background:#39274f}
-#notice{color:var(--gold)}#mobile{display:none}[hidden]{display:none!important}
-@media(max-width:900px){main{grid-template-columns:1fr}aside{position:static;scroll-margin-top:10px}body{padding-bottom:68px}#mobile{display:flex;position:fixed;bottom:0;left:0;width:100%;background:#382449;border-top:1px solid #986abf;padding:12px 16px calc(12px + env(safe-area-inset-bottom));color:white;text-decoration:none;justify-content:space-between;gap:8px}#mobile b{color:var(--gold)}}
+#notice{color:var(--gold)}[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{position:static}}
 @media(max-width:640px){header,main,footer{padding-inline:13px}section,aside{padding:13px}.group{grid-template-columns:1fr}.buff label{min-height:43px;padding:8px 10px}#areas button{font-size:13px;padding:10px 2px}h1{font-size:clamp(25px,7vw,36px)}}
 </style></head><body>
 <header><p>삐약 · 테일즈위버</p><h1>경험치 버프 계산기</h1></header>
@@ -33,6 +33,5 @@ img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}.buff b{
 <section><div class="flex"><h2>버프 선택</h2><button id="reset">버프 초기화</button></div><small>함께 사용할 수 없는 버프는 잠깁니다.</small><div id="list"></div></section></div>
 <aside id="result"><h2>계산 결과</h2><div id="hero" aria-live="polite"><small id="caption"></small><strong id="value"></strong><small id="base"></small></div>
 <small id="notice"></small><div id="summary"></div><h3>계산 과정</h3><div id="steps"></div><div id="selected"></div></aside></main>
-<a id="mobile" href="#result"><span>계산 결과 보기 ↑</span><b id="mini"></b></a>
 <footer>출처 : 이미지 저작권은 '(주)넥슨코리아'에 있으며, 요청시 즉시 삭제</footer>
 <script src="exp-calc-data.js"></script><script src="exp-calc-app.js"></script></body></html>
