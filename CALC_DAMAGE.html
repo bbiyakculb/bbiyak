@@ -24,15 +24,573 @@ aside hr{border:0;border-top:1px solid var(--line);margin:14px 0}aside details{m
 .row label:has(:disabled){cursor:not-allowed;color:var(--bbv2-fg-a59aad,#a59aad)}
 #process{font-size:14px}#result h3{color:var(--bbv2-fg-dec2ff,#dec2ff)}#skillSource{color:var(--muted);font-size:13px}
 .extras{margin-left:0;flex-wrap:wrap}
+
+/* 좌우 두 카드씩 정렬. */
+.calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#panel{display:contents}
+.calc-inputs>.save-panel,#panel>section,#panel>details{margin-bottom:0;min-width:0;grid-column:1/-1}
+.calc-inputs>.save-panel{grid-column:1;grid-row:1}
+#panel>.target-panel{grid-column:1;grid-row:2}
+#panel>section:has(select[data-k="field"]){grid-column:1;grid-row:2}
+#panel>.character-panel{grid-column:2;grid-row:2}
+#panel>section:has(#face){grid-column:2;grid-row:2}
+#panel>.stats-panel{grid-column:2;grid-row:1}
+#panel>section:has(#stats){grid-column:2;grid-row:1}
+.save-panel,#panel>.target-panel,#panel>.character-panel,#panel>.stats-panel{height:auto}
+#panel>.character-panel{align-self:stretch}
+.save-panel .line{justify-content:flex-start}
+.save-panel #tabs{gap:5px}
+.save-panel>div:first-child{justify-content:space-between}
+.save-panel button{white-space:normal;padding:7px 8px}
+.target-panel .grid,.character-panel .grid,.stats-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.character-panel .grid>label:nth-child(3){grid-column:1/-1}
+.target-panel details,.stats-panel details{margin:10px 0 0;padding:10px}
+.target-panel summary,.stats-panel summary{font-size:16px}
+summary .fold-hint{float:right;font-size:11px;font-weight:400;color:var(--muted);margin:2px 0 0 5px;white-space:nowrap}
+.stats-panel .cards{grid-template-columns:1fr;gap:5px}
+.stats-panel .cards label{min-width:0;overflow-wrap:anywhere}
+#closeResult,#resultBackdrop{display:none}
+#bar{display:none}
+@media(max-width:1030px){
+ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+ .calc-inputs{margin-bottom:14px}
+ #bar{display:flex;position:fixed;inset:auto 0 0;z-index:12;align-items:center;justify-content:space-between;gap:8px;min-height:55px;width:100%;max-width:none;border:0;border-top:1px solid var(--bbv2-border-70528b,#70528b);border-radius:0;background:var(--bbv2-bg-38294e,#38294e);box-shadow:0 -4px 20px #0005;padding:12px max(14px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));font-size:16px;text-align:left;color:var(--bbv2-fg-white,white)}
+ #bar strong{font-size:22px;margin-left:5px}
+ #bar::after{content:'▴';color:var(--bbv2-fg-e2ccff,#e2ccff);font-size:20px}
+ #bar[aria-expanded="true"]::after{content:'▾'}
+ #result{display:none}
+ body.mobile-results-open #result{display:block;position:fixed;left:12px;right:12px;bottom:calc(65px + env(safe-area-inset-bottom,0px));max-height:73vh;max-height:min(73dvh,calc(100dvh - 88px - env(safe-area-inset-bottom,0px)));margin:0;z-index:11;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 35px #0008}
+ body.mobile-results-open #resultBackdrop{display:block;position:fixed;inset:0;z-index:10;background:#0007}
+ #closeResult{display:block;padding:5px 10px;font-size:14px}
+}
+@media(max-width:700px){
+ .calc-inputs{gap:8px}
+ .save-panel,#panel>.target-panel,#panel>.character-panel,#panel>.stats-panel{padding:9px}
+ .save-panel h2,.target-panel h2,.character-panel h2,.stats-panel h2{font-size:16px;line-height:1.3;word-break:keep-all}
+ .save-panel .line{gap:4px}
+ .save-panel button{font-size:12px;padding:5px 6px}
+ .save-panel small,.target-panel p,.character-panel #skillSource,.stats-panel p{font-size:11px}
+ .target-panel .grid,.character-panel .grid,.stats-panel .grid{gap:6px;margin:8px 0}
+ .character-panel .grid>label:nth-child(-n+3){grid-column:1/-1}
+ .target-panel .grid,.stats-panel .grid{grid-template-columns:1fr}
+ .target-panel details,.stats-panel details{padding:7px}
+ .target-panel summary,.stats-panel summary{font-size:13px;overflow-wrap:anywhere}
+ .stats-panel .cards label{padding:5px;gap:3px;font-size:11px;flex-wrap:wrap}
+ .stats-panel .cards img{width:18px;height:18px}
+ .stats-panel .cards input[type=number]{width:48px}
+ .character-panel .grid label,.target-panel .grid label,.stats-panel .grid label{font-size:11px;overflow-wrap:anywhere}
+ .character-panel input,.character-panel select,.target-panel input,.target-panel select,.stats-panel input,.stats-panel select{padding:6px 4px}
+ .character-panel input[type=number],.stats-panel input[type=number],.target-panel input[type=number]{min-width:0}
+ .character-panel #face{width:28px;height:28px}
+ .character-panel .extras label{font-size:12px}
+ .character-panel #skillReset{font-size:11px;padding:6px}
+ summary .fold-hint{font-size:10px}
+}
+@media(max-width:360px){
+ .calc-inputs{gap:6px}
+ .save-panel,#panel>.target-panel,#panel>.character-panel,#panel>.stats-panel{padding:7px}
+ .character-panel .grid{grid-template-columns:1fr}
+ .character-panel .grid>label:nth-child(-n+3){grid-column:auto}
+ .stats-panel summary .fold-hint{float:none;display:block;margin-left:12px}
+}
 </style>
 <!-- BBIYAK seasonal theme v2 -->
 <script src="bbiyak-theme.js?v=2"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=2">
+<!-- Additional colors for the updated calculator; no shared CSS change needed. -->
+<style>
+:root[data-bbiyak-theme="spring"]{--bbv2-bg-38294e:#edd6df;--bbv2-fg-e2ccff:#5b2a3d;}
+:root[data-bbiyak-theme="summer"]{--bbv2-bg-38294e:#d5e5ed;--bbv2-fg-e2ccff:#2a495b;}
+:root[data-bbiyak-theme="autumn"]{--bbv2-bg-38294e:#e9e1da;--bbv2-fg-e2ccff:#524332;}
+:root[data-bbiyak-theme="winter"]{--bbv2-bg-38294e:#dce2e6;--bbv2-fg-e2ccff:#36434e;}
+</style>
+
+<style>
+/* 우측의 선택 안내는 접기/펼치기 기능과 별개로 표시합니다. */
+#panel .calc-apply-hint{float:right;font-size:11px;font-weight:400;color:var(--muted);line-height:1.35;white-space:nowrap;margin:2px 0 2px 5px}
+@media(max-width:700px){#panel .calc-apply-hint{font-size:10px;margin-left:4px}}
+@media(max-width:360px){#panel .calc-apply-hint{float:right;display:inline;font-size:9px;margin-left:3px}}
+</style>
+
+<style>
+/* 계수계산기 전용 압축 레이아웃. 공유 테마 및 계산 로직은 변경하지 않음. */
+body{line-height:1.35}
+header,main,footer{padding-inline:18px}
+header{padding-top:20px}
+header p{font-size:15px;line-height:1.3}
+h1{margin:4px 0 12px;line-height:1.18}
+main{gap:10px}
+.calc-inputs{gap:9px;grid-template-rows:min-content min-content;align-items:start}
+section,aside,details{padding:11px;border-radius:12px;margin-bottom:9px}
+.calc-inputs>.save-panel,#panel>section,#panel>details{margin-bottom:0}
+h2{font-size:17px;line-height:1.3}
+summary{font-size:16px;line-height:1.3}
+p{margin:5px 0}
+small,.muted,footer{font-size:12px;line-height:1.35}
+button,input,select{padding:5px 7px;border-radius:7px;line-height:1.3}
+button{font-size:13px}
+.grid input[type=number],.row input[type=number],select{margin-top:2px;font-size:14px}
+.line,.choice,.slot,.extras,.buff{gap:5px}
+.line{margin:3px 0}
+.grid,.cards{gap:6px;margin:6px 0}
+.grid label,.row label{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.save-panel .line{gap:4px}
+.save-panel button{padding:5px 7px;font-size:12px}
+.save-panel #tabs{gap:4px}
+.save-panel #msg{display:block;margin-top:4px}
+.target-panel>label select{margin-top:5px}
+.target-panel details,.stats-panel details{padding:8px;margin:6px 0 0}
+.target-panel summary,.stats-panel summary{font-size:15px}
+.target-panel details .grid{gap:5px;margin:6px 0}
+.target-panel details small{display:block;font-size:11px}
+.character-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.character-panel .grid>label:nth-child(3){grid-column:1/-1}
+.character-panel #face{width:32px;height:32px}
+.character-panel #skillReset{padding:5px 7px;font-size:12px}
+.character-panel .extras{margin-top:3px}
+.stats-panel .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats-panel .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row{gap:6px;padding:8px 0}
+.row select{padding:5px 4px}
+.cards label{padding:5px 6px;min-height:30px;font-size:13px}
+.cards img{width:21px;height:21px}
+.cards input[type=number]{padding:3px}
+.buff{padding:5px}
+.slot{margin-top:5px;padding-top:6px}
+.choice,.meter{margin:7px 0}
+.tools{margin-top:6px}
+.wide{margin-top:5px}
+aside{top:10px;max-height:calc(100vh - 20px)}
+aside .line{margin:2px 0}
+aside hr{margin:8px 0}
+aside details{margin:6px 0 0;padding:7px}
+aside h3,h3{margin:8px 0 3px}
+#process{font-size:13px}
+.big{font-size:28px;line-height:1.25}
+footer{padding-block:8px 24px}
+@media(min-width:1150px), (min-width:800px) and (max-width:1030px){
+ .character-panel .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .character-panel .grid>label:nth-child(-n+3){grid-column:auto}
+}
+@media(max-width:1030px){
+ .calc-inputs{margin-bottom:9px}
+ #bar{min-height:50px;padding-block:9px}
+}
+@media(max-width:700px){
+ header,main,footer{padding-inline:10px}
+ header{padding-top:14px}
+ .calc-inputs{gap:7px}
+ section,aside,details,.save-panel,#panel>.target-panel,#panel>.character-panel,#panel>.stats-panel{padding:9px}
+ .grid,.cards{margin:6px 0;gap:5px}
+ .character-panel .grid>label:nth-child(-n+3){grid-column:1/-1}
+ .character-panel .grid input,.character-panel select,.target-panel input,.target-panel select,.stats-panel input{padding:5px 4px}
+ .stats-panel .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cards label{min-height:30px;font-size:12px}
+ .row input{padding:5px 3px}
+ .row{padding:7px 0}
+ .big{font-size:25px}
+}
+@media(max-width:540px){
+ /* 좁은 휴대폰에서는 입력창 축소를 피하고 읽기 순서대로 쌓는다. */
+ .calc-inputs{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+ .calc-inputs>.save-panel{grid-column:1;grid-row:1}
+ #panel>.target-panel{grid-column:1;grid-row:3}
+ #panel>section:has(select[data-k="field"]){grid-column:1;grid-row:3}
+ #panel>.character-panel{grid-column:1;grid-row:4}
+ #panel>section:has(#face){grid-column:1;grid-row:4}
+ #panel>.stats-panel{grid-column:1;grid-row:2}
+ #panel>section:has(#stats){grid-column:1;grid-row:2}
+ .character-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .character-panel .grid>label:nth-child(-n+3){grid-column:auto}
+ .character-panel .grid>label:nth-child(3){grid-column:1/-1}
+ .target-panel details .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats-panel .cards{grid-template-columns:1fr}
+ .target-panel details small{font-size:12px}
+}
+</style>
+
+<style>
+/* 정렬된 2×2 입력 영역 및 장비 한 줄 입력. */
+.calc-inputs{grid-template-rows:auto auto;gap:8px}
+.calc-inputs>.save-panel,#panel>.target-panel,#panel>.character-panel,#panel>.stats-panel{align-self:stretch;height:auto;min-height:0;padding:9px}
+#panel>section:has(#face),#panel>section:has(#stats),#panel>section:has(select[data-k="field"]){align-self:stretch}
+.save-panel h2,.character-panel h2,.stats-panel h2,.target-panel h2{font-size:16px}
+.save-panel .line:first-child{gap:5px}
+.save-panel #tabs{margin:5px 0}
+.character-panel .line{margin:1px 0;gap:4px}
+.character-panel #face{width:26px;height:26px}
+.character-panel .grid{margin:4px 0;gap:4px}
+.character-panel .grid label,.target-panel .grid label,.stats-panel .grid label{font-size:11px}
+.character-panel .grid input,.character-panel select,.target-panel .grid input,.stats-panel .grid input{padding:3px 4px;margin-top:1px;line-height:1.25;min-width:0}
+.character-panel .extras{margin:2px 0 0;gap:5px;font-size:12px}
+.character-panel #skillReset{padding:3px 5px}
+.target-panel details,.stats-panel details{padding:6px;margin-top:5px}
+.target-panel details small{line-height:1.3}
+.target-panel details .grid{margin:4px 0;gap:4px}
+.stats-panel .grid,.stats-panel .cards{gap:4px;margin:4px 0}
+.stats-panel #stats{font-size:12px;margin:4px 0}
+.stats-panel .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats-panel .cards label{font-size:11px;min-height:26px;flex-wrap:wrap;gap:3px;padding:4px}
+.stats-panel .cards input[type=number]{width:43px;min-width:0}
+.stats-panel .cards img{width:18px;height:18px}
+#panel .row{align-items:center;gap:5px;padding:5px 0;grid-template-columns:minmax(145px,1.45fr) repeat(4,minmax(0,1fr))}
+#panel .row>label{display:flex;align-items:center;gap:3px;white-space:nowrap;min-width:0;font-size:11px;line-height:1.2;margin:0}
+#panel .row>label>input[type=number]{flex:1 1 0;width:0;min-width:0;margin:0;padding:4px 3px;line-height:1.25;font-size:13px}
+#panel .row>label>input[type=number]{appearance:textfield;-moz-appearance:textfield}
+#panel .row>label>input[type=number]::-webkit-inner-spin-button,#panel .row>label>input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#panel .row select{padding:3px 4px;margin-top:2px;font-size:12px}
+#panel .row>div img{width:21px;height:21px}
+#panel .row>div>label:first-child{font-size:12px}
+@media(min-width:1150px), (min-width:800px) and (max-width:1030px){
+ .character-panel .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .character-panel .grid>label:nth-child(-n+3){grid-column:auto}
+ .character-panel .grid>label:nth-child(n+4){display:flex;align-items:center;gap:3px;white-space:normal}
+ .character-panel .grid>label:nth-child(n+4)>input{flex:1 1 42px;width:42px;min-width:0;margin:0}
+ .target-panel details .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ #panel .row{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #panel .row>div{grid-column:1/-1}
+ #panel .row>label>input[type=number]{font-size:16px}
+}
+@media(max-width:540px){
+ .calc-inputs{grid-template-rows:none}
+ #panel>.target-panel{grid-column:1;grid-row:3}
+ #panel>section:has(select[data-k="field"]){grid-column:1;grid-row:3}
+ #panel>.character-panel{grid-column:1;grid-row:4}
+ #panel>section:has(#face){grid-column:1;grid-row:4}
+ #panel>.stats-panel{grid-column:1;grid-row:2}
+ #panel>section:has(#stats){grid-column:1;grid-row:2}
+ #panel .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #panel .row>label{font-size:12px}
+ .stats-panel .cards{grid-template-columns:1fr}
+}
+</style>
 </head><body><header><p>삐약 · 테일즈위버</p><h1>계수 계산기</h1></header>
-<main><div>
-<section><div class="line"><h2>내 계산 · 저장 / 불러오기</h2><div><button id="save">저장</button> <button id="load">불러오기</button><input type="file" id="file" hidden accept=".json"></div></div>
-<div class="line" id="tabs"></div><small id="msg" role="status">프리셋 3개를 하나의 JSON 파일로 저장합니다.</small></section>
+<main><div class="calc-inputs">
+<section class="save-panel"><div class="line"><h2>내 계산 · 저장 / 불러오기</h2><div><button id="save">저장</button> <button id="load">불러오기</button><input type="file" id="file" hidden accept=".json"></div></div>
+<div class="line" id="tabs"></div><small id="msg" role="status">프리셋 2개를 하나의 JSON 파일로 저장합니다.</small></section>
 <div id="panel"></div></div>
-<aside id="result"><h2>계산 결과</h2><div id="out" aria-live="polite"></div><hr><h3>대미지 계산 과정</h3><div id="process"></div><p><small>원본의 표시값을 바탕으로 추정합니다. 최종 계수 반올림, 몬스터 속성, 특수 효과에 따라 실제 결과와 차이가 날 수 있습니다.</small></p></aside></main>
+<aside id="result" aria-labelledby="resultHeading"><div class="line"><h2 id="resultHeading">계산 결과</h2><button type="button" id="closeResult">닫기</button></div><div id="out" aria-live="polite"></div><hr><h3>대미지 계산 과정</h3><div id="process"></div><p><small>원본의 표시값을 바탕으로 추정합니다. 최종 계수 반올림, 몬스터 속성, 특수 효과에 따라 실제 결과와 차이가 날 수 있습니다.</small></p></aside></main>
 <footer>계산 참고 · 테일즈DB　|　이미지 저작권은 '(주)넥슨코리아'에 있으며, 요청시 즉시 삭제</footer>
-<a id="bar" href="#result"></a><script src="equipment-data.js"></script><script src="skill-data.js"></script><script src="damage-data.js"></script><script src="damage-app.js"></script></body></html>
+<div id="resultBackdrop" aria-hidden="true"></div><button type="button" id="bar" aria-expanded="false" aria-controls="result" aria-label="계수 상세 결과 열기"></button><script src="equipment-data.js"></script><script src="skill-data.js"></script><script src="damage-data.js"></script><script>
+/* 기존 damage-app.js에서 프리셋 2개 및 초기 개방 설정만 수정 */
+'use strict';
+const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString('ko-KR'),num=x=>Math.max(0,Number(x)||0);
+const val=id=>Math.min(num($(id)?.value),Number($(id)?.max||99999));
+const opt=(text,v)=>new Option(text,String(v));
+const slots=['무기','갑옷','손목','투구','머리','몸','손','다리','효과','아티팩트','렐릭','칭호','아바타','코어','소울링크'];
+const base=typeof EQUIPMENT==='undefined'?[]:EQUIPMENT;
+const manifest=typeof IMAGE_MANIFEST==='undefined'?[]:IMAGE_MANIFEST;
+const config={11:[34,34],16:[0,300],17:[0,400],18:[0,70],19:[0,70],20:[10,10],21:[7,7],23:[20,20],24:[20,20],25:[0,999],26:[0,999]};
+const labels=['30%','30%','10%','+20','+20','10%','10%','+100','50%','명중 +10','명중 +20','','+30','+100','+200','+30','','','','','','','+20','','','','','10%'];
+const excludes=[[0,1],[3,4],[5,6],[13,14,15]];
+function calc(d,b){
+ const fixed=(b[3]+b[4]+b[22])*20+(b[7]+b[13])*100+(b[12]+b[15])*30+b[14]*200+b[11]+b[18]+b[19]+b[21]+b[23];
+ const raw=fixed+Math.floor(d*30/100)*(b[0]+b[1])+Math.floor(d/2)*b[8];
+ const before=d+Math.floor(d/10)*b[2]+Math.round(raw*11/10);
+ const start=before+Math.floor(before/10)*(b[5]+b[6]);
+ const pct=[0,1,2,3,4,5,8,11,14,17,20][Math.floor(b[20])]||0;
+ const dex=start+Math.floor(start*pct/100)+Math.floor(start/10)*b[27]+b[16]+b[17]+b[25]+b[26];
+ return {start,dex,hit:10*b[9]+20*b[10]+b[24]};
+}
+const norm=s=>String(s).toLowerCase().replace(/\s/g,'');
+function equipmentRow(e){
+ if(!e||!Number.isSafeInteger(e.id)||typeof e.name!=='string'||typeof e.type!=='string'||!Array.isArray(e.stats))throw Error('장비 형식을 확인해 주세요.');
+ const s=e.stats.find(a=>a?.[0]==='명중')||[];
+ const slot=e.category==='장비 세트'?slots.indexOf(e.type==='발'?'다리':e.type):slots.indexOf(e.category);
+ return {...e,slot,min:num(s[1]),max:num(s[2]),limit:num(s[3])};
+}
+let db=new Map();
+function sync(extra=[]){
+ const next=new Map();
+ for(const e of [...base,...extra]){
+  const row=equipmentRow(e);
+  if(row.slot>=0&&row.slot<10)next.set(row.id,row);
+ }
+ db=next;$('db').textContent='장비 DB '+db.size+'개 연결';
+}
+function fits(e,c,t){
+ if(e.slot===0){
+ const names=HIT.weapons[c][HIT.chars[c].indexOf(t)]||[];
+ return names.includes(e.name)||names.some(n=>e.name.endsWith(' '+n.split(' ').slice(1).join(' ')))||!!(e.custom&&(!e.characters||e.characters.includes(c)));
+ }
+ if(e.slot===1||e.slot===2)return !e.characters||e.characters.includes(c)||e.characters.includes('조건 없음');
+ if(e.slot===8||e.slot===9)return [norm(t),t==='마법방어'?'마법방어(신성)':norm(t),'힘','능력'].includes(norm(e.type));
+ return true;
+}
+function photo(i,path){
+ const img=$('pic'+i);img.hidden=true;img.onerror=null;img.onload=null;img.removeAttribute('src');
+ if(!path)return;
+ const f=String(path).split('/').pop(),entry=manifest.find(m=>m.file===f||m.name===f);
+ const pics=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(path)?[path]:[...new Set([f,entry?.name,entry?.file,...(entry?.names||[])].filter(Boolean))].map(v=>'images/'+encodeURIComponent(v));
+ img.onload=()=>img.hidden=false;img.onerror=()=>{if(pics.length)img.src=pics.shift();else img.hidden=true};img.src=pics.shift();
+}
+const weights={
+'찌르기':[23.75,32.5,3.75,18.75,2.1,1.08,'찌르기','베기','STAB','HACK'],
+'베기':[23.75,32.5,3.75,18.75,2.1,1.08,'베기','찌르기','HACK','STAB'],
+'물리 복합':[14.5,28.75,14.5,28.75,1.8,1.8,'찌르기','베기','STAB','HACK'],
+'마법베기':[14.5,28.75,14.5,28.75,1.8,1.8,'베기','마법공격','HACK','INT'],
+'마법공격':[23.75,32.5,2.5,18.25,2.4,.6,'마법공격','마법방어','INT','MR'],
+'마법방어':[20.5,32.5,2.5,16.75,2.55,.45,'마법방어','마법공격','MR','INT']};
+const names8=['공격 피해량','계열 공격력','추가 피해량','시에나 공격력','치명타 배율','최종 대미지','적이 받는 피해 증가','적 능력치 감소'];
+const drugs=['눈사람 특제 포션','일루미네이션 축제 음료','이자벨 대미지','특선 대미지','전투의 묘약','改-각성','클럽 Type-P','탐험 공격력','테일즈위버의 기운','괴력의 햄','이벤트'];
+const levels=[0,5,10,15,20,25,28,31,34,37,40],range=n=>Array.from({length:n},(_,i)=>i);
+const rows=range(15),cols=range(4),key=(i,j)=>'v'+i+'_'+j,sk=s=>D.skills[s.char][s.type];
+const locked=new Set(['v10_1','v10_3','v11_1','v11_3','v13_0','v13_2','v14_1','v14_3']);
+const skillKeys=['rate','crit','hits'];
+// Keep the original preset order for v1 save files. Skip descriptions and patch history.
+function lookupSkill(char,type,name){
+ const dbSkills=typeof SKILLS==='undefined'?[]:SKILLS[char]||[];
+ for(const entry of dbSkills){
+  if(norm(entry.n)!==norm(name))continue;
+  for(const table of entry.b){
+   if(!Array.isArray(table)||table.length<2)continue;
+   const headers=table[0].map(norm);
+   const power=headers.findIndex(h=>h===norm(weights[type][8])+'위력(%)');
+   const indexes=[power<0?headers.indexOf('위력(%)'):power,headers.indexOf('크리티컬배율(%)'),headers.indexOf('타격횟수')];
+   if(indexes.includes(-1))continue;
+   const values=indexes.map(i=>Number(String(table.at(-1)[i]).replace(/[,％%\s]/g,'')));
+   if(values.every(v=>Number.isFinite(v)&&v>0))return values;
+  }
+ }
+ return null;
+}
+for(const [c,types] of Object.entries(D.skills)){
+ for(const [type,group] of Object.entries(types)){
+  group.live=group.skills.map(([name])=>lookupSkill(c,type,name));
+ }
+}
+function skillValues(p){return sk(p).live[p.skill]||sk(p).skills[p.skill].slice(1)}
+function applySkill(p){skillKeys.forEach((k,i)=>{p[k]=skillValues(p)[i];p['manual'+i]=0})}
+function refreshLoaded(p,old){
+ const original=sk(p).skills[p.skill].slice(1),current=skillValues(p);
+ skillKeys.forEach((k,i)=>{
+  const manual=old['manual'+i]??(old[k]!=null&&old[k]!==original[i]);
+  p['manual'+i]=+!!manual;
+  p[k]=manual&&old[k]!=null?old[k]:current[i];
+ });
+ for(const k of locked)p[k]=0;
+}
+
+function fresh(char='나야트레이',type=Object.keys(D.skills[char])[0]){
+ const s={char,type,skill:0,eta:1,attr:210,field:0,enemy:120,common:50,series:25};
+ rows.forEach(i=>{s['use'+i]=1;cols.forEach(j=>s[key(i,j)]=0)});
+ s.v10_0=s.v10_2=17;s.v12_0=s.v12_2=15;applySkill(s);return s
+}
+function example(){
+ let s=fresh();Object.assign(s,{field:17,offset:-12,enemy:125,common:140,ability0:31,ability6:10,v10_0:100,v10_2:100,v11_0:80,v12_1:50,v13_1:120,v14_0:20});
+ D.demo.forEach(([name,...a],i)=>{s['g'+i]=[...db.values()].find(e=>e.slot===i&&e.name===name&&fits(e,s.char,s.type))?.id||0;cols.forEach(j=>s[key(i,j)]=a[j])});
+ if(!s.g9)s.m1=20;
+ return s
+}
+function compute(s,field=s.field,ignore=0){
+ const w=weights[s.type],f=D.fields[field],n=k=>+s[k]||0,fl=x=>Math.floor(x+1e-7),pct=(x,p)=>fl(x*(100+p)/100),reduce=(x,p)=>x-fl(x*Math.min(100,p)/100);
+ const stats=['main','sub','dex'].map((k,j)=>{let b=HIT.buffs.map((_,i)=>i===12?n('fever'):n('b'+i)*(config[i]?n('bv'+i):1));return calc(n(k),b).dex+n('plus'+j)});
+ let a=[n('common'),0,n('common'),0],m=names8.map((_,i)=>n('m'+i));
+ const dose=drugs.map((_,i)=>n('drug'+i)*(i===0?20:i>=5&&i<=8?5:10)),sum=l=>l.reduce((a,b)=>a+b,0);
+ const doping=Math.min(50,sum(dose.slice(0,5)))+Math.min(30,sum(dose.slice(5)));
+ m[0]+=doping+10*n('fever')+3*n('rune');m[1]+=n('series');m[2]+=levels[n('sniper')];m[4]+=40*n('weak')+.75*n('justice')+1.5*n('linkCrit');m[5]+=5*n('club')+n('corridor')+4*n('linkEnd');
+ sk(s).ch.forEach((name,i)=>{if(n('ch'+i))D.effects[name]?.forEach((v,j)=>m[j]+=v)});
+ const parts=rows.map(i=>{
+ if(!n('use'+i)||i===13&&f[2].includes('코어 제외'))return 0;
+ let e=db.get(n('g'+i)),v=cols.map(j=>locked.has(key(i,j))?0:n(key(i,j)));if([0,6,10].includes(i))v[0]+=n('ability'+i);
+ for(let j=0;j<2;j++)m[j]+=parseFloat(e?.extraStats?.[names8[j]])||0;
+ m[3]+=n('si'+i);if(i===13)m[5]+=n('coreEnd');
+ return sum(v.map((x,j)=>{a[j]+=x;return x*w[j]}))
+ });
+ const coef=sum(a.map((x,j)=>x*w[j]))+stats[0]*w[4]+stats[1]*w[5];
+ const final=Math.max(0,fl(coef*1.2)+n('offset')),def=fl((reduce(f[3],m[7])+f[4])*(100-ignore)/100),pierce=final-def+1;
+ const attr=n('attrManual')||Math.min(1.5,1+fl(Math.max(0,n('attr')-n('enemy'))*.625)/100);
+ const critical=s.noCrit?100:pct(n('crit'),m[4]),[cap,boost]=D.eta[s.eta-1];
+ let x=Math.max(0,pierce),steps=[['몬스터 방어',def],['관통 대미지',pierce],['치명타 배율',critical+'%']];
+ function step(k,y){x=Math.max(0,y);steps.push([k,x])}
+ step('스킬 · 치명타 · 콤보',fl(x*(n('rate')+n('helm'))*critical*(s.combo?115:100)/1e6));
+ step('속성 × '+attr,fl(x*attr));step('시에나',pct(x,m[3]));step('최종 대미지',pct(x,m[5]));
+ step('피감 2단계',reduce(x,f[6]));step('고정 피감',x-f[7]);step('계열 공격력',pct(x,m[1]));step('피감 1단계',reduce(x,f[5]));
+ step('각성 · 에타',pct(x,boost));step('공격 피해량',pct(x,m[0]));step('추가 피감',reduce(x,f[8]));step('받는 피해 증가',pct(x,m[6]));
+ const hit=Math.min(cap,x),total=pct(hit*n('hits')+n('extra'),m[2]),hp=parseFloat(f[2].split('HP ')[1].replaceAll(',',''))*(f[2].endsWith('억')?1e8:1);
+ return {stats,a,m,parts,coef,final,def,pierce,steps,cap,hit,total,hp,doping}
+}
+let presets=[fresh(),fresh()],index=0,s=presets[0];
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const fieldName=f=>[f[0],f[1]].filter(Boolean).join(' · ');
+function inp(k,label,max=9999,min=0,step=1){
+ if(locked.has(k))return '<label>'+label+'<input type="number" disabled data-k="'+k+'" value="0" title="적용되지 않는 항목"></label>';
+ return '<label>'+label+'<input type="number" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(Number(s[k])||0)+'"></label>'
+}
+const check=(k,l)=>'<label><input type="checkbox" data-k="'+k+'" '+(s[k]?'checked':'')+'>'+l+'</label>';
+function select(k,l,list){
+ return '<label>'+l+'<select data-k="'+k+'">'+list.map((v,i)=>{let [a,b]=Array.isArray(v)?v:[i,v];return '<option value="'+esc(a)+'" '+(String(s[k]??0)===String(a)?'selected':'')+'>'+esc(b)+'</option>'}).join('')+'</select></label>'
+}
+const grid=(...l)=>'<div class="grid">'+l.join('')+'</div>',cards=l=>'<div class="cards">'+l.join('')+'</div>',fold=(title,body)=>'<details><summary>'+title+'</summary>'+body+'</details>',line=(k,v)=>'<div class="line"><span>'+k+'</span><strong>'+v+'</strong></div>';
+function gear(i){
+ const w=weights[s.type],items=[...db.values()].filter(e=>e.slot===i);
+ const list=items.filter(e=>s.all||fits(e,s.char,s.type)||e.id===s['g'+i]);
+ return '<div class="row"><div>'+check('use'+i,slots[i])+' <img hidden id="pic'+i+'" alt=""> <small id="part'+i+'"></small>'+(i<10?select('g'+i,'',[[0,'직접 입력'],...list.map(e=>[e.id,e.name+' · '+e.type])]):'')+'</div>'+cols.map(j=>inp(key(i,j),j%2?'인챈트':w[6+j/2])).join('')+'</div>'
+}
+function render(){
+ const expanded=Array.from($('panel').querySelectorAll('details'),d=>d.open);
+ const w=weights[s.type],pairs=o=>Object.keys(o).map(k=>[k,k]),lv=(k,l,n)=>select(k,l,range(n+1).map(i=>'LV '+i));
+ $('tabs').innerHTML=presets.map((_,i)=>'<button class="'+(i===index?'active':'')+'" data-tab="'+i+'">세팅 '+(i+1)+'</button>').join('')+'<button id="copy">다음 칸에 복사</button><button id="demo">아페 어려움 예시</button><button id="reset">초기화</button>';
+ $('panel').innerHTML='<section><div class="line"><h2>캐릭터와 스킬</h2><img id="face" src="images/'+s.char+'.png" alt=""></div>'+
+ grid(select('char','캐릭터',pairs(D.skills)),select('type','공격 타입',pairs(D.skills[s.char])),select('skill','스킬 프리셋',sk(s).skills.map(a=>a[0])),inp('rate','스킬 배율 (%)',100000,0,.01),inp('crit','크리 배율 (%)',9999,0,.01),inp('hits','타수',1000,1),inp('extra','무기 추가 대미지',1e10),inp('eta','에타 레벨',100,1),inp('attr','속성 값'))+
+ '<div class="line"><span id="skillSource"></span><button type="button" id="skillReset">스킬 기본값 적용</button></div><div class="extras">'+check('combo','콤보')+check('noCrit','비치명타')+'</div></section>'+
+ '<section><h2>대상 선택</h2>'+select('field','',D.fields.map(fieldName))+'<p class="muted">'+D.fields[s.field][2]+'</p>'+
+ fold('속성 및 최종 계수 보정',grid(inp('enemy','적 속성 추정값'),inp('attrManual','속성 배율 (0 자동)',10,0,.01),inp('offset','최종 계수 가감',1e6,-1e6))+'<small>최종 계수는 기본 계수의 약 1.2배로 계산합니다. 원본과 차이가 있으면 가감값으로 조정하세요.</small>')+'</section>'+
+ '<section><h2>능력치</h2>'+grid(inp('main',w[8]),inp('sub',w[9]),inp('dex','DEX'))+'<p id="stats"></p>'+
+ fold('능력치 버프','<small>선택하여 입력 · 주·보조 스탯과 DEX에 공통 적용</small>'+cards(HIT.buffs.map(([l,p],i)=>[9,10,12,24,25,27].includes(i)?'':check('b'+i,'<img alt="" src="images/'+p+'">'+l.replace('DEX','스탯')+(config[i]?'':' '+labels[i])).replace('</label>',(config[i]?'<input type="number" data-k="bv'+i+'" min="0" max="'+config[i][1]+'" value="'+(s['bv'+i]??config[i][0])+'">':'')+'</label>')))+grid(...[w[8],w[9],'DEX'].map((l,i)=>inp('plus'+i,l+' 추가'))))+'</section>'+
+ fold('패시브 · 캐릭터 버프',cards([check('weak','약점 간파'),check('fever','피버'),check('club','클럽 공격력 증가'),...sk(s).ch.map((v,i)=>check('ch'+i,v+(!D.effects[v]?.some(Boolean)?' · 수동 보정':'')))])+grid(lv('sniper','저격 연마',10),lv('rune','심화 룬',3),lv('justice','정의의 심판',40),lv('corridor','회랑 최종 대미지',5),lv('linkCrit','소울링크 치명타',20),lv('linkEnd','소울링크 최종',5)))+
+ fold('도핑 및 시너지','<h3>이자벨 계열 · 최대 50%</h3>'+cards(drugs.slice(0,5).map((l,i)=>check('drug'+i,l+(i?' +10%':' +20%'))))+'<h3>일반 · 최대 30%</h3>'+cards(drugs.slice(5).map((l,i)=>check('drug'+(i+5),l+(i<4?' +5%':' +10%'))))+'<small>시너지 효과는 아래 배율 보정에 더하세요. 능력치 효과는 능력치 버프에서 선택합니다.</small>')+
+ '<section><div class="line"><h2>장비</h2><small id="db">장비 DB '+db.size+'개 연결</small></div><div class="line">'+check('all','모든 장비 표시')+select('mode','',['기본 최대값','기본 최소값','한계치까지 인챈트'])+'</div><p class="muted">장비를 선택할 때 위 기준을 적용합니다. 체크를 해제하면 해당 부위를 제외합니다.</p>'+rows.map(gear).join('')+
+ grid(inp('common','공통 장비 보정 (양쪽)'),inp('series','기본 계열 공격력 (%)'),inp('coreEnd','코어 최종 대미지 (%)',100,0,.1))+
+ fold('어빌리티 · 연마제 · 시에나',grid(...[0,6,10].map(i=>inp('ability'+i,slots[i]+' 주 공격력 추가')),inp('helm','투구 스킬 배율 가산 (%)'),...[0,1,2,3,4,5,6,7].map(i=>inp('si'+i,slots[i]+' 시에나 (%)',100,0,.5))))+'</section>'+
+ '<section><h2>배율 합계</h2><div id="muls"></div>'+fold('배율 보정 · 직접 입력 (%)',grid(...names8.map((l,i)=>inp('m'+i,l,9999,-100,.01))))+'</section>';
+ const defaultOpen=new Set(['속성 및 최종 계수 보정','어빌리티 · 연마제 · 시에나','배율 보정 · 직접 입력 (%)']);
+ $('panel').querySelectorAll('details').forEach((d,i)=>d.open=expanded.length?!!expanded[i]:defaultOpen.has(d.querySelector('summary')?.textContent));
+ for(let i=0;i<10;i++)photo(i,db.get(s['g'+i])?.image);
+ update()
+}
+function update(){
+ $('skillSource').textContent=(sk(s).live[s.skill]?'스킬 DB 연동':'스킬 DB 미연결 · 기존 프리셋 적용')+(skillKeys.some((k,i)=>s['manual'+i])?' · 직접 수정됨':'');
+ let r=compute(s),w=weights[s.type],f=D.fields[s.field];
+ $('stats').textContent=w[8]+' '+fmt(r.stats[0])+' / '+w[9]+' '+fmt(r.stats[1])+' / DEX '+fmt(r.stats[2]);
+ rows.forEach(i=>$('part'+i).textContent=fmt(r.parts[i]));
+ $('muls').innerHTML=names8.map((l,i)=>line(l,fmt(r.m[i])+'%')).join('');
+ $('out').innerHTML='<small>'+s.char+' · '+s.type+' · '+sk(s).skills[s.skill][0]+'</small><div class="big">'+fmt(r.coef)+'</div>'+[0,2].map(j=>line(w[6+j/2]+' (인챈트)',fmt(r.a[j])+' (+'+fmt(r.a[j+1])+')')).join('')+line('예상 최종 계수',fmt(r.final))+(s.offset?'<small>계수 보정 '+fmt(s.offset)+' 적용 중 · 대상 선택에서 변경</small>':'')+'<hr><b>'+fieldName(f)+'</b>'+line('1타 상한',fmt(r.cap))+line('예상 1타',fmt(r.hit))+'<small>예상 총 대미지 · '+s.hits+'타</small><div class="big">'+fmt(r.total)+'</div>'+(r.pierce<=0?'<p>몬스터 방어를 관통하지 못합니다.</p>':r.total?line('처치 예상',fmt(Math.ceil(r.hp/r.total))+'회'):'')+
+ line('방어 15% 무시 · 1타',fmt(compute(s,s.field,15).hit))+line('방어 50% 무시 · 1타',fmt(compute(s,s.field,50).hit))+'<hr><b>같은 대상 비교 · 총 대미지</b>'+presets.map((p,i)=>line('세팅 '+(i+1)+' · '+p.char,fmt(compute({...p,enemy:s.enemy},s.field).total))).join('');
+ $('process').innerHTML=r.steps.map(([k,v])=>line(k,fmt(v))).join('')+line('무기 추가',fmt(s.extra||0))+line('추가 피해량',fmt(r.m[2])+'%')+'<small>장비 기본 / 인챈트 가중치<br>'+w[6]+' × '+w[0]+' / '+w[1]+'<br>'+w[7]+' × '+w[2]+' / '+w[3]+'<br>'+w[8]+' × '+w[4]+' + '+w[9]+' × '+w[5]+'</small>';
+ $('bar').innerHTML='<span>계수 <strong>'+fmt(r.coef)+'</strong></span><span>총 '+fmt(r.total)+' ↑</span>'
+}
+function equip(p,i){
+ const e=db.get(p['g'+i]),w=weights[p.type];
+ for(let j of [0,2]){
+ let t=e?.stats.find(a=>a[0]===w[6+j/2])||[];
+ p[key(i,j)]=num(t[p.mode===1?1:2]);p[key(i,j+1)]=p.mode===2?Math.max(0,num(t[3])-num(t[2])):0
+ }
+}
+function switchTo(i,p){if(p)presets[i]=p;s=presets[i];index=i;render()}
+$('tabs').onclick=e=>{
+ let t=e.target;
+ if(t.dataset.tab!=null)switchTo(+t.dataset.tab);
+ if(t.id==='copy'&&confirm('세팅 '+((index+1)%presets.length+1)+'에 현재 값을 덮어쓸까요?'))switchTo((index+1)%presets.length,{...s});
+ if(t.id==='demo'&&confirm('현재 세팅을 나야트레이 예시로 바꿀까요?'))switchTo(index,example());
+ if(t.id==='reset'&&confirm('현재 세팅을 초기화할까요?'))switchTo(index,fresh(s.char,s.type))
+};
+function number(el){let x=Math.max(+el.min,Math.min(+el.max,Number(el.value)||0));return el.step==='1'||!el.step?Math.floor(x):x}
+$('panel').onclick=e=>{if(e.target.id==='skillReset'){applySkill(s);render()}};
+function editNumber(t){
+ const k=t.dataset.k;
+ if(locked.has(k))return 0;
+ s[k]=number(t);
+ const i=skillKeys.indexOf(k);
+ if(i>=0)s['manual'+i]=+(s[k]!==skillValues(s)[i]);
+ return s[k]
+}
+$('panel').oninput=e=>{let t=e.target;if(t.type==='number'){editNumber(t);update()}};
+$('panel').onchange=e=>{
+ let t=e.target,k=t.dataset.k;if(!k)return;
+ if(t.type==='number'){t.value=editNumber(t);update();return}
+ if(k==='char'||k==='type'){
+ let p={...s,char:k==='char'?t.value:s.char,type:k==='type'?t.value:Object.keys(D.skills[t.value])[0],skill:0};
+ applySkill(p);for(let a of Object.keys(p))if(/^ch\d+$/.test(a))delete p[a];
+ for(let i of rows){if(p['g'+i]){if(!db.has(p['g'+i])||(!p.all&&!fits(db.get(p['g'+i]),p.char,p.type)))p['g'+i]=0;equip(p,i)}}
+ switchTo(index,p);return
+ }
+ s[k]=t.type==='checkbox'?+t.checked:+t.value;
+ if(k==='skill')applySkill(s);
+ if(k==='field')s.enemy=D.fields[s.field][9];
+ if(/^g\d+$/.test(k))equip(s,+k.slice(1));
+ if(/^b\d+$/.test(k)&&s[k]){
+ let i=+k.slice(1);for(let j of excludes.find(g=>g.includes(i))||[])if(j!==i){s['b'+j]=0;document.querySelector('[data-k="b'+j+'"]').checked=false}
+ if(config[i])s['bv'+i]??=config[i][0]
+ }
+ if((t.type==='checkbox'&&k!=='all')||['sniper','rune','justice','corridor','linkCrit','linkEnd','mode'].includes(k))update();else render()
+};
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'bbiyak-damage-1',presets,index})],{type:'application/json'}));a.download='계수_'+s.char+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+$('load').onclick=()=>$('file').click();
+function readSave(o){
+ if(o.format!=='bbiyak-damage-1'||!Array.isArray(o.presets)||![2,3].includes(o.presets.length)||!Number.isInteger(o.index)||o.index<0||o.index>=o.presets.length)throw Error();
+ return o.presets.slice(0,2).map(p=>{
+ if(typeof p.char!=='string'||typeof p.type!=='string'||!Object.hasOwn(D.skills,p.char)||!Object.hasOwn(D.skills[p.char],p.type)||!Number.isInteger(p.skill)||!sk(p).skills[p.skill]||!Number.isInteger(p.field)||!D.fields[p.field]||!Number.isInteger(p.eta)||p.eta<1||p.eta>100||!levels.hasOwnProperty(p.sniper??0))throw Error();
+ for(const [k,v] of Object.entries(p))if(!['char','type'].includes(k)&&(!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(k)||!Number.isFinite(v)||Math.abs(v)>1e10))throw Error();
+ let q={...fresh(p.char,p.type),...p};refreshLoaded(q,p);for(let i of rows)if(!db.has(q['g'+i]))q['g'+i]=0;return q
+ })
+}
+$('file').onchange=async e=>{
+ try{let file=e.target.files[0];if(!file)return;if(file.size>1e6)throw Error();let o=JSON.parse(await file.text()),next=readSave(o);presets=next;switchTo(Math.min(o.index,presets.length-1));$('msg').textContent=o.presets.length===3?'기존 세팅 1·2를 불러왔습니다. (세팅 3 제외)':'세팅 2개를 불러왔습니다.'}
+ catch{$('msg').textContent='계수 계산기에서 저장한 JSON 파일을 확인하세요.'}finally{e.target.value=''}
+};
+$('panel').innerHTML='<span id="db"></span>';
+try{sync(JSON.parse(localStorage.getItem('bbiyak-equipment-custom-v4'))?.records||[])}catch{sync()}
+render();
+
+</script>
+<script>
+/* 모바일 전용 상세 결과 패널. PC에서는 기존과 동일하게 항상 표시. */
+(function(){
+  const bar=document.getElementById('bar'),result=document.getElementById('result');
+  const close=document.getElementById('closeResult'),backdrop=document.getElementById('resultBackdrop');
+  const mobile=window.matchMedia('(max-width:1030px)');
+  function show(open,focus){
+    open=mobile.matches&&open;
+    document.body.classList.toggle('mobile-results-open',open);
+    bar.setAttribute('aria-expanded',String(open));
+    bar.setAttribute('aria-label',open?'계수 상세 결과 닫기':'계수 상세 결과 열기');
+    if(open){result.setAttribute('role','dialog');if(focus)close.focus();}
+    else{result.removeAttribute('role');if(focus&&mobile.matches)bar.focus();}
+  }
+  bar.addEventListener('click',()=>show(bar.getAttribute('aria-expanded')!=='true',true));
+  close.addEventListener('click',()=>show(false,true));
+  backdrop.addEventListener('click',()=>show(false,true));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.getAttribute('aria-expanded')==='true')show(false,true);});
+  if(mobile.addEventListener)mobile.addEventListener('change',()=>show(false,false));
+  else mobile.addListener(()=>show(false,false));
+  show(false,false);
+})();
+</script>
+
+<script>
+/* damage-app.js의 동적 섹션을 실제 입력 항목 기준으로 분류하고, 재렌더링 후에도 배치와 안내를 복원한다. */
+(function(){
+ const panel=document.getElementById('panel');
+ if(!panel)return;
+ const label='선택하여 적용';
+ const normalize=s=>String(s).replace(/[^가-힣a-zA-Z0-9]/g,'');
+ const matches=/^(능력치버프|패시브캐릭터버프|캐릭터패시브버프|패시브버프|도핑및시너지|도핑시너지)/;
+ function decorate(){
+   for(const section of panel.children){
+     if(section.tagName!=='SECTION')continue;
+     if(section.querySelector('#face'))section.classList.add('character-panel');
+     if(section.querySelector('select[data-k="field"]'))section.classList.add('target-panel');
+     if(section.querySelector('#stats'))section.classList.add('stats-panel');
+   }
+   panel.querySelectorAll('summary,h2,h3').forEach(heading=>{
+     const text=normalize(heading.textContent);
+     if(!matches.test(text.replace(/^선택하여적용/,'')))return;
+     let hint=heading.querySelector('.calc-apply-hint,.fold-hint');
+     if(!hint){
+       hint=document.createElement('span');
+       hint.className='calc-apply-hint';
+       hint.textContent=label;
+       heading.prepend(hint);
+     }else{
+       if(!hint.classList.contains('calc-apply-hint'))hint.classList.add('calc-apply-hint');
+       if(hint.textContent!==label)hint.textContent=label;
+       if(heading.firstChild!==hint)heading.prepend(hint);
+     }
+   });
+ }
+ let scheduled=false;
+ const mo=new MutationObserver(()=>{
+   if(scheduled)return;
+   scheduled=true;
+   requestAnimationFrame(()=>{scheduled=false;decorate();});
+ });
+ mo.observe(panel,{childList:true,subtree:true});
+ decorate();
+})();
+</script>
+</body></html>
