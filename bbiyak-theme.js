@@ -6,6 +6,19 @@
   const root = document.documentElement;
   let selected = "auto";
   root.dataset.bbiyakMotionVersion = "4";
+  // clientWidth excludes the desktop scrollbar, keeping nested title rails exact.
+  function syncTitleViewport() {
+    const width = root.clientWidth;
+    if (width > 0 && root.style.getPropertyValue("--bbiyak-title-viewport") !== width + "px")
+      root.style.setProperty("--bbiyak-title-viewport", width + "px");
+  }
+  syncTitleViewport();
+  window.addEventListener("resize", syncTitleViewport);
+  document.addEventListener("DOMContentLoaded", syncTitleViewport);
+  if (typeof ResizeObserver === "function") {
+    const titleViewportObserver = new ResizeObserver(syncTitleViewport);
+    titleViewportObserver.observe(root);
+  }
   function readMode() {
     try {
       const mode = localStorage.getItem(KEY);

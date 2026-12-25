@@ -10,10 +10,10 @@ button,input,select{font:inherit;color:inherit;border:1px solid var(--bbv2-borde
 header,main,footer{padding-inline:12px}.sheet{border:0;background:none;overflow:visible}table,tbody{display:block}thead{display:none}tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}tbody tr{display:grid;background:var(--bbv2-bg-221b30,#221b30);border-radius:14px;border:1px solid var(--line);grid-template-columns:repeat(3,minmax(0,1fr));padding:12px;gap:10px 3px;align-content:start}td,th{padding:0;border:0}tbody th{grid-column:1/-1;text-align:left;font-size:17px}th button{width:100%;text-align:left;padding:8px 12px;font-size:16px}th button:after{content:'상세 보기 ›';font-size:12px;float:right;padding-top:3px}td:before{display:block;content:attr(data-label);font-size:11px;color:var(--muted);margin-bottom:2px;word-break:keep-all}#ranges td:nth-child(n+5),#steps td:nth-child(4){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 3px 0;border-top:1px solid var(--bbv2-border-49395a,#49395a)}#ranges td:nth-child(n+5):before,#steps td:nth-child(4):before{font-size:13px}#ranges td.absent{display:none}#steps td:nth-child(4){grid-row:3}#steps td:nth-child(4) .mat{width:100%;margin:2px 0}#steps td:nth-child(6),#steps td:nth-child(7),#steps td:nth-child(8){border-top:1px solid var(--bbv2-border-49395a,#49395a);padding-top:7px}.mat img{width:25px;height:25px}}
 @media(max-width:650px){tbody{grid-template-columns:1fr}nav button{padding:10px 3px;font-size:14px}.bar,form{gap:6px}select{padding:10px 6px}.bar button{padding:10px}input{padding:9px 4px;width:64px}h2{font-size:18px}}
 </style>
-<!-- BBIYAK seasonal theme v4 -->
-<script src="bbiyak-theme.js?v=4"></script>
-<link rel="stylesheet" href="bbiyak-theme.css?v=4">
-</head><body><header><p>삐약 · 테일즈위버</p><h1>에타 정보</h1></header>
+<!-- BBIYAK seasonal theme v5 -->
+<script src="bbiyak-theme.js?v=5"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=5">
+</head><body><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>에타 정보</h1></header>
 <main><nav><button id="summary" aria-pressed="false">구간별 필요 재료</button><button id="detail" aria-pressed="true">단계별 필요 재료</button></nav>
 <section id="overview" hidden><div class="title"><h2>구간별 필요 재료</h2><span class="hint">구간을 선택하면 단계별 정보를 볼 수 있어요.</span></div>
 <div id="ranges" class="sheet"></div><p class="hint">누적 정수는 1레벨부터 해당 구간의 마지막 레벨까지 필요한 경험의 정수입니다.</p></section>

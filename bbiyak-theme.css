@@ -2584,3 +2584,80 @@ body:is(.bb-game-focus,.bb-game-focused)>.bbiyak-season-particles{display:none!i
   :root[data-bbiyak-theme="summer"] .bbiyak-season-particles>i:nth-child(-n+18){display:block!important}
 }
 @media print{.bbiyak-season-particles{display:none!important}}
+
+/* V5 — all subpage titles follow the equipment page's common 1200px rail.
+   Only heading regions break out of narrower main wrappers; content stays put. */
+:root {
+  --bbiyak-title-rail: min(1200px, var(--bbiyak-title-viewport, 100vw));
+  --bbiyak-title-inset:24px;
+  --bbiyak-title-top:28px;
+  --bbiyak-title-size:clamp(29px,5vw,52px);
+}
+@media(max-width:800px) {
+  :root {
+    --bbiyak-title-inset:14px;
+    --bbiyak-title-top:20px;
+    --bbiyak-title-size:clamp(27px,5vw,36px);
+  }
+}
+body > header[data-bbiyak-page-title] {
+  width:100%!important;
+  max-width:1200px!important;
+  margin-inline:auto!important;
+}
+body > main[data-bbiyak-title-parent] > header[data-bbiyak-page-title] {
+  width:var(--bbiyak-title-rail)!important;
+  max-width:none!important;
+  margin-inline:calc((100% - var(--bbiyak-title-rail))/2)!important;
+}
+body:not(.bb-game-focused):not(.mobile-playing):not(.seotda-mobile-focus) > main[data-bbiyak-title-parent] {
+  padding-top:0!important;
+}
+body:not(.bb-game-focused):not(.mobile-playing):not(.seotda-mobile-focus) header[data-bbiyak-page-title] {
+  box-sizing:border-box!important;
+  padding:var(--bbiyak-title-top) var(--bbiyak-title-inset) 0!important;
+  margin-block:0!important;
+  border:0!important;
+  background:transparent!important;
+  text-align:left!important;
+}
+header[data-bbiyak-page-title] [data-bbiyak-title-label] {
+  margin:0!important;
+  font:400 16px/1.5 system-ui,"Malgun Gothic",sans-serif!important;
+}
+header[data-bbiyak-page-title] [data-bbiyak-title-text] {
+  margin:5px 0 19px!important;
+  font-size:var(--bbiyak-title-size)!important;
+  font-family:system-ui,"Malgun Gothic",sans-serif!important;
+  font-weight:700!important;
+  line-height:1.35!important;
+  letter-spacing:-.05em!important;
+  text-align:left!important;
+}
+header[data-bbiyak-page-title] > [data-bbiyak-title-row] {
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  align-items:flex-start!important;
+}
+header[data-bbiyak-page-title] .party-heading-top {
+  align-items:flex-start;
+}
+.bbiyak-theme-scheduler header[data-bbiyak-page-title] {
+  align-items:flex-start!important;
+}
+.bbiyak-theme-scheduler header[data-bbiyak-page-title] > div:first-child {
+  min-width:0;
+}
+@media(max-width:650px) {
+  .bbiyak-theme-scheduler header[data-bbiyak-page-title] {
+    flex-direction:column;
+    align-items:stretch!important;
+    gap:0;
+  }
+}
+/* Reserve the same classic scrollbar gutter on short and long subpages. */
+:root:has(body:not(.bb-game-focused):not(.mobile-playing):not(.seotda-mobile-focus) header[data-bbiyak-page-title]) {
+  scrollbar-gutter:stable;
+}

@@ -27,9 +27,9 @@ input.nick-required-glow::placeholder { color: var(--bbv2-fg-ffe071,#ffe071) !im
 @media(max-width:500px){.bb-sound{padding:7px 9px;gap:8px}.bb-sound input[type="range"]{width:80px}}
 @media(max-width:850px){body.mobile-playing .bb-sound{display:none}}
 </style>
-<!-- BBIYAK seasonal theme v4 -->
-<script src="bbiyak-theme.js?v=4"></script>
-<link rel="stylesheet" href="bbiyak-theme.css?v=4">
+<!-- BBIYAK seasonal theme v5 -->
+<script src="bbiyak-theme.js?v=5"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=5">
 <style>
 /* Only focus mode changes layout; desktop and idle screens are unchanged. */
 .bb-game-local-bar{position:sticky;top:0;z-index:1000;display:flex;justify-content:flex-end;align-items:center;padding:3px 8px;background:var(--panel,#21192d)}
@@ -103,7 +103,7 @@ body.bb-game-focused .touchhint{display:none!important}
  window.addEventListener("pagehide",()=>{if(embedded&&active){active=false;report();}});
 })();
 </script>
-</head><body data-bbiyak-game><main><header><p>삐약 · 테일즈위버</p><h1>오목</h1></header><div class="bb-sound" role="group" aria-label="게임 효과음 설정"><button id="bbSoundToggle" type="button" aria-pressed="true">🔊 효과음 켜짐</button><label for="bbSoundVolume">음량 <input id="bbSoundVolume" type="range" min="0" max="100" value="45" step="5"><span class="bb-vol-text" id="bbSoundVolumeText">45%</span></label></div>
+</head><body data-bbiyak-game><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>오목</h1></header><div class="bb-sound" role="group" aria-label="게임 효과음 설정"><button id="bbSoundToggle" type="button" aria-pressed="true">🔊 효과음 켜짐</button><label for="bbSoundVolume">음량 <input id="bbSoundVolume" type="range" min="0" max="100" value="45" step="5"><span class="bb-vol-text" id="bbSoundVolumeText">45%</span></label></div>
 <div class="toolbar card"><div class="modebar"><strong>대전 방식</strong><button class="active" id="modeOnline" type="button">온라인 대전</button><button id="modeAi" type="button">컴퓨터 대전</button></div><span id="onlineConnection"><span class="muted">실시간 서버</span> <span class="pill" id="connection">연결 대기</span></span><div class="boxrow hidden" id="aiOptions"><label>AI 난이도 <select id="difficulty"><option value="easy">초급</option><option selected="" value="medium">중급</option><option value="hard">고급</option></select></label><label class="color-picker">내 돌 색상 (새 게임 적용) <select id="aiColor"><option selected="" value="1">흑돌 (선공)</option><option value="2">백돌 (후공)</option></select></label></div></div>
 <div class="grid"><section class="card"><div class="boxrow" style="justify-content:space-between;margin-bottom:10px"><h2>오목판 · 15×15</h2><span class="pill" id="roomLabel">방에 입장하세요</span></div><div class="boardwrap"><div aria-label="15 x 15 오목판" class="board" id="board" role="grid"></div></div><p aria-live="polite" class="status" id="status">서버에 연결하고 방을 만들어 주세요.</p><p aria-live="off" class="tiny muted" id="clock">한 수 제한 30초 · 상대 입장 대기 중</p><div class="local-actions hidden" id="aiActions"><button class="primary" id="newAi">새 게임</button><button id="undoAi">무르기 (두 수)</button><span class="tiny muted" id="aiProgress"></span></div><p class="tiny muted">오목 룰: 정확히 5개 연속이면 승리 · 흑돌 쌍삼 금지 (열린 삼 하나 허용) · 백돌 자유 · 한 수 30초</p></section>
 <div class="side" id="onlineSide"><section class="card"><h2>대국 입장</h2><label>닉네임<input id="nick" maxlength="16" placeholder="닉네임"/></label><p class="tiny muted">새 방 만들기는 닉네임 필수 · 참가 및 관전은 닉네임 없이도 가능</p><div class="boxrow" style="margin:11px 0"><label class="color-picker">방 생성 시 내 돌 색상 <select id="onlineColor"><option selected="" value="1">흑돌 (선공)</option><option value="2">백돌 (후공)</option></select></label><button class="primary" id="create">새 방 만들기</button><button id="copy">초대 링크 복사</button></div><div class="joinline"><input id="roomInput" maxlength="6" placeholder="6자리 방 코드"/><button class="primary" id="join">참가</button><button id="watch">관전</button></div><p class="tiny muted">초대 링크를 받은 상대는 자동으로 방 코드가 입력됩니다. 방 생성자가 흑·백을 선택하고 상대방은 남은 색으로 입장합니다.</p><div class="boxrow"><button id="leave">방 나가기</button><span class="tiny muted" id="role"></span></div></section>

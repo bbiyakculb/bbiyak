@@ -139,9 +139,9 @@ input.nick-required-glow::placeholder { color: var(--bbv2-fg-ffe071,#ffe071) !im
 @media(max-width:500px){.bb-sound{padding:7px 9px;gap:8px}.bb-sound input[type="range"]{width:80px}}
 @media(max-width:850px){body.mobile-playing .bb-sound{display:none}}
 </style>
-<!-- BBIYAK seasonal theme v4 -->
-<script src="bbiyak-theme.js?v=4"></script>
-<link rel="stylesheet" href="bbiyak-theme.css?v=4">
+<!-- BBIYAK seasonal theme v5 -->
+<script src="bbiyak-theme.js?v=5"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=5">
 <style>
 /* Only focus mode changes layout; desktop and idle screens are unchanged. */
 .bb-game-local-bar{position:sticky;top:0;z-index:1000;display:flex;justify-content:flex-end;align-items:center;padding:3px 8px;background:var(--panel,#21192d)}
@@ -215,8 +215,8 @@ body.bb-game-focused .touchhint{display:none!important}
  window.addEventListener("pagehide",()=>{if(embedded&&active){active=false;report();}});
 })();
 </script>
-</head><body data-bbiyak-game><main>
-<header><p>삐약 · 테일즈위버</p><h1>알까기</h1></header><div class="bb-sound" role="group" aria-label="게임 효과음 설정"><button id="bbSoundToggle" type="button" aria-pressed="true">🔊 효과음 켜짐</button><label for="bbSoundVolume">음량 <input id="bbSoundVolume" type="range" min="0" max="100" value="45" step="5"><span class="bb-vol-text" id="bbSoundVolumeText">45%</span></label></div>
+</head><body data-bbiyak-game><main data-bbiyak-title-parent>
+<header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>알까기</h1></header><div class="bb-sound" role="group" aria-label="게임 효과음 설정"><button id="bbSoundToggle" type="button" aria-pressed="true">🔊 효과음 켜짐</button><label for="bbSoundVolume">음량 <input id="bbSoundVolume" type="range" min="0" max="100" value="45" step="5"><span class="bb-vol-text" id="bbSoundVolumeText">45%</span></label></div>
 <div class="toolbar card game-mode-top">
  <div class="mode-switch"><b>대전 방식</b><button id="modeOnline" class="active" type="button">온라인 대전</button><button id="modeAi" type="button">컴퓨터 대전</button></div>
  <span id="connection" class="pill">서버 연결 중</span><span class="tiny muted mode-subtitle">장기알 튕기기 · 온라인 / 컴퓨터 대전</span>

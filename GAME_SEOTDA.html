@@ -502,9 +502,9 @@ html body .stat .chip-value,html body .chip-value{
 }
 html body .seat .scoretag{border-color:#e6bd34!important;background:#302708e8!important}
 </style>
-<!-- BBIYAK seasonal theme v4 -->
-<script src="bbiyak-theme.js?v=4"></script>
-<link rel="stylesheet" href="bbiyak-theme.css?v=4">
+<!-- BBIYAK seasonal theme v5 -->
+<script src="bbiyak-theme.js?v=5"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=5">
 <style>
 /* Only focus mode changes layout; desktop and idle screens are unchanged. */
 .bb-game-local-bar{position:sticky;top:0;z-index:1000;display:flex;justify-content:flex-end;align-items:center;padding:3px 8px;background:var(--panel,#21192d)}
@@ -579,8 +579,8 @@ body.bb-game-focused .touchhint{display:none!important}
 })();
 </script>
 </head>
-<body data-bbiyak-game class="online-preview"><main>
-<header><p>삐약 · 테일즈위버</p><h1>섯다</h1></header>
+<body data-bbiyak-game class="online-preview"><main data-bbiyak-title-parent>
+<header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>섯다</h1></header>
 <div class="bb-sound" role="group" aria-label="게임 효과음 설정"><button id="soundToggle" type="button" aria-pressed="true">🔊 효과음 켜짐</button><label for="volume">음량 <input id="volume" type="range" min="0" max="100" value="45" step="5"><span class="bb-vol-text" id="volText">45%</span></label></div>
 <div class="toolbar card game-mode-top"><div class="mode-switch"><b>대전 방식</b><button id="modeOnline" class="active" type="button">온라인 대전</button><button id="modeAi" type="button">컴퓨터 대전</button></div><span class="pill" id="connection">온라인 대전 · 연결 대기</span><span class="tiny muted mode-subtitle">삐약 클럽원 전용 · 무료 · 정원 5명 · 20장 섯다</span><div class="mode-selections" id="aiPanel" hidden><label>컴퓨터 난이도<select id="aiLevel"><option value="easy">초급</option><option selected value="medium">중급</option><option value="hard">고급</option></select></label><label>참가 인원 (나 + 컴퓨터)<select id="count"><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5" selected>5명</option></select></label><button class="primary" id="aiStart" type="button">컴퓨터 대전 시작</button><p class="tiny muted" id="aiHint">난이도와 인원을 선택한 뒤 컴퓨터 대전을 시작하세요.</p></div></div>
 <div class="layout"><section class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2>섯다 게임판</h2><div class="hands-board-tools"><button id="handsOpen" class="hands-open" type="button" aria-haspopup="dialog" aria-controls="handsDialog">🀄 족보 보기</button><span class="pill" id="gameRoomLabel">온라인 대기 중</span></div></div><div class="boardwrap" id="seotdaBoard"><div class="felt-wrap"><span class="board-preview-flag" id="boardFlag">온라인 화면 미리보기</span><div class="table-center"><div class="table-deck" id="tableDeck" aria-label="중앙 화투패 더미"><span class="stack-card stack-back"></span><span class="stack-card stack-front">福</span></div><div class="pot" id="pot">🟡 0</div><div class="round" id="round">ROUND 1</div><div class="sidepot" id="sidepot"></div></div><div id="seats"></div><div class="deal-pieces" id="dealPieces" aria-hidden="true"></div></div></div>
