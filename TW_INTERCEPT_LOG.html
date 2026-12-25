@@ -99,16 +99,15 @@ textarea{font:inherit;background:var(--panel);border:1px solid var(--line);borde
 <header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>오버레이</h1></header>
 <div id="overlayToolbar">
   <nav id="nav" hidden><button data-v="live">실시간</button><button data-v="calv">달력</button><button data-v="essv">정수</button><button data-v="buffv">버프</button></nav>
-  <div id="readControls" role="group" aria-label="로그 읽기 주기"><button type="button" data-read-seconds="60" aria-pressed="true">로그 읽기(1분)</button><button type="button" data-read-seconds="300" aria-pressed="false">로그 읽기(5분)</button></div>
-  <button id="pip" hidden title="작은 창을 항상 위에 띄웁니다">작은 창 띄우기</button>
-  <a id="openStandalone" href="TW_INTERCEPT_LOG.html" target="_blank" rel="noopener" hidden>새 창에서 열기 ↗</a>
+  <div id="readControls" role="group" aria-label="로그 읽기 주기"><button type="button" data-read-seconds="60" aria-pressed="false">로그 읽기(1분)</button><button type="button" data-read-seconds="300" aria-pressed="true">로그 읽기(5분)</button><button type="button" id="readNow" disabled>지금 읽기</button></div>
+  <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">새 창에서 열기 ↗</button>
   <button id="change" hidden>폴더 변경</button>
   <div id="status" role="status"></div>
 </div>
 <div id="start">
   <h2>채팅로그 폴더를 선택하세요</h2>
   <p>폴더 위치: <code style="color:var(--text);user-select:all">C:\Nexon\TalesWeaver\ChatLog</code><br>선택 창 위쪽 주소줄에 붙여넣으면 바로 이동합니다.</p>
-  <p>최신 로그는 선택한 주기(<span id="readPeriodText">1분</span>)에 맞춰 읽고, 지난 로그는 달력에 모읍니다. 파일은 읽기만 하고 외부로 보내지 않습니다.</p>
+  <p>최신 로그는 선택한 주기(<span id="readPeriodText">5분</span>)에 맞춰 읽고, 지난 로그는 달력에 모읍니다. 파일은 읽기만 하고 외부로 보내지 않습니다.</p>
   <div class="row"><button id="resume" class="main" hidden></button><button id="pickDir" class="main">폴더 선택</button><button id="pickFile">파일 하나만 열기</button></div>
   <p id="unsup" style="margin-top:14px;color:var(--spend)" hidden>이 브라우저는 실시간 읽기를 지원하지 않습니다. PC용 크롬이나 엣지로 열어 주세요.</p>
 </div>
@@ -273,7 +272,7 @@ function summary(P){
 
 /* ---------- 파일 추적 ---------- */
 let dir=null, L=null, V=null, files=[], busy=false, scanAt=0, fails=0, timer=0, days={}, indexing=false, session=0;
-let readSeconds=store.get('readSeconds',60)===300?300:60,lastReadAt=0,queuedRead=false;
+let readSeconds=store.get('readSeconds',300)===60?60:300,lastReadAt=0,queuedRead=false;
 function updateReadControls(){
  for(const b of document.querySelectorAll('[data-read-seconds]'))b.setAttribute('aria-pressed',String(+b.dataset.readSeconds===readSeconds));
  $('readPeriodText').textContent=(readSeconds/60)+'분';
@@ -284,7 +283,7 @@ for(const b of document.querySelectorAll('[data-read-seconds]'))b.onclick=()=>{
  if(L||dir)tick(true);
 };
 updateReadControls();
-$('openStandalone').hidden=window.parent===window; // L=오늘(최신), V=보고 있는 날짜
+$('readNow').onclick=()=>{if(L||dir)tick(true)};
 function db(mode,fn){return new Promise((ok,no)=>{const r=indexedDB.open('twlog',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>no(r.error);
   r.onsuccess=()=>{try{const q=fn(r.result.transaction('h',mode).objectStore('h'));q.onsuccess=()=>{ok(q.result);r.result.close()};q.onerror=()=>no(q.error)}catch(e){no(e)}}})}
 const saveDays=()=>db('readwrite',s=>s.put(days,'days')).catch(()=>{});
@@ -342,7 +341,7 @@ async function tick(force=false){
   }finally{busy=false;if(queuedRead){queuedRead=false;void tick(true)}}
 }
 async function begin(){
-  session++;$('start').hidden=true;$('nav').hidden=$('change').hidden=false;$('pip').hidden=window.parent!==window||!window.documentPictureInPicture;$('day').hidden=!dir;
+  session++;$('start').hidden=true;$('nav').hidden=$('change').hidden=false;$('readNow').disabled=false;$('day').hidden=!dir;
   $('status').className='';$('status').textContent='읽는 중…';
   try{days=await db('readonly',s=>s.get('days'))||{}}catch{}
   show(view);
@@ -547,7 +546,7 @@ function clock(){
   if(ring&&snd)beep(ring===2);
   const nx=A.find(b=>b.end>now);document.title=nx?`${left(nx.end-now)} ${nx.n}`:'오버레이 · 삐약';
   if(view==='buffv')$('timers').replaceChildren(...timerCards(A));
-  if(pipW)drawPip(A,e);
+  if(pipW&&!pipW.closed)drawPip(A);
 }
 function dropBuff(n){const had=custom.some(c=>c.n===n&&c.ph);custom=custom.filter(c=>c.n!==n);delete manual[n];bcfg[n]={del:true};saveBuff();if(had)reparse()}
 function saveBuff(){store.set('custom',custom);store.set('manual',manual);store.set('bcfg',bcfg);renderAll()}
@@ -585,17 +584,74 @@ $('addf').onsubmit=e=>{e.preventDefault();const n=$('an').value.trim(),m=(+$('am
   custom=[...custom.filter(c=>c.n!==n),{n,m,ph}];bcfg[n]={m};e.target.reset();saveBuff();if(ph)reparse()};
 $('am').oninput=$('as').oninput=()=>$('am').setCustomValidity('');
 
-/* ---------- 항상 위 작은 창 ---------- */
-let pipW=null;
-$('pip').onclick=async()=>{if(pipW){pipW.close();return}
-  try{const w=await documentPictureInPicture.requestWindow({width:300,height:360});w.document.head.append(document.querySelector('style').cloneNode(true));w.document.body.style.cssText='height:auto;padding:10px;display:block';
-    pipW=w;w.addEventListener('pagehide',()=>pipW=null);clock()}catch(e){alert('작은 창을 열 수 없습니다: '+e.message)}};
-function drawPip(A,e){const rootStyle=getComputedStyle(document.documentElement),pipRoot=pipW.document.documentElement;
-  for(const k of ['--bg','--panel','--line','--text','--dim','--ess','--item','--exp','--spend','--etc','--use','--accent','--selected','--gold','--flash'])pipRoot.style.setProperty(k,rootStyle.getPropertyValue(k));
-  pipRoot.style.colorScheme=rootStyle.colorScheme;
-  const d=el('div'),s=days[L.date]||{ess:0};d.style.cssText='display:grid;gap:6px';
-  const h=el('div');h.append(el('span','dim small',`오늘 정수 ${s.ess}개`),essBar(e));if(e.warn)h.append(el('div','warn small','자동 전환 확인'));
-  d.append(h,...timerCards(A));pipW.document.body.replaceChildren(d)}
+/* ---------- 버프 전용 작은 창 (Document Picture-in-Picture, 팝업 대체) ---------- */
+let pipW=null,pipOpening=false,pipNativeFailed=false;
+function setPipButton(open){
+ const b=$('pip');b.textContent=open?'작은 창 닫기':'새 창에서 열기 ↗';b.setAttribute('aria-pressed',String(open));
+}
+function pipHost(){
+ try{const top=window.top;if(top.location.origin===location.origin&&top.documentPictureInPicture)return top;}catch(_){}
+ return window.documentPictureInPicture?window:null;
+}
+const PIP_STYLE=`
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;color:var(--text,#eee);background:var(--bg,#15171c);font:13px/1.4 system-ui,"Malgun Gothic",sans-serif}
+body{padding:9px;overflow:auto;scrollbar-color:var(--accent,#9aa1ae) var(--panel,#1d2027)}
+h1{font-size:14px;margin:0 0 7px;font-weight:750}
+#buff-only{display:grid;gap:5px}
+.buff-entry{padding:7px 8px;border:1px solid var(--line,#444);background:var(--panel,#222);border-radius:7px}
+.buff-line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.buff-name{min-width:0;overflow-wrap:anywhere;font-weight:650}
+.buff-time{white-space:nowrap;font-size:18px;font-variant-numeric:tabular-nums;font-weight:750;color:var(--exp,#8fd694)}
+.buff-entry.soon .buff-time,.buff-entry.done .buff-time{color:var(--spend,#f08a7a)}
+.buff-meter{height:4px;background:var(--line,#444);border-radius:4px;margin-top:5px;overflow:hidden}
+.buff-meter i{display:block;background:var(--item,#7cc7f2);height:100%}
+.buff-entry.soon .buff-meter i{background:var(--spend,#f08a7a)}
+.buff-empty{color:var(--dim,#9aa1ae);padding:14px 3px;text-align:center}
+`;
+function setupPip(w){
+ const d=w.document;
+ d.title='삐약 · 버프 작동 상태';
+ d.documentElement.lang='ko';
+ const style=d.createElement('style');style.textContent=PIP_STYLE;d.head.replaceChildren(style);
+ const title=d.createElement('h1');title.textContent='버프 작동 상태';
+ const list=d.createElement('div');list.id='buff-only';d.body.replaceChildren(title,list);
+ pipW=w;
+ w.addEventListener('pagehide',()=>{if(pipW===w){pipW=null;setPipButton(false)}},{once:true});
+ setPipButton(true);drawPip(L?active():[]);
+}
+function drawPip(A){
+ const w=pipW;if(!w||w.closed){pipW=null;setPipButton(false);return}
+ try{
+  const root=getComputedStyle(document.documentElement),pr=w.document.documentElement;
+  for(const k of ['--bg','--panel','--line','--text','--dim','--exp','--spend','--item','--accent'])pr.style.setProperty(k,root.getPropertyValue(k));
+  pr.style.colorScheme=root.colorScheme;
+  const d=w.document,list=d.getElementById('buff-only');if(!list)return;
+  const now=Date.now(),node=(tag,cls,txt)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  if(!A.length){list.replaceChildren(node('div','buff-empty',L?'작동 중인 버프가 없습니다.':'로그 폴더를 먼저 선택하세요.'));return}
+  list.replaceChildren(...A.map(b=>{
+   const remaining=b.end-now,card=node('div','buff-entry'+(remaining<=0?' done':remaining<=60000?' soon':'')),line=node('div','buff-line'),meter=node('div','buff-meter'),fill=node('i');
+   line.append(node('span','buff-name',b.n),node('b','buff-time',remaining<=0?'종료':left(remaining)));
+   fill.style.width=Math.max(0,Math.min(100,remaining/Math.max(1,b.end-b.st)*100))+'%';meter.append(fill);card.append(line,meter);return card;
+  }));
+ }catch(_){pipW=null;setPipButton(false)}
+}
+$('pip').onclick=async()=>{
+ if(pipW&&!pipW.closed){pipW.close();pipW=null;setPipButton(false);return}
+ if(pipOpening)return;
+ pipOpening=true;
+ try{
+  let w=null;
+  const host=pipNativeFailed?null:pipHost();
+  if(host)try{w=await host.documentPictureInPicture.requestWindow({width:300,height:360})}catch(_){pipNativeFailed=true}
+  // Safari/Firefox and browsers that reject iframe PiP can use a compact separate window.
+  if(!w)w=window.open('about:blank','bbiyak-buff-status','popup,width=300,height=360,resizable=yes,scrollbars=yes');
+  if(!w){alert('작은 창을 열 수 없습니다. 팝업을 허용한 뒤 새 창에서 열기를 다시 눌러 주세요.');return}
+  setupPip(w);
+ }catch(e){alert('작은 창을 열 수 없습니다: '+e.message)}
+ finally{pipOpening=false}
+};
+window.addEventListener('pagehide',()=>{if(pipW&&!pipW.closed)try{pipW.close()}catch(_){}});
 </script>
 </body>
 </html>
