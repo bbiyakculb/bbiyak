@@ -129,11 +129,29 @@ body.pattern-guide #toggleIndexMenu[hidden]{display:none!important}
 @media(max-width:600px){
  body.pattern-guide #toggleIndexMenu{font-size:11px;padding-inline:6px}
 }
+
+/* Horizontal grab lines stay absolutely positioned in existing grid gaps. */
+body.pattern-guide .layout.personal-layout > .maps{position:relative}
+body.pattern-guide .map-row-divider{
+  position:absolute;left:0;right:0;height:14px;transform:translateY(-50%);
+  display:block;z-index:5;cursor:row-resize;touch-action:none;user-select:none;
+  background:transparent;border:0;padding:0;outline:none;
+}
+body.pattern-guide .map-row-divider[hidden]{display:none!important}
+body.pattern-guide .map-row-divider::before{
+  content:"";position:absolute;left:0;right:0;top:50%;
+  height:1px;transform:translateY(-50%);background:var(--bbiyak-theme-border,#51435f);
+}
+body.pattern-guide .map-row-divider:is(:hover,:focus-visible,.dragging)::before{
+  height:2px;background:var(--bbiyak-theme-accent,#d6bfff);
+}
+body.pattern-guide .map-row-divider:focus-visible{outline:1px solid var(--bbiyak-theme-accent,#d6bfff);outline-offset:-2px}
+@media(pointer:coarse){body.pattern-guide .map-row-divider{height:18px}}
 </style>
 <script src="bbiyak-theme.js?v=5"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=6">
 </head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><div class="personal-heading-actions"><button type="button" id="openMapLayout">지도 설정</button><button type="button" id="toggleIndexMenu" aria-pressed="false" hidden>메뉴숨기기</button><button id="admin">관리자 모드</button></div></header><div class="layout personal-layout" id="personalMapLayout"><section class="maps map-private" id="maps"></section><div id="mapSplitter" role="separator" tabindex="0" aria-label="지도 영역 너비 조절" aria-orientation="vertical" aria-controls="maps" title="드래그하여 지도 너비 조절 · 방향키 사용 가능 · 두 번 클릭하면 기본 너비"></div><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section></aside></div></main><dialog id="modal"></dialog><dialog id="personalMapDialog" aria-labelledby="personalMapTitle">
-<h2 id="personalMapTitle">개인 지도 설정</h2><p class="map-pref-hint">보고 싶은 지도를 선택하고 각 지도의 상대 크기를 조절하세요. 다른 사람의 화면과 지도 공개 상태에는 영향을 주지 않습니다.</p>
+<h2 id="personalMapTitle">개인 지도 설정</h2><p class="map-pref-hint">보고 싶은 지도를 선택하고 각 지도의 상대 크기를 조절하세요. 지도 사이의 얇은 선을 드래그해도 크기를 바꿀 수 있습니다. 다른 사람의 화면에는 영향을 주지 않습니다.</p>
 <div id="personalMapRows"></div><div id="mapPrefStatus" role="status" aria-live="polite"></div>
 <div class="map-pref-actions"><button type="button" id="showAllMaps">전체 표시</button><button type="button" id="resetMapLayout">기본값</button><button type="button" id="closeMapLayout" class="primary">완료</button></div>
 </dialog><script>
@@ -213,6 +231,83 @@ let prefs=defaults(),storageAvailable=true;
 try{prefs=normalizePrefs(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){storageAvailable=false;}
 const compact=window.matchMedia("(max-width:600px)");
 const controls=[];
+const rowHandles=[];
+let rowDrag=null,rowFrame=0;
+const raf=window.requestAnimationFrame?window.requestAnimationFrame.bind(window):fn=>setTimeout(fn,0);
+function mapSlots(){return Array.from(maps.children).filter(e=>e.classList.contains("slot"));}
+function scheduleRowHandles(){
+ if(rowFrame)return;
+ rowFrame=raf(()=>{rowFrame=0;positionRowHandles();});
+}
+function positionRowHandles(){
+ const slots=mapSlots(),visible=slots.map((slot,i)=>({slot,i})).filter(({i,slot})=>prefs.visible[i]&&!slot.hidden);
+ const box=maps.getBoundingClientRect();
+ for(let k=0;k<rowHandles.length;k++){
+  const handle=rowHandles[k],a=visible[k],b=visible[k+1];
+  if(!a||!b||box.height<=0||box.width<=0){handle.hidden=true;continue;}
+  const first=a.slot.getBoundingClientRect(),second=b.slot.getBoundingClientRect();
+  handle.hidden=false;
+  handle.dataset.upper=String(a.i);handle.dataset.lower=String(b.i);
+  handle.style.top=((first.bottom+second.top)/2-box.top)+"px";
+  handle.setAttribute("aria-label","지도 "+(a.i+1)+"와 지도 "+(b.i+1)+" 높이 조절");
+  handle.setAttribute("aria-valuemin","0");
+  handle.setAttribute("aria-valuemax","100");
+  handle.setAttribute("aria-valuenow",String(Math.round(100*prefs.weights[a.i]/(prefs.weights[a.i]+prefs.weights[b.i]))));
+  handle.setAttribute("aria-valuetext","지도 "+(a.i+1)+" "+prefs.weights[a.i].toFixed(1)+"배, 지도 "+(b.i+1)+" "+prefs.weights[b.i].toFixed(1)+"배");
+ }
+}
+const tenth=x=>Math.round(x*10)/10;
+function pairLimits(total){return {min:Math.max(.5,total-3),max:Math.min(3,total-.5)};}
+function shiftPair(a,b,upper,lower,delta){
+ const total=tenth(upper+lower),{min,max}=pairLimits(total);
+ if(max-min>=.05){
+  const next=clamp(tenth(upper+delta),min,max);
+  prefs.weights[a]=tenth(next);prefs.weights[b]=tenth(total-next);
+ }else{
+  // If both rows have reached the same limit, move a single adjustable row.
+  prefs.weights[a]=clamp(tenth(upper+delta),.5,3);
+  prefs.weights[b]=clamp(tenth(lower-delta),.5,3);
+ }
+ applyMaps();
+}
+function finishRowDrag(event){
+ if(!rowDrag||event.pointerId!==rowDrag.id)return;
+ const handle=rowDrag.handle;rowDrag=null;handle.classList.remove("dragging");
+ save();scheduleRowHandles();
+}
+for(let k=0;k<count-1;k++){
+ const handle=document.createElement("div");
+ handle.className="map-row-divider";handle.hidden=true;handle.tabIndex=0;
+ handle.setAttribute("role","separator");handle.setAttribute("aria-orientation","horizontal");
+ handle.setAttribute("aria-controls","maps");
+ handle.title="위아래로 드래그하여 지도 크기 조절";
+ handle.addEventListener("pointerdown",event=>{
+  if(event.button!==0||rowDrag||handle.hidden)return;
+  const a=Number(handle.dataset.upper),b=Number(handle.dataset.lower),slots=mapSlots();
+  if(!slots[a]||!slots[b])return;
+  const height=slots[a].getBoundingClientRect().height+slots[b].getBoundingClientRect().height;
+  if(height<=0)return;
+  rowDrag={id:event.pointerId,handle,a,b,y:event.clientY,height,upper:prefs.weights[a],lower:prefs.weights[b]};
+  handle.classList.add("dragging");
+  try{handle.setPointerCapture(event.pointerId);}catch(_){}
+  event.preventDefault();
+ });
+ handle.addEventListener("pointermove",event=>{
+  if(!rowDrag||rowDrag.handle!==handle||event.pointerId!==rowDrag.id)return;
+  const d=rowDrag,delta=(event.clientY-d.y)/d.height*(d.upper+d.lower);
+  shiftPair(d.a,d.b,d.upper,d.lower,delta);
+ });
+ for(const event of ["pointerup","pointercancel","lostpointercapture"])handle.addEventListener(event,finishRowDrag);
+ handle.addEventListener("keydown",event=>{
+  if(handle.hidden||!["ArrowUp","ArrowDown"].includes(event.key))return;
+  const a=Number(handle.dataset.upper),b=Number(handle.dataset.lower);
+  event.preventDefault();
+  shiftPair(a,b,prefs.weights[a],prefs.weights[b],event.key==="ArrowDown"?.1:-.1);
+  save();
+ });
+ rowHandles.push(handle);maps.append(handle);
+}
+
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(prefs));storageAvailable=true;}
  catch(_){storageAvailable=false;}
@@ -238,6 +333,7 @@ function applySplit(){
  splitter.setAttribute("aria-valuemax",Math.round(max));
  splitter.setAttribute("aria-valuenow",Math.round(value));
  splitter.setAttribute("aria-valuetext","지도 너비 "+Math.round(value)+"%");
+ scheduleRowHandles();
 }
 function applyMaps(){
  const slots=Array.from(maps.children).filter(e=>e.classList.contains("slot"));
@@ -253,6 +349,7 @@ function applyMaps(){
    const {check,range,out}=controls[i];check.checked=prefs.visible[i];range.value=prefs.weights[i];
    range.disabled=!prefs.visible[i];out.textContent=prefs.weights[i].toFixed(1)+"배";
  }
+ scheduleRowHandles();
 }
 for(let i=0;i<count;i++){
  const row=document.createElement("div");row.className="map-pref-row";
@@ -302,9 +399,12 @@ splitter.addEventListener("keydown",e=>{
 });
 splitter.addEventListener("dblclick",()=>{prefs.split=null;applySplit();save();});
 window.addEventListener("resize",applySplit,{passive:true});
-if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(applySplit);ro.observe(layout);}
+if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(()=>{applySplit();scheduleRowHandles();});ro.observe(layout);ro.observe(maps);}
 // Original polling updates public/private classes, but our preferences are separate.
-if(typeof MutationObserver==="function"){const mo=new MutationObserver(applyMaps);mo.observe(maps,{childList:true});}
+if(typeof MutationObserver==="function"){
+ const mo=new MutationObserver(applyMaps);mo.observe(maps,{childList:true});
+ const viewObserver=new MutationObserver(scheduleRowHandles);viewObserver.observe(layout.closest("main"),{attributes:true,attributeFilter:["class"]});
+}
 window.addEventListener("storage",e=>{if(e.key===KEY){try{prefs=normalizePrefs(JSON.parse(e.newValue||"null"));applyMaps();}catch(_){}}});
 applyMaps();
 })();
