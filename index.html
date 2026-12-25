@@ -181,7 +181,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
  }
 }
 </style>
-</head>
+<style>
+/* Game focus: use iframe without the surrounding navigation on touch devices. */
+.bb-game-focus-bar{flex-shrink:0;display:flex;justify-content:flex-end;align-items:center;padding:3px 8px;min-height:35px;z-index:25;background:var(--panel);border-bottom:1px solid var(--line)}
+.bb-game-focus-bar[hidden]{display:none!important}
+#bbGameFocusToggle{min-height:28px;padding:4px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel-hover);color:var(--text);font-size:12px;font-weight:700;touch-action:manipulation}
+body.bb-game-focus .site-header,body.bb-game-focus .mobile-bottom{display:none!important}
+body.bb-game-focus .content{flex:1;min-height:0}
+</style></head>
 <body class="bbiyak-theme-shell">
 <header class="site-header">
  <div class="header-inner">
@@ -191,6 +198,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
  </div>
  <nav class="mobile-subnav" id="mobile-subnav" aria-label="하위 메뉴"><div class="subrow" data-subgroup="rank" hidden><a class="sub-link" data-page="INFO_ETA_RANKING.html" data-group="rank" href="INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a></div><div class="subrow" data-subgroup="db" hidden><a class="sub-link" data-page="INFO_EQUIPMENT.html" data-group="db" href="INFO_EQUIPMENT.html" target="club-content">장비</a><a class="sub-link" data-page="INFO_ABILITY.html" data-group="db" href="INFO_ABILITY.html" target="club-content">어빌리티</a><a class="sub-link" data-page="INFO_BONUS.html" data-group="db" href="INFO_BONUS.html" target="club-content">부가옵션</a><a class="sub-link" data-page="INFO_SKILL.html" data-group="db" href="INFO_SKILL.html" target="club-content">스킬</a><a class="sub-link" data-page="INFO_ETA.html" data-group="db" href="INFO_ETA.html" target="club-content">에타</a><a class="sub-link" data-page="INFO_SOUL.html" data-group="db" href="INFO_SOUL.html" target="club-content">소울링크</a><a class="sub-link" data-page="INFO_COMBAT.html" data-group="db" href="INFO_COMBAT.html" target="club-content">전투 버프 한도</a></div><div class="subrow" data-subgroup="calc" hidden><a class="sub-link" data-page="CALC_DAMAGE.html" data-group="calc" href="CALC_DAMAGE.html" target="club-content">계수/대미지</a><a class="sub-link" data-page="CALC_HIT.html" data-group="calc" href="CALC_HIT.html" target="club-content">명중률</a><a class="sub-link" data-page="CALC_CRITICAL.html" data-group="calc" href="CALC_CRITICAL.html" target="club-content">크리티컬</a><a class="sub-link" data-page="CALC_ENCRYPT.html" data-group="calc" href="CALC_ENCRYPT.html" target="club-content">인크립트 최적화</a><a class="sub-link" data-page="CALC_INHERIT.html" data-group="calc" href="CALC_INHERIT.html" target="club-content">상속서 개수</a><a class="sub-link" data-page="CALC_ONEKILL.html" data-group="calc" href="CALC_ONEKILL.html" target="club-content">사냥터 1킬</a><a class="sub-link" data-page="CALC_WEAPON_DAMAGE.html" data-group="calc" href="CALC_WEAPON_DAMAGE.html" target="club-content">무기 강화 대미지</a><a class="sub-link" data-page="CALC_ETA.html" data-group="calc" href="CALC_ETA.html" target="club-content">에타 소요일</a><a class="sub-link" data-page="CALC_EXP.html" data-group="calc" href="CALC_EXP.html" target="club-content">경험치 버프</a><a class="sub-link" data-page="CALC_RARE.html" data-group="calc" href="CALC_RARE.html" target="club-content">레어 버프</a></div><div class="subrow" data-subgroup="links" hidden><a class="sub-link" data-page="INFO_LINKS.html" data-group="links" href="INFO_LINKS.html" target="club-content">링크모음</a></div><div class="subrow" data-subgroup="games" hidden><a class="sub-link" data-page="GAME_GALAGA.html" data-group="games" href="GAME_GALAGA.html" target="club-content">갤러그</a><a class="sub-link" data-page="GAME_SUDOKU.html" data-group="games" href="GAME_SUDOKU.html" target="club-content">스도쿠</a><a class="sub-link" data-page="GAME_MINESWEEPER.html" data-group="games" href="GAME_MINESWEEPER.html" target="club-content">지뢰찾기</a><a class="sub-link" data-page="GAME_OMOK.html" data-group="games" href="GAME_OMOK.html" target="club-content">오목</a><a class="sub-link" data-page="GAME_ALKKAGI.html" data-group="games" href="GAME_ALKKAGI.html" target="club-content">알까기</a><a class="sub-link" data-page="GAME_JANGGI.html" data-group="games" href="GAME_JANGGI.html" target="club-content">장기</a><a class="sub-link" data-page="GAME_CHESS.html" data-group="games" href="GAME_CHESS.html" target="club-content">체스</a><a class="sub-link" data-page="GAME_SEOTDA.html" data-group="games" href="GAME_SEOTDA.html" target="club-content">섯다</a><a class="sub-link" data-page="GAME_YUT.html" data-group="games" href="GAME_YUT.html" target="club-content">윷놀이</a><a class="sub-link" data-page="GAME_RANKING.html" data-group="games" href="GAME_RANKING.html" target="club-content">미니게임 랭킹</a></div><div class="subrow" data-subgroup="party" hidden><a class="sub-link" data-page="PARTY_RECRUIT.html" data-group="party" href="PARTY_RECRUIT.html" target="club-content">주간숙제</a><a class="sub-link" data-page="PARTY_COIN_SCHEDULER.html" data-group="party" href="PARTY_COIN_SCHEDULER.html" target="club-content">주화단</a></div><button type="button" class="sub-scroll-arrow" data-dir="left" aria-label="하위 메뉴 왼쪽으로 이동" hidden><span class="sub-chevron" aria-hidden="true"></span></button><button type="button" class="sub-scroll-arrow" data-dir="right" aria-label="하위 메뉴 오른쪽으로 이동" hidden><span class="sub-chevron" aria-hidden="true"></span></button></nav>
 </header>
+<div class="bb-game-focus-bar" id="bbGameFocusBar" hidden><button id="bbGameFocusToggle" type="button" aria-pressed="false">☰ 메뉴 보기</button></div>
 <main class="content">
  <iframe id="clubFrame" name="club-content" title="삐약 클럽 에타 랭킹" src="INFO_ETA_RANKING.html" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
 </main>
@@ -432,4 +440,40 @@ loadHash();
  schedule();
 })();
 </script>
-</body></html>
+<script>
+(function(){
+ "use strict";
+ const CHANNEL="bbiyak-game-focus-v1",bar=document.getElementById("bbGameFocusBar"),button=document.getElementById("bbGameFocusToggle"),frame=document.getElementById("clubFrame");
+ function isTouch(){return matchMedia('(hover: none), (pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+ const games=new Set(["GAME_ALKKAGI.html","GAME_CHESS.html","GAME_GALAGA.html","GAME_JANGGI.html","GAME_MINESWEEPER.html","GAME_OMOK.html","GAME_SEOTDA.html","GAME_SUDOKU.html","GAME_YUT.html"]);
+ let active=false,menuOpen=false,page=frame.getAttribute("src");
+ function send(type){
+  if(!games.has(page))return;
+  try{frame.contentWindow.postMessage({channel:CHANNEL,type,file:page,enabled:active&&isTouch()&&!menuOpen,menuOpen:active&&isTouch()&&menuOpen},location.origin==="null"?"*":location.origin);}catch{}
+ }
+ function refresh(){
+  const allowed=active&&games.has(page)&&isTouch(),focus=allowed&&!menuOpen;
+  if(focus&&typeof closeDropdowns==="function")closeDropdowns();
+  document.body.classList.toggle("bb-game-focus",focus);bar.hidden=!allowed;
+  button.textContent=focus?"☰ 메뉴 보기":"게임 화면";button.setAttribute("aria-pressed",String(!focus));
+  send("layout");
+ }
+ function syncPage(){
+  const next=frame.getAttribute("src");
+  if(next!==page){page=next;active=false;menuOpen=false;refresh();}
+ }
+ window.addEventListener("message",e=>{
+  if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data?.channel!==CHANNEL||e.data.type!=="state")return;
+  syncPage();if(!games.has(page)||e.data.file!==page)return;
+  const next=!!e.data.active;if(next!==active){active=next;menuOpen=false;}
+  refresh();
+ });
+ button.addEventListener("click",()=>{if(!active)return;menuOpen=!menuOpen;refresh();});
+ new MutationObserver(syncPage).observe(frame,{attributes:true,attributeFilter:["src"]});
+ frame.addEventListener("load",()=>{syncPage();send("request");});
+ window.addEventListener("resize",refresh,{passive:true});
+ const mq=matchMedia("(hover: none), (pointer: coarse)");
+ if(mq.addEventListener)mq.addEventListener("change",refresh);else if(mq.addListener)mq.addListener(refresh);
+ send("request");
+})();
+</script></body></html>

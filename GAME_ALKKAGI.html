@@ -142,6 +142,79 @@ input.nick-required-glow::placeholder { color: var(--bbv2-fg-ffe071,#ffe071) !im
 <!-- BBIYAK seasonal theme v2 -->
 <script src="bbiyak-theme.js?v=2"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=2">
+<style>
+/* Only focus mode changes layout; desktop and idle screens are unchanged. */
+.bb-game-local-bar{position:sticky;top:0;z-index:1000;display:flex;justify-content:flex-end;align-items:center;padding:3px 8px;background:var(--panel,#21192d)}
+.bb-game-local-bar[hidden]{display:none!important}
+.bb-game-local-bar button{padding:5px 10px;min-height:30px;font:600 12px system-ui,sans-serif}
+body.bb-game-focused{overflow-x:hidden}
+body.bb-game-focused main{width:100%!important;max-width:none!important;margin:0 auto!important;padding:4px 6px 10px!important}
+body.bb-game-focused main>header,body.bb-game-focused main>.bb-sound,body.bb-game-focused main>.toolbar,body.bb-game-focused main>.levelbar,body.bb-game-focused main>footer{display:none!important}
+body.bb-game-focused main>.layout,body.bb-game-focused main>.grid{display:block!important;width:100%;margin:0 auto!important;max-width:880px}
+body.bb-game-focused main>.layout>section.card,body.bb-game-focused main>.grid>section.card{padding:6px!important;margin:0 auto!important;min-width:0;max-width:100%;border-radius:8px}
+body.bb-game-focused .side{display:block!important;max-width:880px;margin:4px auto 0!important;gap:3px!important}
+body.bb-game-focused .side>section:not(.bb-focus-keep){display:none!important}
+body.bb-game-focused .side>section.bb-focus-keep:not([hidden]){padding:5px 8px!important;margin:3px 0!important;min-width:0;border-radius:7px}
+body.bb-game-focused .side>section.bb-focus-keep[hidden]{display:none!important}
+body.bb-game-focused .side>section.bb-focus-keep>h2{display:none!important}
+body.bb-game-focused .side:not(:has(>section.bb-focus-keep:not([hidden]))){display:none!important}
+body.bb-game-focused .side .players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body.bb-game-focused .side .player{padding:5px 6px!important;min-width:0;font-size:12px}
+body.bb-game-focused .side .row,body.bb-game-focused .side .boxrow{gap:4px}
+body.bb-game-focused .side .tiny,body.bb-game-focused .side .muted{font-size:11px}
+body.bb-game-focused .side button{min-height:30px;padding:4px 8px;font-size:12px}
+body.bb-game-focused .status{margin:4px 0;font-size:14px;line-height:1.3}
+body.bb-game-focused #clock,body.bb-game-focused #moves{margin:3px 0;font-size:11px;line-height:1.35}
+body.bb-game-focused .boardwrap{margin-inline:auto!important}
+body.bb-game-focused .board-note{display:none!important}
+body.bb-game-focused .touchhint{display:none!important}
+</style><style>body.bb-game-focused .boardwrap{width:min(100%,max(150px,calc(90dvh - 145px)),680px)!important}
+</style><script>
+/* BBIYAK game focus bridge v1: interface only, no game state changes. */
+(function(){
+ "use strict";
+ const CHANNEL="bbiyak-game-focus-v1",file=location.pathname.split("/").pop(),embedded=window.parent!==window;
+ function isTouch(){return matchMedia('(hover: none), (pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+ let active=false,enabled=false,menuOpen=false,received=false,bar=null,button=null;
+ function apply(on,menu){
+   enabled=!!on;menuOpen=!!menu;
+   if(!document.body)return;
+   const change=document.body.classList.contains("bb-game-focused")!==enabled;
+   document.body.classList.toggle("bb-game-focused",enabled);
+   document.body.classList.toggle("bb-game-menu-open",active&&menuOpen);
+   if(bar){bar.hidden=!(active&&isTouch()&&!embedded);button.textContent=enabled?"☰ 메뉴 보기":"게임 화면";}
+   if(change&&enabled)requestAnimationFrame(()=>window.scrollTo(0,0));
+ }
+ function report(){
+   if(embedded){try{window.parent.postMessage({channel:CHANNEL,type:"state",file,active},location.origin==="null"?"*":location.origin);}catch{}}
+   else apply(active&&isTouch()&&!menuOpen,active&&menuOpen);
+ }
+ function setActive(next){
+   next=!!next;if(next===active)return;
+   active=next;menuOpen=false;
+   if(!active)apply(false,false);
+   report();
+ }
+ window.BBIYAK_GAME_FOCUS={setActive};
+ window.addEventListener("message",e=>{
+   if(e.source!==window.parent||e.origin!==location.origin||e.data?.channel!==CHANNEL||e.data.file!==file)return;
+   if(e.data.type==="request"){report();return;}
+   if(e.data.type==="layout"){received=true;apply(active&&!!e.data.enabled,active&&!!e.data.menuOpen);}
+ });
+ function ready(){
+   if(!embedded){
+     bar=document.createElement("div");bar.className="bb-game-local-bar";bar.hidden=true;
+     button=document.createElement("button");button.type="button";button.textContent="☰ 메뉴 보기";bar.append(button);
+     document.body.prepend(bar);
+     button.addEventListener("click",()=>{menuOpen=enabled;apply(active&&isTouch()&&!menuOpen,menuOpen);});
+   }
+   report();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
+ window.addEventListener("resize",()=>{if(!embedded)apply(active&&isTouch()&&!menuOpen,active&&menuOpen);},{passive:true});
+ window.addEventListener("pagehide",()=>{if(embedded&&active){active=false;report();}});
+})();
+</script>
 </head><body data-bbiyak-game><main>
 <header><p>삐약 · 테일즈위버</p><h1>알까기</h1></header><div class="bb-sound" role="group" aria-label="게임 효과음 설정"><button id="bbSoundToggle" type="button" aria-pressed="true">🔊 효과음 켜짐</button><label for="bbSoundVolume">음량 <input id="bbSoundVolume" type="range" min="0" max="100" value="45" step="5"><span class="bb-vol-text" id="bbSoundVolumeText">45%</span></label></div>
 <div class="toolbar card game-mode-top">
@@ -161,7 +234,7 @@ input.nick-required-glow::placeholder { color: var(--bbv2-fg-ffe071,#ffe071) !im
 <section class="card online-mode-section" id="onlineEntry"><h2>대국 입장</h2><label>닉네임<input id="nick" maxlength="16" placeholder="닉네임" autocomplete="off"></label><p class="tiny muted">방 코드를 공유하면 실시간으로 대전하거나 관전할 수 있습니다.</p>
 <div class="row" style="margin:12px 0"><label style="min-width:135px">방 생성 시 내 진영<select id="onlineColor"><option value="1">한 · 선공</option><option value="2">초 · 후공</option></select></label><button class="primary" id="create">새 방 만들기</button><button id="copy">초대 링크 복사</button></div>
 <div class="joinline"><input id="roomInput" maxlength="6" placeholder="6자리 방 코드"><button class="primary" id="join">참가</button><button id="watch">관전</button></div><p class="tiny muted">방 만들기는 닉네임 필수 · 참가·관전은 닉네임 없이도 입장 가능</p><div class="row"><button id="leave">방 나가기</button><span class="tiny muted" id="role"></span></div></section>
-<section class="card"><h2>대국 현황</h2><div class="players" id="players"></div><p id="remaining" class="tiny muted"></p><div class="row"><button id="undo" disabled>무르기 요청</button><button id="passTurn" disabled>한 수 쉼</button></div><div class="rematch" id="rematchPanel" hidden><label>재대결 내 진영<select id="rematchSide"><option value="1">한 · 선공</option><option value="2">초 · 후공</option></select></label><button id="rematchButton" class="primary">재대결 신청</button></div><p id="toast" role="status"></p></section>
+<section class="card bb-focus-keep"><h2>대국 현황</h2><div class="players" id="players"></div><p id="remaining" class="tiny muted"></p><div class="row"><button id="undo" disabled>무르기 요청</button><button id="passTurn" disabled>한 수 쉼</button></div><div class="rematch" id="rematchPanel" hidden><label>재대결 내 진영<select id="rematchSide"><option value="1">한 · 선공</option><option value="2">초 · 후공</option></select></label><button id="rematchButton" class="primary">재대결 신청</button></div><p id="toast" role="status"></p></section>
 <section class="card online-mode-section" id="onlineChat"><h2>대국 채팅</h2><div id="logs" aria-live="polite"></div><form id="chat" class="joinline" style="margin-top:8px"><input id="msg" maxlength="120" placeholder="메시지 입력"><button type="submit">보내기</button></form><p class="tiny muted">같은 방에 있는 선수와 관전자가 채팅할 수 있습니다.</p></section>
 </div></div><footer>삐약 클럽</footer></main><script>
 /* 미리듣기 샘플과 동일한 Web Audio 효과음 · 별도 음원 불필요 */
@@ -231,7 +304,7 @@ function rebuildPieceNodes(){
   const label=document.createElement('span');label.textContent=p.label;stone.appendChild(label);slot.appendChild(stone);layer.appendChild(slot);pieceNodes.set(p.id,slot);
  }
 }
-function render(){
+function render(){window.BBIYAK_GAME_FOCUS.setActive(onlineMode?Boolean(playing&&alkState&&!alkState.winner&&alkState.players?.[0]?.online&&alkState.players?.[1]?.online):playing);
  ctx.clearRect(0,0,W,H);
  for(const p of pieces){const slot=pieceNodes.get(p.id);if(!slot)continue;slot.hidden=!p.alive;if(!p.alive)continue;
   slot.style.left=((p.x-50)/W*100)+'%';slot.style.top=((p.y-50)/H*100)+'%';

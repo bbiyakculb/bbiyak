@@ -5,36 +5,36 @@
 /* Mobile play focus: enlarge the actual gameboard once play begins. */
 .mobile-game-actions{display:none}
 @media(max-width:850px){
- body.mobile-playing{overflow-x:hidden}
- body.mobile-playing main{padding:4px 5px 10px}
- body.mobile-playing header{display:none}
- body.mobile-playing .layout{gap:0}
- body.mobile-playing .layout>.card{padding:4px 5px 7px;border-radius:8px}
- body.mobile-playing .layout>.card>.row{display:none}
- body.mobile-playing .side{display:none}
- body.mobile-playing .scorebar{gap:3px;margin-bottom:3px}
- body.mobile-playing .stat{padding:2px 3px;border-radius:5px}
- body.mobile-playing .stat strong{font-size:13px;line-height:1.15}
- body.mobile-playing .stat span{font-size:9px;line-height:1}
- body.mobile-playing .boardholder{max-width:100%;border-width:1px;border-radius:5px}
- body.mobile-playing .touch{margin-top:5px;gap:7px}
- body.mobile-playing .touch button{min-height:42px;padding:5px 10px}
- body.mobile-playing .boardhint{display:none}
- body.mobile-playing footer{display:none}
- body.mobile-playing .mobile-game-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:3px 0 0}
- body.mobile-playing .mobile-game-actions button{font-size:11px;padding:4px 10px;min-height:27px}
+ body.mobile-playing:not(.bb-game-menu-open){overflow-x:hidden}
+ body.mobile-playing:not(.bb-game-menu-open) main{padding:4px 5px 10px}
+ body.mobile-playing:not(.bb-game-menu-open) header{display:none}
+ body.mobile-playing:not(.bb-game-menu-open) .layout{gap:0}
+ body.mobile-playing:not(.bb-game-menu-open) .layout>.card{padding:4px 5px 7px;border-radius:8px}
+ body.mobile-playing:not(.bb-game-menu-open) .layout>.card>.row{display:none}
+ body.mobile-playing:not(.bb-game-menu-open) .side{display:none}
+ body.mobile-playing:not(.bb-game-menu-open) .scorebar{gap:3px;margin-bottom:3px}
+ body.mobile-playing:not(.bb-game-menu-open) .stat{padding:2px 3px;border-radius:5px}
+ body.mobile-playing:not(.bb-game-menu-open) .stat strong{font-size:13px;line-height:1.15}
+ body.mobile-playing:not(.bb-game-menu-open) .stat span{font-size:9px;line-height:1}
+ body.mobile-playing:not(.bb-game-menu-open) .boardholder{max-width:100%;border-width:1px;border-radius:5px}
+ body.mobile-playing:not(.bb-game-menu-open) .touch{margin-top:5px;gap:7px}
+ body.mobile-playing:not(.bb-game-menu-open) .touch button{min-height:42px;padding:5px 10px}
+ body.mobile-playing:not(.bb-game-menu-open) .boardhint{display:none}
+ body.mobile-playing:not(.bb-game-menu-open) footer{display:none}
+ body.mobile-playing:not(.bb-game-menu-open) .mobile-game-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:3px 0 0}
+ body.mobile-playing:not(.bb-game-menu-open) .mobile-game-actions button{font-size:11px;padding:4px 10px;min-height:27px}
 }
 /* Mobile players steer by dragging anywhere on the game screen; firing is automatic while touching. */
 @media(max-width:850px){
  .touch{display:none!important}
- body.mobile-playing{overflow-x:hidden;overflow-y:auto}
- body.mobile-playing main{width:100%;max-width:none;padding:0 0 19px!important}
- body.mobile-playing .layout{display:block;width:100%;margin:0}
- body.mobile-playing .layout>.card{width:100%;padding:2px 0 5px;border:0;border-radius:0;background:transparent}
- body.mobile-playing .scorebar{padding:0 5px;margin-bottom:3px}
- body.mobile-playing .mobile-game-actions{margin:2px 5px 4px}
- body.mobile-playing .boardholder{width:100%!important;max-width:none!important;border:0;border-radius:0;margin:0;aspect-ratio:480/650}
- body.mobile-playing #screen{width:100%;height:100%}
+ body.mobile-playing:not(.bb-game-menu-open){overflow-x:hidden;overflow-y:auto}
+ body.mobile-playing:not(.bb-game-menu-open) main{width:100%;max-width:none;padding:0 0 19px!important}
+ body.mobile-playing:not(.bb-game-menu-open) .layout{display:block;width:100%;margin:0}
+ body.mobile-playing:not(.bb-game-menu-open) .layout>.card{width:100%;padding:2px 0 5px;border:0;border-radius:0;background:transparent}
+ body.mobile-playing:not(.bb-game-menu-open) .scorebar{padding:0 5px;margin-bottom:3px}
+ body.mobile-playing:not(.bb-game-menu-open) .mobile-game-actions{margin:2px 5px 4px}
+ body.mobile-playing:not(.bb-game-menu-open) .boardholder{width:100%!important;max-width:none!important;border:0;border-radius:0;margin:0;aspect-ratio:480/650}
+ body.mobile-playing:not(.bb-game-menu-open) #screen{width:100%;height:100%}
 }
 @media(hover:hover) and (pointer:fine){.touch{display:none}}
 
@@ -47,11 +47,91 @@
 .bb-sound input[type="range"]{width:100px;max-width:22vw;accent-color:var(--bbv2-border-c89cf2,#c89cf2);padding:0;border:0;background:transparent}
 .bb-sound .bb-vol-text{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:500px){.bb-sound{padding:7px 9px;gap:8px}.bb-sound input[type="range"]{width:80px}}
-@media(max-width:850px){body.mobile-playing .bb-sound{display:none}}
+@media(max-width:850px){body.mobile-playing:not(.bb-game-menu-open) .bb-sound{display:none}}
 </style>
 <!-- BBIYAK seasonal theme v2 -->
 <script src="bbiyak-theme.js?v=2"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=2">
+<style>
+/* Only focus mode changes layout; desktop and idle screens are unchanged. */
+.bb-game-local-bar{position:sticky;top:0;z-index:1000;display:flex;justify-content:flex-end;align-items:center;padding:3px 8px;background:var(--panel,#21192d)}
+.bb-game-local-bar[hidden]{display:none!important}
+.bb-game-local-bar button{padding:5px 10px;min-height:30px;font:600 12px system-ui,sans-serif}
+body.bb-game-focused{overflow-x:hidden}
+body.bb-game-focused main{width:100%!important;max-width:none!important;margin:0 auto!important;padding:4px 6px 10px!important}
+body.bb-game-focused main>header,body.bb-game-focused main>.bb-sound,body.bb-game-focused main>.toolbar,body.bb-game-focused main>.levelbar,body.bb-game-focused main>footer{display:none!important}
+body.bb-game-focused main>.layout,body.bb-game-focused main>.grid{display:block!important;width:100%;margin:0 auto!important;max-width:880px}
+body.bb-game-focused main>.layout>section.card,body.bb-game-focused main>.grid>section.card{padding:6px!important;margin:0 auto!important;min-width:0;max-width:100%;border-radius:8px}
+body.bb-game-focused .side{display:block!important;max-width:880px;margin:4px auto 0!important;gap:3px!important}
+body.bb-game-focused .side>section:not(.bb-focus-keep){display:none!important}
+body.bb-game-focused .side>section.bb-focus-keep:not([hidden]){padding:5px 8px!important;margin:3px 0!important;min-width:0;border-radius:7px}
+body.bb-game-focused .side>section.bb-focus-keep[hidden]{display:none!important}
+body.bb-game-focused .side>section.bb-focus-keep>h2{display:none!important}
+body.bb-game-focused .side:not(:has(>section.bb-focus-keep:not([hidden]))){display:none!important}
+body.bb-game-focused .side .players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body.bb-game-focused .side .player{padding:5px 6px!important;min-width:0;font-size:12px}
+body.bb-game-focused .side .row,body.bb-game-focused .side .boxrow{gap:4px}
+body.bb-game-focused .side .tiny,body.bb-game-focused .side .muted{font-size:11px}
+body.bb-game-focused .side button{min-height:30px;padding:4px 8px;font-size:12px}
+body.bb-game-focused .status{margin:4px 0;font-size:14px;line-height:1.3}
+body.bb-game-focused #clock,body.bb-game-focused #moves{margin:3px 0;font-size:11px;line-height:1.35}
+body.bb-game-focused .boardwrap{margin-inline:auto!important}
+body.bb-game-focused .board-note{display:none!important}
+body.bb-game-focused .touchhint{display:none!important}
+</style><style>
+body.bb-game-focused #holder{width:min(100%,490px,max(110px,calc(73dvh - 85px)))!important;max-width:100%!important;margin:0 auto!important}
+body.bb-game-focused .mobile-game-actions{display:flex!important;justify-content:flex-end;gap:5px;margin:3px 0}
+body.bb-game-focused .mobile-game-actions button{font-size:12px;min-height:30px;padding:4px 8px}
+body.bb-game-focused .touch{display:flex!important;gap:6px;margin:4px 0}
+body.bb-game-focused .touch button{min-height:36px;padding:3px 10px}
+body.bb-game-focused .boardhint,body.bb-game-focused main>.layout>.card>.row{display:none!important}
+body.bb-game-focused .scorebar{margin-bottom:3px}
+</style><script>
+/* BBIYAK game focus bridge v1: interface only, no game state changes. */
+(function(){
+ "use strict";
+ const CHANNEL="bbiyak-game-focus-v1",file=location.pathname.split("/").pop(),embedded=window.parent!==window;
+ function isTouch(){return matchMedia('(hover: none), (pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+ let active=false,enabled=false,menuOpen=false,received=false,bar=null,button=null;
+ function apply(on,menu){
+   enabled=!!on;menuOpen=!!menu;
+   if(!document.body)return;
+   const change=document.body.classList.contains("bb-game-focused")!==enabled;
+   document.body.classList.toggle("bb-game-focused",enabled);
+   document.body.classList.toggle("bb-game-menu-open",active&&menuOpen);
+   if(bar){bar.hidden=!(active&&isTouch()&&!embedded);button.textContent=enabled?"☰ 메뉴 보기":"게임 화면";}
+   if(change&&enabled)requestAnimationFrame(()=>window.scrollTo(0,0));
+ }
+ function report(){
+   if(embedded){try{window.parent.postMessage({channel:CHANNEL,type:"state",file,active},location.origin==="null"?"*":location.origin);}catch{}}
+   else apply(active&&isTouch()&&!menuOpen,active&&menuOpen);
+ }
+ function setActive(next){
+   next=!!next;if(next===active)return;
+   active=next;menuOpen=false;
+   if(!active)apply(false,false);
+   report();
+ }
+ window.BBIYAK_GAME_FOCUS={setActive};
+ window.addEventListener("message",e=>{
+   if(e.source!==window.parent||e.origin!==location.origin||e.data?.channel!==CHANNEL||e.data.file!==file)return;
+   if(e.data.type==="request"){report();return;}
+   if(e.data.type==="layout"){received=true;apply(active&&!!e.data.enabled,active&&!!e.data.menuOpen);}
+ });
+ function ready(){
+   if(!embedded){
+     bar=document.createElement("div");bar.className="bb-game-local-bar";bar.hidden=true;
+     button=document.createElement("button");button.type="button";button.textContent="☰ 메뉴 보기";bar.append(button);
+     document.body.prepend(bar);
+     button.addEventListener("click",()=>{menuOpen=enabled;apply(active&&isTouch()&&!menuOpen,menuOpen);});
+   }
+   report();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
+ window.addEventListener("resize",()=>{if(!embedded)apply(active&&isTouch()&&!menuOpen,active&&menuOpen);},{passive:true});
+ window.addEventListener("pagehide",()=>{if(embedded&&active){active=false;report();}});
+})();
+</script>
 </head>
 <body data-bbiyak-game><main><header><p>삐약 · 테일즈위버</p><h1>🚀 삐약 갤러그</h1></header><div class="bb-sound" role="group" aria-label="게임 효과음 설정"><button id="bbSoundToggle" type="button" aria-pressed="true">🔊 효과음 켜짐</button><label for="bbSoundVolume">음량 <input id="bbSoundVolume" type="range" min="0" max="100" value="45" step="5"><span class="bb-vol-text" id="bbSoundVolumeText">45%</span></label></div><div class="layout"><section class="card"><div class="row between" style="margin-bottom:11px"><h2 style="margin:0">우주 방어전</h2><span class="pill">무한 스테이지 · 5단계마다 보스 · 목숨 3개</span></div><div class="scorebar"><div class="stat"><strong id="score">0</strong><span>점수</span></div><div class="stat"><strong id="stage">1</strong><span>스테이지</span></div><div class="stat"><strong id="lives">♥ ♥ ♥</strong><span>남은 목숨</span></div></div><div class="mobile-game-actions"><button type="button" id="mobilePause">일시정지</button><button type="button" id="mobileExit">게임 종료</button></div><div class="boardholder" id="holder"><canvas id="screen" width="480" height="650" aria-label="갤러그 슈팅 게임"></canvas><div class="shade" id="overlay"><div class="shadebox"><strong id="overlayTitle">삐약 갤러그</strong><span id="overlayDesc">시작 전에 오른쪽 플레이어 칸에 닉네임을 입력해 주세요. 좌우로 이동하고 발사해 적을 격추하세요!</span><button id="start" class="primary">게임 시작</button></div></div></div><div class="touch" aria-label="모바일 조작"><button id="left" aria-label="왼쪽 이동">◀</button><button id="shoot" aria-label="발사">● 발사</button><button id="right" aria-label="오른쪽 이동">▶</button></div><p class="tiny boardhint">PC: ← → / A D 이동 · 스페이스 발사 · P 일시정지<br>모바일: 게임판을 터치하고 드래그하면 이동하며 자동 발사</p></section><div class="side"><section class="card"><h2>플레이어</h2><label>닉네임<input id="nick" maxlength="16" placeholder="닉네임 (필수)" autocomplete="off" required></label><div class="row" style="margin-top:13px"><button id="pause">일시정지</button><button id="restart">새 게임</button></div><p class="tiny">적을 격추할수록 점수를 획득합니다. 일부 적은 급강하하며 탄환을 발사합니다. 스테이지가 올라갈수록 어려워지고 5스테이지마다 보스가 등장합니다.</p><p class="msg" id="notice" role="status"></p></section><section class="card"><div class="row between"><h2>🏆 최고 점수 TOP 5</h2><button id="refresh" style="padding:6px 10px;font-size:12px">새로고침</button></div><ol id="ranking" class="ranking"><li style="display:block">서버 기록 불러오는 중...</li></ol><p class="tiny" style="margin-bottom:0">게임 종료 시 점수를 저장합니다.</p></section></div></div><footer>삐약 클럽</footer></main>
 <script>
@@ -95,7 +175,7 @@ function notify(t){$('notice').textContent=t;clearTimeout(noticeTimer);noticeTim
 const number=n=>Math.max(0,Math.floor(n)).toLocaleString('ko-KR');
 function hud(){if(!g)return;$('score').textContent=number(g.score);$('stage').textContent=g.stage;$('lives').textContent='♥ '.repeat(Math.max(0,g.lives)).trim()||'0';}
 function overlay(title,desc,btn){$('overlayTitle').textContent=title;$('overlayDesc').textContent=desc;$('start').textContent=btn;$('overlay').hidden=false;}
-function updateMobilePlaying(active){
+function updateMobilePlaying(active){window.BBIYAK_GAME_FOCUS.setActive(active);
  document.body.classList.toggle('mobile-playing',!!active);
  if(window.innerWidth<=850 && window.parent!==window){
    window.parent.postMessage({source:'bbiyak-galaga',type:'game-focus',active:!!active},window.location.origin);

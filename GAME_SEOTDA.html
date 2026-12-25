@@ -505,6 +505,79 @@ html body .seat .scoretag{border-color:#e6bd34!important;background:#302708e8!im
 <!-- BBIYAK seasonal theme v2 -->
 <script src="bbiyak-theme.js?v=2"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=2">
+<style>
+/* Only focus mode changes layout; desktop and idle screens are unchanged. */
+.bb-game-local-bar{position:sticky;top:0;z-index:1000;display:flex;justify-content:flex-end;align-items:center;padding:3px 8px;background:var(--panel,#21192d)}
+.bb-game-local-bar[hidden]{display:none!important}
+.bb-game-local-bar button{padding:5px 10px;min-height:30px;font:600 12px system-ui,sans-serif}
+body.bb-game-focused{overflow-x:hidden}
+body.bb-game-focused main{width:100%!important;max-width:none!important;margin:0 auto!important;padding:4px 6px 10px!important}
+body.bb-game-focused main>header,body.bb-game-focused main>.bb-sound,body.bb-game-focused main>.toolbar,body.bb-game-focused main>.levelbar,body.bb-game-focused main>footer{display:none!important}
+body.bb-game-focused main>.layout,body.bb-game-focused main>.grid{display:block!important;width:100%;margin:0 auto!important;max-width:880px}
+body.bb-game-focused main>.layout>section.card,body.bb-game-focused main>.grid>section.card{padding:6px!important;margin:0 auto!important;min-width:0;max-width:100%;border-radius:8px}
+body.bb-game-focused .side{display:block!important;max-width:880px;margin:4px auto 0!important;gap:3px!important}
+body.bb-game-focused .side>section:not(.bb-focus-keep){display:none!important}
+body.bb-game-focused .side>section.bb-focus-keep:not([hidden]){padding:5px 8px!important;margin:3px 0!important;min-width:0;border-radius:7px}
+body.bb-game-focused .side>section.bb-focus-keep[hidden]{display:none!important}
+body.bb-game-focused .side>section.bb-focus-keep>h2{display:none!important}
+body.bb-game-focused .side:not(:has(>section.bb-focus-keep:not([hidden]))){display:none!important}
+body.bb-game-focused .side .players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body.bb-game-focused .side .player{padding:5px 6px!important;min-width:0;font-size:12px}
+body.bb-game-focused .side .row,body.bb-game-focused .side .boxrow{gap:4px}
+body.bb-game-focused .side .tiny,body.bb-game-focused .side .muted{font-size:11px}
+body.bb-game-focused .side button{min-height:30px;padding:4px 8px;font-size:12px}
+body.bb-game-focused .status{margin:4px 0;font-size:14px;line-height:1.3}
+body.bb-game-focused #clock,body.bb-game-focused #moves{margin:3px 0;font-size:11px;line-height:1.35}
+body.bb-game-focused .boardwrap{margin-inline:auto!important}
+body.bb-game-focused .board-note{display:none!important}
+body.bb-game-focused .touchhint{display:none!important}
+</style><style>body.bb-game-focused .side{display:none!important}
+</style><script>
+/* BBIYAK game focus bridge v1: interface only, no game state changes. */
+(function(){
+ "use strict";
+ const CHANNEL="bbiyak-game-focus-v1",file=location.pathname.split("/").pop(),embedded=window.parent!==window;
+ function isTouch(){return matchMedia('(hover: none), (pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+ let active=false,enabled=false,menuOpen=false,received=false,bar=null,button=null;
+ function apply(on,menu){
+   enabled=!!on;menuOpen=!!menu;
+   if(!document.body)return;
+   const change=document.body.classList.contains("bb-game-focused")!==enabled;
+   document.body.classList.toggle("bb-game-focused",enabled);
+   document.body.classList.toggle("bb-game-menu-open",active&&menuOpen);
+   if(bar){bar.hidden=!(active&&isTouch()&&!embedded);button.textContent=enabled?"☰ 메뉴 보기":"게임 화면";}
+   if(change&&enabled)requestAnimationFrame(()=>window.scrollTo(0,0));
+ }
+ function report(){
+   if(embedded){try{window.parent.postMessage({channel:CHANNEL,type:"state",file,active},location.origin==="null"?"*":location.origin);}catch{}}
+   else apply(active&&isTouch()&&!menuOpen,active&&menuOpen);
+ }
+ function setActive(next){
+   next=!!next;if(next===active)return;
+   active=next;menuOpen=false;
+   if(!active)apply(false,false);
+   report();
+ }
+ window.BBIYAK_GAME_FOCUS={setActive};
+ window.addEventListener("message",e=>{
+   if(e.source!==window.parent||e.origin!==location.origin||e.data?.channel!==CHANNEL||e.data.file!==file)return;
+   if(e.data.type==="request"){report();return;}
+   if(e.data.type==="layout"){received=true;apply(active&&!!e.data.enabled,active&&!!e.data.menuOpen);}
+ });
+ function ready(){
+   if(!embedded){
+     bar=document.createElement("div");bar.className="bb-game-local-bar";bar.hidden=true;
+     button=document.createElement("button");button.type="button";button.textContent="☰ 메뉴 보기";bar.append(button);
+     document.body.prepend(bar);
+     button.addEventListener("click",()=>{menuOpen=enabled;apply(active&&isTouch()&&!menuOpen,menuOpen);});
+   }
+   report();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
+ window.addEventListener("resize",()=>{if(!embedded)apply(active&&isTouch()&&!menuOpen,active&&menuOpen);},{passive:true});
+ window.addEventListener("pagehide",()=>{if(embedded&&active){active=false;report();}});
+})();
+</script>
 </head>
 <body data-bbiyak-game class="online-preview"><main>
 <header><p>삐약 · 테일즈위버</p><h1>섯다</h1></header>
@@ -619,7 +692,7 @@ function halfInfo(i){let p=players[i],call=due(i);let free=Math.min(p.chips-call
 function hiddenCard(i,j){if(phase==='ready')return true;if(['tieannounce','revealed'].includes(phase))return false;if(j===0)return false;return !(i===0&&['bet2','waitresult','tiebet','tiecomplete'].includes(phase));}
 function visibleCardCount(){return ['dealing1','ready'].includes(phase)?0:['bet1','bet1done','dealing2'].includes(phase)?1:2;}
 function render(){
- document.body.classList.toggle('seotda-ai-live',!document.body.classList.contains('online-preview') && !['ready'].includes(phase) && document.getElementById('finalStandings').hidden);
+ document.body.classList.toggle('seotda-ai-live',!document.body.classList.contains('online-preview') && !['ready'].includes(phase) && document.getElementById('finalStandings').hidden);if(!document.body.classList.contains('online-preview'))window.BBIYAK_GAME_FOCUS.setActive(phase!=='ready'&&document.getElementById('finalStandings').hidden);
  const turn=nextActor(),aPhase=['bet1','bet2','tiebet'].includes(phase);
  $('#seats').innerHTML=players.map((p,i)=>`<div class="seat s${i} ${i===0?'me':''} ${p.folded?'folded':''} ${p.eliminated?'eliminated':''} ${p.winner?'winner':''} ${aPhase&&turn===i?'active':''} ${['tieannounce','tiebet','tiecomplete'].includes(phase)&&tiePlayers.includes(i)?'tied draw-tie':''}">
  ${p.winner?'<div class="winner-label">🏆 WINNER!</div>':''}${['tieannounce','tiebet','tiecomplete'].includes(phase)&&tiePlayers.includes(i)?'<div class="draw-label">🤝 DRAW!</div>':''}<div class="bubble ${p.message?'visible':''} ${p.message&&p.messageSerial<actionSerial?'older':''} ${p.betType||''}">${p.message||''}</div>
@@ -770,7 +843,7 @@ function award(winners){generation++;phase='revealed';pending=[];players.forEach
  if(survivors.length>=2)queueAutoTransition('revealed',WINNER_DISPLAY_MS,()=>{hasAIHalfFirstRound=false;deal();});
  else showFinalStandings();
 }
-function showFinalStandings(){
+function showFinalStandings(){window.BBIYAK_GAME_FOCUS.setActive(false);
  const alive=players.map((p,i)=>!p.eliminated?i:-1).filter(i=>i>=0);
  const lines=[];
  if(alive.length){for(const i of alive)lines.push({rank:1,name:players[i].name,detail:`최종 우승 · ${players[i].chips.toLocaleString()}칩`});}
@@ -900,7 +973,7 @@ $('#volume').oninput=e=>{SFX.master=+e.target.value/100;};reset();
    ws.onclose=async e=>{
      clearTimeout(startupTimeout);
      if(socket!==ws||mode!=='online')return;
-     $('connection').textContent='서버 연결 끊김';
+     window.BBIYAK_GAME_FOCUS.setActive(false);$('connection').textContent='서버 연결 끊김';
      if(manualExit||room)return;
      if(opened&&responded){note('서버 연결이 종료되었습니다. 다시 참가해 주세요.');return;}
      if(failed){return;}
@@ -1012,7 +1085,7 @@ $('#volume').oninput=e=>{SFX.master=+e.target.value/100;};reset();
     },ms);
   }
  }
- function render(){if(mode!=='online'||!state)return;document.body.classList.toggle('seotda-online-live',!!state.started&&state.phase!=='finished');const oldPhase=currentPhase;renderSeats();flyCards(state);
+ function render(){if(mode!=='online'||!state)return;window.BBIYAK_GAME_FOCUS.setActive(Boolean(state.started&&state.phase!=='finished'&&state.phase!=='lobby'));document.body.classList.toggle('seotda-online-live',!!state.started&&state.phase!=='finished');const oldPhase=currentPhase;renderSeats();flyCards(state);
   if(state.phase!==oldPhase&&['result','tieannounce'].includes(state.phase))window.BBIYAK_SEOTDA_SOUND?.play(state.phase==='result'?'win':'flip');currentPhase=state.phase;
  }
  function handle(msg){
@@ -1020,11 +1093,11 @@ $('#volume').oninput=e=>{SFX.master=+e.target.value/100;};reset();
   if(msg.type==='seotda_notice'){note(msg.message);return;}
   if(msg.type==='seotda_joined'){room=msg.room;role=msg.role;myIndex=msg.index;token=msg.token||'';if(token)sessionStorage.setItem(tokenKey(room),token);
     $('roomInput').value=room;note(`방 ${room}에 입장했습니다. ${role==='spectator'?'관전 중입니다.':'베팅은 본인 차례에만 가능합니다.'}`);$('connection').textContent='온라인 대전 · 연결됨';return;}
-  if(msg.type==='seotda_left'){state=null;room='';role='spectator';myIndex=-1;note('방에서 나왔습니다.');return;}
+  if(msg.type==='seotda_left'){window.BBIYAK_GAME_FOCUS.setActive(false);state=null;room='';role='spectator';myIndex=-1;note('방에서 나왔습니다.');return;}
   if(msg.type==='seotda_chat'){const el=document.createElement('div');el.className='msg';el.textContent=`${msg.name}: ${msg.message}`;$('chatLogs').appendChild(el);$('chatLogs').scrollTop=$('chatLogs').scrollHeight;if(++chatCount>100){$('chatLogs').firstElementChild?.remove();chatCount--;}return;}
   if(msg.type==='seotda_state'){state=msg;render();}
  }
- function switchMode(next){mode=next;document.body.classList.toggle('online-preview',next==='online');if(next!=='online')document.body.classList.remove('seotda-online-live');
+ function switchMode(next){window.BBIYAK_GAME_FOCUS.setActive(false);mode=next;document.body.classList.toggle('online-preview',next==='online');if(next!=='online')document.body.classList.remove('seotda-online-live');
   aiPanel.hidden=next!=='ai';onlineNodes.forEach(n=>n.hidden=next!=='online');$('modeOnline').classList.toggle('active',next==='online');$('modeAi').classList.toggle('active',next==='ai');
   $('connection').textContent=next==='online'?'온라인 대전 · 서버 연결 필요':'컴퓨터 대전 · 로컬';
   $('gameRoomLabel').textContent=next==='online'?'온라인 대기 중':'컴퓨터 대전';
