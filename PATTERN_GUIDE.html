@@ -117,10 +117,22 @@ body.pattern-guide #personalMapDialog{
  body.pattern-guide .personal-heading-actions{gap:3px}
  body.pattern-guide #openMapLayout,body.pattern-guide header #admin{font-size:11px;padding-inline:6px}
 }
+
+body.pattern-guide #toggleIndexMenu{
+ height:24px;padding:2px 9px;font-size:12px;line-height:18px;white-space:nowrap;
+}
+body.pattern-guide #toggleIndexMenu[aria-pressed="true"]{
+ border-color:var(--bbiyak-theme-accent,#d6bfff);
+ color:var(--bbiyak-theme-accent,#d6bfff);
+}
+body.pattern-guide #toggleIndexMenu[hidden]{display:none!important}
+@media(max-width:600px){
+ body.pattern-guide #toggleIndexMenu{font-size:11px;padding-inline:6px}
+}
 </style>
 <script src="bbiyak-theme.js?v=5"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=6">
-</head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><div class="personal-heading-actions"><button type="button" id="openMapLayout">지도 설정</button><button id="admin">관리자 모드</button></div></header><div class="layout personal-layout" id="personalMapLayout"><section class="maps map-private" id="maps"></section><div id="mapSplitter" role="separator" tabindex="0" aria-label="지도 영역 너비 조절" aria-orientation="vertical" aria-controls="maps" title="드래그하여 지도 너비 조절 · 방향키 사용 가능 · 두 번 클릭하면 기본 너비"></div><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section></aside></div></main><dialog id="modal"></dialog><dialog id="personalMapDialog" aria-labelledby="personalMapTitle">
+</head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><div class="personal-heading-actions"><button type="button" id="openMapLayout">지도 설정</button><button type="button" id="toggleIndexMenu" aria-pressed="false" hidden>메뉴숨기기</button><button id="admin">관리자 모드</button></div></header><div class="layout personal-layout" id="personalMapLayout"><section class="maps map-private" id="maps"></section><div id="mapSplitter" role="separator" tabindex="0" aria-label="지도 영역 너비 조절" aria-orientation="vertical" aria-controls="maps" title="드래그하여 지도 너비 조절 · 방향키 사용 가능 · 두 번 클릭하면 기본 너비"></div><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section></aside></div></main><dialog id="modal"></dialog><dialog id="personalMapDialog" aria-labelledby="personalMapTitle">
 <h2 id="personalMapTitle">개인 지도 설정</h2><p class="map-pref-hint">보고 싶은 지도를 선택하고 각 지도의 상대 크기를 조절하세요. 다른 사람의 화면과 지도 공개 상태에는 영향을 주지 않습니다.</p>
 <div id="personalMapRows"></div><div id="mapPrefStatus" role="status" aria-live="polite"></div>
 <div class="map-pref-actions"><button type="button" id="showAllMaps">전체 표시</button><button type="button" id="resetMapLayout">기본값</button><button type="button" id="closeMapLayout" class="primary">완료</button></div>
@@ -295,6 +307,29 @@ if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(applySplit);r
 if(typeof MutationObserver==="function"){const mo=new MutationObserver(applyMaps);mo.observe(maps,{childList:true});}
 window.addEventListener("storage",e=>{if(e.key===KEY){try{prefs=normalizePrefs(JSON.parse(e.newValue||"null"));applyMaps();}catch(_){}}});
 applyMaps();
+})();
+</script>
+
+<script>
+(function(){
+ "use strict";
+ const CHANNEL="bbiyak-contest-menu-v1",button=document.getElementById("toggleIndexMenu");
+ if(window.parent===window)return; // Standalone page has no surrounding index menu.
+ const origin=location.origin,target=origin==="null"?"*":origin;
+ function send(type){
+  try{window.parent.postMessage({channel:CHANNEL,type},target);}catch(_){}
+ }
+ window.addEventListener("message",event=>{
+  if(event.source!==window.parent||event.origin!==origin)return;
+  const data=event.data;
+  if(!data||data.channel!==CHANNEL||data.type!=="state"||typeof data.hidden!=="boolean")return;
+  button.hidden=false;
+  button.textContent=data.hidden?"메뉴보기":"메뉴숨기기";
+  button.setAttribute("aria-pressed",String(data.hidden));
+ });
+ button.addEventListener("click",()=>send("toggle"));
+ window.addEventListener("pageshow",()=>send("request"));
+ send("request");
 })();
 </script>
 </body></html>

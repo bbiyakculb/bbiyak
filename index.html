@@ -197,7 +197,14 @@ body.bb-game-focus .content{flex:1;min-height:0}
 @media(max-width:450px){
  .mobile-bottom button{flex:1 0 46px;padding:8px 3px;font-size:12px}
 }
-</style></head>
+</style>
+<style>
+/* Contest-only personal menu toggle. Game-focus state stays independent. */
+body.bb-contest-menu-hidden .site-header,
+body.bb-contest-menu-hidden .mobile-bottom{display:none!important}
+body.bb-contest-menu-hidden .content{flex:1;min-height:0}
+</style>
+</head>
 <body class="bbiyak-theme-shell">
 <header class="site-header">
  <div class="header-inner">
@@ -485,4 +492,43 @@ loadHash();
  if(mq.addEventListener)mq.addEventListener("change",refresh);else if(mq.addListener)mq.addListener(refresh);
  send("request");
 })();
-</script></body></html>
+</script>
+<script>
+(function(){
+ "use strict";
+ const CHANNEL="bbiyak-contest-menu-v1",frame=document.getElementById("clubFrame");
+ const origin=location.origin, target=origin==="null"?"*":origin;
+ let hidden=false;
+ function isContest(){
+  try{
+   const src=new URL(frame.getAttribute("src"),location.href);
+   if(src.origin!==origin||src.pathname.split("/").pop()!=="PATTERN_GUIDE.html")return false;
+   const actual=new URL(frame.contentWindow.location.href);
+   return actual.origin===origin&&actual.pathname.split("/").pop()==="PATTERN_GUIDE.html";
+  }catch(_){return false;}
+ }
+ function send(){
+  if(!isContest())return;
+  try{frame.contentWindow.postMessage({channel:CHANNEL,type:"state",hidden},target);}catch(_){}
+ }
+ function setHidden(value){
+  hidden=Boolean(value)&&isContest();
+  document.body.classList.toggle("bb-contest-menu-hidden",hidden);
+  if(hidden&&typeof closeDropdowns==="function")closeDropdowns();
+  send();
+ }
+ window.addEventListener("message",event=>{
+  if(event.source!==frame.contentWindow||event.origin!==origin||!isContest())return;
+  const data=event.data;
+  if(!data||data.channel!==CHANNEL)return;
+  if(data.type==="request")send();
+  else if(data.type==="toggle")setHidden(!hidden);
+ });
+ // Always restore ordinary navigation when leaving/reloading the contest page.
+ const reset=()=>setHidden(false);
+ frame.addEventListener("load",reset);
+ new MutationObserver(reset).observe(frame,{attributes:true,attributeFilter:["src"]});
+ send();
+})();
+</script>
+</body></html>
