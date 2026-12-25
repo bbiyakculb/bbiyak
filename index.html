@@ -146,6 +146,41 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 }
 @media(min-width:801px){.mobile-subnav .sub-scroll-arrow{display:none!important}}
 </style>
+
+<style>
+/* Touch devices: a single, tap-open submenu; desktop hover stays unchanged. */
+@media(min-width:801px){
+ .desktop-nav.is-touch-mode .nav-trigger[data-dropdown]{gap:4px;touch-action:manipulation}
+ .desktop-nav.is-touch-mode .nav-trigger .chevron{
+   display:inline-block;flex:0 0 5px;width:5px;height:5px;
+   border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+   transform:translateY(-2px) rotate(45deg);transition:transform .15s;
+ }
+ .desktop-nav.is-touch-mode .nav-trigger[aria-expanded="true"] .chevron{transform:translateY(1px) rotate(225deg)}
+ .desktop-nav.is-touch-mode.is-open .desktop-top{background:transparent;border-color:transparent}
+ .desktop-nav.is-touch-mode.is-open{filter:none}
+ .desktop-nav.is-touch-mode.is-open .mega-menu{
+   grid-template-columns:1fr;left:var(--touch-menu-left,0px);right:auto;
+   width:min(205px,100%);top:calc(100% + 3px);padding:5px 0;
+   border:1px solid var(--bbv2-border-49395b,#49395b);border-radius:10px;
+   box-shadow:0 12px 28px #08050e45;max-height:min(70vh,520px);
+ }
+ .desktop-nav.is-touch-mode .mega-column{display:none}
+ .desktop-nav.is-touch-mode .mega-column.is-touch-active{display:flex;padding:0 6px}
+ .desktop-nav.is-touch-mode .mega-link{min-height:40px;padding:8px 9px;font-size:14px;justify-content:flex-start;text-align:left;border-radius:6px}
+ .desktop-nav.is-touch-mode .mega-link.current{background:var(--panel-hover)}
+ .desktop-nav.is-touch-mode .nav-trigger[aria-expanded="true"]{color:var(--accent)}
+}
+@media(max-width:800px){
+ .mobile-bottom button[data-mobile-group="db"]::after,
+ .mobile-bottom button[data-mobile-group="calc"]::after,
+ .mobile-bottom button[data-mobile-group="games"]::after,
+ .mobile-bottom button[data-mobile-group="party"]::after{
+   content:"";display:inline-block;width:5px;height:5px;margin:0 0 3px 4px;
+   border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)
+ }
+}
+</style>
 </head>
 <body class="bbiyak-theme-shell">
 <header class="site-header">
@@ -169,7 +204,11 @@ const frame=document.getElementById("clubFrame");
 const desktop=document.querySelector(".desktop-nav");
 const subnav=document.getElementById("mobile-subnav");
 const media=window.matchMedia("(max-width:800px)");
+const touchMedia=window.matchMedia("(hover: none), (pointer: coarse)");
 let currentPage=firstPage,selectedGroup="rank";
+let touchMode=touchMedia.matches,activeMegaGroup=null;
+desktop.classList.toggle("is-touch-mode",touchMode);
+const mega=desktop.querySelector("#megaMenu");
 function setGroup(group){
  if(!Object.hasOwn(menus,group))return;
  selectedGroup=group;
@@ -186,11 +225,42 @@ function markCurrent(){
  });
  document.querySelectorAll("[data-menu]").forEach(node=>node.classList.toggle("group-current",node.dataset.menu===pageMap.get(currentPage).group));
 }
-function setMega(open){
+function positionTouchMenu(){
+ if(!touchMode||!activeMegaGroup)return;
+ const trigger=desktop.querySelector('[data-dropdown="'+activeMegaGroup+'"]');
+ if(!trigger)return;
+ const navRect=desktop.getBoundingClientRect(),rect=trigger.getBoundingClientRect();
+ const width=Math.min(205,navRect.width);
+ const x=Math.max(0,Math.min(navRect.width-width,rect.left-navRect.left+(rect.width-width)/2));
+ desktop.style.setProperty("--touch-menu-left",x+"px");
+}
+function setMega(open,group=null){
+ if(touchMode&&open&&!group)return;
+ activeMegaGroup=open&&touchMode?group:null;
  desktop.classList.toggle("is-open",open);
- desktop.querySelectorAll("[data-dropdown]").forEach(button=>button.setAttribute("aria-expanded",String(open)));
+ desktop.querySelectorAll("[data-dropdown]").forEach(button=>{
+   button.setAttribute("aria-expanded",String(open&&(!touchMode||button.dataset.dropdown===activeMegaGroup)));
+ });
+ mega.querySelectorAll("[data-column]").forEach(column=>{
+   column.classList.toggle("is-touch-active",open&&touchMode&&column.dataset.column===activeMegaGroup);
+ });
+ if(open)positionTouchMenu();
 }
 function closeDropdowns(){setMega(false);}
+function setTouchMode(on){
+ if(touchMode===on)return;
+ closeDropdowns();
+ touchMode=on;
+ desktop.classList.toggle("is-touch-mode",on);
+}
+function pointerMode(event){
+ if(event.pointerType==="touch"||event.pointerType==="pen")setTouchMode(true);
+ else if(event.pointerType==="mouse")setTouchMode(false);
+}
+function dismissOutside(){
+ closeDropdowns();
+ if(media.matches&&selectedGroup!==pageMap.get(currentPage).group)setGroup(pageMap.get(currentPage).group);
+}
 function openPage(file,writeHash=true){
  const item=pageMap.get(file);
  if(!item)return;
@@ -210,6 +280,8 @@ function loadHash(){
  try{file=decodeURIComponent(location.hash.slice(1));}catch{file="";}
  openPage(pageMap.has(file)?file:firstPage,false);
 }
+// A real touch must not trigger the PC hover or auto-navigation path.
+desktop.addEventListener("pointerdown",pointerMode,true);
 document.addEventListener("click",event=>{
  const link=event.target.closest("[data-page]");
  if(link&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
@@ -217,26 +289,71 @@ document.addEventListener("click",event=>{
  }
  const mobileButton=event.target.closest("[data-mobile-group]");
  if(mobileButton){
-  const group=mobileButton.dataset.mobileGroup;
-  openPage(menus[group].items[0].file);
-  return;
+   const group=mobileButton.dataset.mobileGroup;
+   if(menus[group].items.length===1)openPage(menus[group].items[0].file);
+   else{
+     closeDropdowns();
+     setGroup(group===selectedGroup&&group!==pageMap.get(currentPage).group?pageMap.get(currentPage).group:group);
+   }
+   return;
  }
  const button=event.target.closest("[data-dropdown]");
- if(button){const group=button.dataset.dropdown;openPage(menus[group].items[0].file);return;}
- if(!desktop.contains(event.target))closeDropdowns();
+ if(button){
+   const group=button.dataset.dropdown;
+   if(touchMode){
+     if(activeMegaGroup===group&&desktop.classList.contains("is-open"))closeDropdowns();
+     else setMega(true,group);
+   }else openPage(menus[group].items[0].file);
+   return;
+ }
+ if(!desktop.contains(event.target)&&!subnav.contains(event.target))dismissOutside();
 });
-desktop.addEventListener("pointerenter",()=>setMega(true));
-desktop.addEventListener("pointerleave",()=>setMega(false));
-desktop.querySelectorAll(".nav-item").forEach(item=>item.addEventListener("pointerenter",()=>setMega(true)));
+function hoverEnter(event){
+ pointerMode(event);
+ if(!touchMode&&event.pointerType!=="touch"&&event.pointerType!=="pen")setMega(true);
+}
+desktop.addEventListener("pointerenter",hoverEnter);
+desktop.addEventListener("pointerleave",event=>{
+ if(!touchMode&&event.pointerType!=="touch"&&event.pointerType!=="pen")closeDropdowns();
+});
+desktop.querySelectorAll(".nav-item").forEach(item=>item.addEventListener("pointerenter",hoverEnter));
 desktop.addEventListener("focusin",event=>{
- if(event.target.closest(".nav-trigger"))setMega(true);
+ if(!touchMode&&event.target.closest(".nav-trigger"))setMega(true);
 });
-desktop.addEventListener("focusout",event=>{if(!desktop.contains(event.relatedTarget))setMega(false)});
+desktop.addEventListener("focusout",event=>{
+ if(!touchMode&&!desktop.contains(event.relatedTarget))closeDropdowns();
+});
+// The content is in an iframe, so the parent's click event cannot see taps inside it.
+const boundFrames=new WeakSet();
+function bindFrameDismiss(){
+ try{
+   const doc=frame.contentDocument;
+   if(doc&&!boundFrames.has(doc)){
+     boundFrames.add(doc);
+     doc.addEventListener("pointerdown",dismissOutside,true);
+     doc.addEventListener("click",dismissOutside,true);
+   }
+ }catch{} // Same-origin pages are supported; focus/blur fallback covers other frames.
+}
+frame.addEventListener("load",bindFrameDismiss);
+bindFrameDismiss();
+window.addEventListener("blur",()=>{
+ setTimeout(()=>{if(document.activeElement===frame)dismissOutside();},0);
+});
+window.addEventListener("resize",positionTouchMenu,{passive:true});
+function onTouchMediaChange(){setTouchMode(touchMedia.matches);}
+if(touchMedia.addEventListener)touchMedia.addEventListener("change",onTouchMediaChange);
+else if(touchMedia.addListener)touchMedia.addListener(onTouchMediaChange);
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"&&desktop.classList.contains("is-open")){
-  const active=document.activeElement;
-  if(active?.closest(".mega-menu"))desktop.querySelector(".nav-trigger").focus();
-  setMega(false);
+ if(e.key==="Escape"){
+   if(desktop.classList.contains("is-open")){
+     const active=document.activeElement;
+     const trigger=activeMegaGroup?desktop.querySelector('[data-dropdown="'+activeMegaGroup+'"]'):desktop.querySelector(".nav-trigger");
+     if(active?.closest(".mega-menu"))trigger?.focus();
+     closeDropdowns();
+   }else if(media.matches&&selectedGroup!==pageMap.get(currentPage).group){
+     setGroup(pageMap.get(currentPage).group);
+   }
  }
 });
 window.addEventListener("hashchange",()=>{if(location.hash.slice(1)!==currentPage)loadHash()});
