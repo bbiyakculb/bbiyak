@@ -52,10 +52,79 @@ body.pattern-guide ::-webkit-scrollbar-track{background:var(--bbiyak-theme-glow,
 body.pattern-guide ::-webkit-scrollbar-thumb{background:var(--bbiyak-theme-accent,#9a80b5);border:2px solid var(--bbiyak-theme-glow,#2d233b);border-radius:8px}
 body.pattern-guide button:focus-visible,body.pattern-guide input:focus-visible,body.pattern-guide textarea:focus-visible{outline:2px solid var(--bbiyak-theme-accent,#e7c680);outline-offset:2px}
 body.pattern-guide .maps{max-height:100%}
+
+/* Personal map layout. This affects only local presentation, never server state. */
+body.pattern-guide .personal-heading-actions{
+  grid-area:admin;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;align-items:start;min-width:0;
+}
+body.pattern-guide #openMapLayout{height:24px;padding:2px 9px;font-size:12px;line-height:18px;white-space:nowrap}
+body.pattern-guide main:not(.records-view) > .layout.personal-layout{
+  grid-template-columns:minmax(0,var(--personal-map-width,34%)) 14px minmax(0,1fr);
+  column-gap:4px;align-items:stretch;min-width:0;
+}
+body.pattern-guide .layout.personal-layout > .maps{
+  width:100%;max-width:none;max-height:100%;min-width:0;justify-self:stretch;overflow:hidden;
+}
+body.pattern-guide .layout.personal-layout > .maps > .slot[hidden]{display:none!important}
+body.pattern-guide .layout.personal-layout > .panel{min-width:0}
+body.pattern-guide #mapSplitter{
+  position:relative;display:flex;justify-content:center;align-items:center;
+  min-width:0;min-height:0;cursor:col-resize;touch-action:none;user-select:none;
+  outline:none;border-radius:7px;background:transparent;
+}
+body.pattern-guide #mapSplitter::before{
+  content:"";position:absolute;top:2px;bottom:2px;left:50%;transform:translateX(-50%);
+  width:2px;border-radius:2px;background:var(--bbiyak-theme-border,#51435f);
+}
+body.pattern-guide #mapSplitter::after{
+  content:"↔";position:relative;z-index:1;display:grid;place-items:center;font-size:11px;font-weight:800;
+  width:15px;height:38px;border:1px solid var(--bbiyak-theme-border,#51435f);border-radius:7px;
+  color:var(--bbiyak-theme-accent,#d6bfff);background:var(--bbiyak-theme-surface,#241c30);
+}
+body.pattern-guide #mapSplitter:is(:hover,:focus-visible,.dragging)::before{
+  background:var(--bbiyak-theme-accent,#d6bfff);width:3px;
+}
+body.pattern-guide #mapSplitter:focus-visible{outline:2px solid var(--bbiyak-theme-accent,#d6bfff);outline-offset:1px}
+body.pattern-guide .layout.personal-layout.no-personal-maps{grid-template-columns:minmax(0,1fr)!important}
+body.pattern-guide main.records-view > .layout.personal-layout{grid-template-columns:minmax(0,1fr)!important}
+body.pattern-guide .layout.personal-layout.no-personal-maps > .maps,
+body.pattern-guide .layout.personal-layout.no-personal-maps > #mapSplitter,
+body.pattern-guide main.records-view #mapSplitter{display:none!important}
+body.pattern-guide #personalMapDialog{
+  width:min(460px,calc(100% - 24px));padding:16px;
+  background:var(--bbiyak-theme-surface,#21192c);border-color:var(--bbiyak-theme-border,#645171);
+}
+#personalMapDialog h2{font-size:19px;margin:0 0 5px}
+#personalMapDialog .map-pref-hint{font-size:12px;color:var(--bbv2-fg-c3b5d2,#aaa1b6);margin:0 0 12px}
+#personalMapDialog .map-pref-row{
+  display:grid;grid-template-columns:95px minmax(0,1fr) 42px;align-items:center;gap:8px;
+  padding:7px 0;border-bottom:1px solid var(--bbiyak-theme-border,#453850);
+}
+#personalMapDialog .map-pref-row label{display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;font-size:13px}
+#personalMapDialog .map-pref-row input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--bbiyak-theme-accent,#e7c680)}
+#personalMapDialog .map-pref-row input[type=range]{
+  width:100%;min-width:0;padding:0;accent-color:var(--bbiyak-theme-accent,#e7c680);
+}
+#personalMapDialog .map-pref-row output{font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+#personalMapDialog .map-pref-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-top:14px}
+#personalMapDialog .map-pref-actions button{font-size:12px;padding:7px 9px}
+#personalMapDialog #mapPrefStatus{font-size:12px;color:var(--bbiyak-theme-accent,#d6bfff);margin-top:8px;min-height:17px}
+@media(max-width:600px){
+ body.pattern-guide main:not(.records-view) > .layout.personal-layout{
+   grid-template-columns:minmax(0,var(--personal-map-width,49%)) 14px minmax(0,1fr);column-gap:2px
+ }
+ #personalMapDialog .map-pref-row{grid-template-columns:80px minmax(0,1fr) 35px;gap:5px}
+ body.pattern-guide .personal-heading-actions{gap:3px}
+ body.pattern-guide #openMapLayout,body.pattern-guide header #admin{font-size:11px;padding-inline:6px}
+}
 </style>
 <script src="bbiyak-theme.js?v=5"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=6">
-</head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><button id="admin">관리자 모드</button></header><div class="layout"><section class="maps map-private" id="maps"></section><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section></aside></div></main><dialog id="modal"></dialog><script>
+</head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><div class="personal-heading-actions"><button type="button" id="openMapLayout">지도 설정</button><button id="admin">관리자 모드</button></div></header><div class="layout personal-layout" id="personalMapLayout"><section class="maps map-private" id="maps"></section><div id="mapSplitter" role="separator" tabindex="0" aria-label="지도 영역 너비 조절" aria-orientation="vertical" aria-controls="maps" title="드래그하여 지도 너비 조절 · 방향키 사용 가능 · 두 번 클릭하면 기본 너비"></div><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section></aside></div></main><dialog id="modal"></dialog><dialog id="personalMapDialog" aria-labelledby="personalMapTitle">
+<h2 id="personalMapTitle">개인 지도 설정</h2><p class="map-pref-hint">보고 싶은 지도를 선택하고 각 지도의 상대 크기를 조절하세요. 다른 사람의 화면과 지도 공개 상태에는 영향을 주지 않습니다.</p>
+<div id="personalMapRows"></div><div id="mapPrefStatus" role="status" aria-live="polite"></div>
+<div class="map-pref-actions"><button type="button" id="showAllMaps">전체 표시</button><button type="button" id="resetMapLayout">기본값</button><button type="button" id="closeMapLayout" class="primary">완료</button></div>
+</dialog><script>
 const originals=["maps/지도1.jpg", "maps/지도2.jpg", "maps/지도3.jpg", "maps/지도4.jpg", "maps/지도5.jpg"]; const initial={active:null,mode:"home",draft:null,maps:originals,patterns:{"1": {"title": "맵-비", "rows": ["맵끝", "비석", "맵끝", "맵끝", "폭피", "맵끝", "3보스", "호두", "누", "맵끝", "3거리", "3체", "크리스탈", "발레", "맵끝", "유령", "3거리", "숫자", "베레"]}, "2": {"title": "맵-베", "rows": ["맵끝", "베레", "3보스", "맵끝", "3거리", "호두", "3체", "3거리", "발레", "폭피", "누", "맵끝", "크리스탈", "숫자", "맵끝", "맵끝", "맵끝", "유령", "비석"]}, "3": {"title": "맵-호", "rows": ["맵끝", "호두", "유령", "3보스", "3거리", "맵끝", "맵끝", "발레", "맵끝", "크리스탈", "베레", "3거리", "맵끝", "폭피", "누", "비석", "숫자", "3체", "맵끝"]}, "4": {"title": "맵-유", "rows": ["맵끝", "유령", "3거리", "3체", "3보스", "맵끝", "맵끝", "맵끝", "맵끝", "누", "발레", "베레", "숫자", "크리스탈", "폭피", "3거리", "호두", "맵끝", "비석"]}}};
 const key='bbiyak-pattern-demo-v3', $=id=>document.getElementById(id), el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e};
 const API='https://decisive-del-91primula-916f7c42.apps.mistral.run/contest'; // 실제 Koyeb 주소가 다르면 이 줄만 변경
@@ -109,4 +178,123 @@ function renderRecords(r){
 async function saveRecord(){if(!admin||!recordDraft||recordBusy)return;const draft=structuredClone(recordDraft);if(!draft.date||!draft.values.some(v=>v.trim()))return msg('날짜와 항목을 1개 이상 입력하세요.');if(hosted&&!online)return msg('서버 연결이 필요합니다.');if(state.records.length>=500)return msg('기록은 최대 500개까지 저장할 수 있습니다.');if(!online){const ok=await change(s=>{s.records=[draft,...s.records].sort((a,b)=>b.date.localeCompare(a.date))});if(ok){recordDraft=null;render();msg('DB 저장 완료')}return;}recordBusy=true;pending++;render();const savedCode=code;writeQueue=writeQueue.then(async()=>{try{const response=await fetch(API+'/api/records',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...draft,code:savedCode})});if(!response.ok)throw Error('DB 저장 실패 ('+response.status+')');const data=await response.json();state.records=data.records;recordDraft=null;msg('DB 저장 완료');}catch(e){msg(e.message)}finally{recordBusy=false;pending--;render();if(!pending)poll()}});await writeQueue;}
 
 render();if(hosted){poll();setInterval(poll,1000)}
-</script></body></html>
+</script>
+<script>
+/* Independent, per-browser presentation preferences. Never writes to the shared API. */
+(function(){
+"use strict";
+const KEY="bbiyak-pattern-personal-layout-v1";
+const count=5, layout=document.getElementById("personalMapLayout"), maps=document.getElementById("maps"),
+ splitter=document.getElementById("mapSplitter"), dialog=document.getElementById("personalMapDialog"),
+ rows=document.getElementById("personalMapRows"), status=document.getElementById("mapPrefStatus"),
+ opener=document.getElementById("openMapLayout");
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const defaults=()=>({split:null,visible:Array(count).fill(true),weights:Array(count).fill(1)});
+function normalizePrefs(value){
+ const d=defaults();if(!value||typeof value!=="object")return d;
+ if(typeof value.split==="number"&&Number.isFinite(value.split))d.split=clamp(value.split,0,100);
+ if(Array.isArray(value.visible))d.visible=d.visible.map((v,i)=>typeof value.visible[i]==="boolean"?value.visible[i]:v);
+ if(Array.isArray(value.weights))d.weights=d.weights.map((v,i)=>typeof value.weights[i]==="number"&&Number.isFinite(value.weights[i])?clamp(value.weights[i],.5,3):v);
+ return d;
+}
+let prefs=defaults(),storageAvailable=true;
+try{prefs=normalizePrefs(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(_){storageAvailable=false;}
+const compact=window.matchMedia("(max-width:600px)");
+const controls=[];
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(prefs));storageAvailable=true;}
+ catch(_){storageAvailable=false;}
+ status.textContent=storageAvailable?"이 브라우저에 개인 설정을 저장했습니다.":"브라우저 저장소를 사용할 수 없어 현재 화면에만 적용됩니다.";
+}
+function limits(){
+ const w=layout.clientWidth;
+ if(!w)return {min:15,max:76};
+ // Reserve the splitter and enough room for the pattern controls, even on phones.
+ const minMap=compact.matches?Math.min(85,w*.32):Math.min(150,w*.32);
+ const minPanel=compact.matches?Math.min(128,w*.44):Math.min(250,w*.42);
+ const min=clamp(minMap/w*100,12,75),max=clamp((w-minPanel-22)/w*100,min,85);
+ return {min,max};
+}
+function effectiveSplit(){
+ const {min,max}=limits();
+ return clamp(prefs.split===null?(compact.matches?49:34):prefs.split,min,max);
+}
+function applySplit(){
+ const value=effectiveSplit(),{min,max}=limits();
+ layout.style.setProperty("--personal-map-width",value.toFixed(3)+"%");
+ splitter.setAttribute("aria-valuemin",Math.round(min));
+ splitter.setAttribute("aria-valuemax",Math.round(max));
+ splitter.setAttribute("aria-valuenow",Math.round(value));
+ splitter.setAttribute("aria-valuetext","지도 너비 "+Math.round(value)+"%");
+}
+function applyMaps(){
+ const slots=Array.from(maps.children).filter(e=>e.classList.contains("slot"));
+ const tracks=[];
+ for(let i=0;i<count;i++){
+   if(slots[i])slots[i].hidden=!prefs.visible[i];
+   if(prefs.visible[i])tracks.push("minmax(0,"+prefs.weights[i]+"fr)");
+ }
+ maps.style.gridTemplateRows=tracks.length?tracks.join(" "):"none";
+ layout.classList.toggle("no-personal-maps",!tracks.length);
+ applySplit();
+ for(let i=0;i<controls.length;i++){
+   const {check,range,out}=controls[i];check.checked=prefs.visible[i];range.value=prefs.weights[i];
+   range.disabled=!prefs.visible[i];out.textContent=prefs.weights[i].toFixed(1)+"배";
+ }
+}
+for(let i=0;i<count;i++){
+ const row=document.createElement("div");row.className="map-pref-row";
+ const label=document.createElement("label"),check=document.createElement("input");
+ check.type="checkbox";check.id="personalMapCheck"+(i+1);label.htmlFor=check.id;
+ label.append(check,document.createTextNode("지도 "+(i+1)));
+ const range=document.createElement("input");range.type="range";range.min=".5";range.max="3";range.step=".1";
+ range.setAttribute("aria-label","지도 "+(i+1)+" 상대 크기");
+ const out=document.createElement("output");
+ row.append(label,range,out);rows.append(row);controls.push({check,range,out});
+ check.addEventListener("change",()=>{prefs.visible[i]=check.checked;applyMaps();save();});
+ range.addEventListener("input",()=>{prefs.weights[i]=Number(range.value);applyMaps();save();});
+}
+opener.addEventListener("click",()=>{
+ applyMaps();status.textContent=storageAvailable?"선택과 크기는 이 브라우저에 기억됩니다.":"브라우저 저장소를 사용할 수 없습니다.";
+ if(typeof dialog.showModal==="function"){if(!dialog.open)dialog.showModal();}else dialog.setAttribute("open","");
+});
+document.getElementById("closeMapLayout").addEventListener("click",()=>{
+ if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");
+});
+document.getElementById("showAllMaps").addEventListener("click",()=>{prefs.visible.fill(true);applyMaps();save();});
+document.getElementById("resetMapLayout").addEventListener("click",()=>{prefs=defaults();applyMaps();save();});
+let drag=null;
+splitter.addEventListener("pointerdown",e=>{
+ if(e.button!==0||drag)return;
+ const rect=splitter.getBoundingClientRect();
+ drag={id:e.pointerId,offset:e.clientX-rect.left};
+ splitter.classList.add("dragging");
+ try{splitter.setPointerCapture(e.pointerId);}catch(_){}
+ e.preventDefault();
+});
+splitter.addEventListener("pointermove",e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ const rect=layout.getBoundingClientRect(),{min,max}=limits();
+ if(rect.width>0){prefs.split=clamp((e.clientX-drag.offset-rect.left)/rect.width*100,min,max);applySplit();}
+});
+function finish(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ drag=null;splitter.classList.remove("dragging");save();
+}
+for(const event of ["pointerup","pointercancel","lostpointercapture"])splitter.addEventListener(event,finish);
+splitter.addEventListener("keydown",e=>{
+ const {min,max}=limits();let next=effectiveSplit();
+ if(e.key==="ArrowLeft")next-=2;else if(e.key==="ArrowRight")next+=2;
+ else if(e.key==="Home")next=min;else if(e.key==="End")next=max;else return;
+ e.preventDefault();prefs.split=clamp(next,min,max);applySplit();save();
+});
+splitter.addEventListener("dblclick",()=>{prefs.split=null;applySplit();save();});
+window.addEventListener("resize",applySplit,{passive:true});
+if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(applySplit);ro.observe(layout);}
+// Original polling updates public/private classes, but our preferences are separate.
+if(typeof MutationObserver==="function"){const mo=new MutationObserver(applyMaps);mo.observe(maps,{childList:true});}
+window.addEventListener("storage",e=>{if(e.key===KEY){try{prefs=normalizePrefs(JSON.parse(e.newValue||"null"));applyMaps();}catch(_){}}});
+applyMaps();
+})();
+</script>
+</body></html>
