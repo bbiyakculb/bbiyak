@@ -135,11 +135,11 @@ body.tw-overlay #overlayCredit{
 <header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>오버레이</h1></header>
 <div id="overlayToolbar">
   <nav id="nav" hidden><button data-v="live">실시간</button><button data-v="calv">달력</button><button data-v="essv">정수</button><button data-v="buffv">버프</button></nav>
-  <div id="readControls" role="group" aria-label="로그 읽기 주기"><button type="button" data-read-seconds="60" aria-pressed="false">로그 읽기(1분)</button><button type="button" data-read-seconds="300" aria-pressed="true">로그 읽기(5분)</button><button type="button" id="readNow" disabled>지금 읽기</button></div>
-  <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">새 창에서 열기 ↗</button>
+  <div id="readControls" role="group" aria-label="로그 읽기 주기"><button type="button" data-read-seconds="60" aria-pressed="false">로그 읽기(1분)</button><button type="button" data-read-seconds="300" aria-pressed="true">로그 읽기(5분)</button><button type="button" data-read-seconds="600" aria-pressed="false">로그 읽기(10분)</button><button type="button" id="readNow" disabled>지금 읽기</button></div>
+  <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">PIP 열기</button>
   <button id="change" hidden>폴더 변경</button>
   <div id="status" role="status"></div>
-  <p id="overlayWarning"><strong>경고 :</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석하여 오버레이합니다.</p>
+  <p id="overlayWarning"><strong>경고</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분, 10분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석한 후 오버레이합니다.</p>
 </div>
 <div id="start">
   <h2>로그 원본 및 복사 폴더 설정</h2>
@@ -318,7 +318,8 @@ let L=null,V=null,files=[],busy=false,fails=0,timer=0,days={},indexing=false,ses
 const COPY_SUBDIR="TW_ChatLog",COPY_KEY="copySetup-v1";
 const pendingRebuild=new Set();
 let firstScan=true,todayFound=false;
-let readSeconds=store.get('readSeconds',300)===60?60:300,lastReadAt=0,queuedRead=false;
+const savedReadSeconds=store.get('readSeconds',300);
+let readSeconds=[60,300,600].includes(savedReadSeconds)?savedReadSeconds:300,lastReadAt=0,queuedRead=false;
 function updateReadControls(){
  for(const b of document.querySelectorAll('[data-read-seconds]'))b.setAttribute('aria-pressed',String(+b.dataset.readSeconds===readSeconds));
  $('readPeriodText').textContent=(readSeconds/60)+'분';
@@ -769,7 +770,7 @@ $('am').oninput=$('as').oninput=()=>$('am').setCustomValidity('');
 let pipW=null,pipOpening=false,pipNativeFailed=false,pipIsNative=false,pipLastRows=-1,pipLastTarget=0;
 const PIP_WIDTH=220,PIP_MAX_HEIGHT=420;
 function setPipButton(open){
- const b=$('pip');b.textContent=open?'작은 창 닫기':'새 창에서 열기 ↗';b.setAttribute('aria-pressed',String(open));
+ const b=$('pip');b.textContent=open?'PIP 닫기':'PIP 열기';b.setAttribute('aria-pressed',String(open));
 }
 function pipHost(){
  try{const top=window.top;if(top.location.origin===location.origin&&top.documentPictureInPicture)return top;}catch(_){}
@@ -795,6 +796,8 @@ body{padding:3px;overflow:auto;scrollbar-color:var(--accent,#9aa1ae) var(--panel
 .buff-entry.critical .buff-line{animation:pip-alert-pulse .8s ease-in-out infinite}
 @keyframes pip-alert-pulse{0%,100%{opacity:1}50%{opacity:.38}}
 @media(prefers-reduced-motion:reduce){.buff-entry.critical .buff-line{animation:none}}
+.pip-ess-warning{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 5px;min-height:21px;padding:3px 4px;color:var(--pip-red);background:var(--panel,#222);background:color-mix(in srgb,var(--pip-red) 12%,var(--panel,#222));border:1px solid var(--pip-red);border-radius:3px;font-weight:800}
+.pip-ess-amount{font-size:11px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
 .buff-empty{color:var(--dim,#9aa1ae);padding:3px;text-align:center}
 #pipFit{position:sticky;bottom:0;display:block;width:100%;font:600 10px/1.2 system-ui,sans-serif;padding:2px 4px;margin:2px 0 0;color:var(--text,#eee);background:var(--panel,#222);border:1px solid var(--line,#444);border-radius:3px;cursor:pointer}
 `;
@@ -839,6 +842,12 @@ function setupPip(w,native){
 function pipTimeClass(remaining){
  return remaining<=10000?'critical':remaining<=30000?'urgent':remaining<=60000?'soon':remaining<=180000?'warning':'normal';
 }
+// Only warn on the current date, using the same threshold as the essence tab.
+function pipEssWarning(){
+ if(!L||L.date!==iso(new Date()))return null;
+ const e=essState();
+ return e.warn?e:null;
+}
 function drawPip(A){
  const w=pipW;if(!w||w.closed){pipW=null;setPipButton(false);return}
  try{
@@ -848,16 +857,23 @@ function drawPip(A){
   pr.dataset.pipLight=String(root.colorScheme==='light');
   const d=w.document,list=d.getElementById('buff-only');if(!list)return;
   const now=Date.now(),node=(tag,cls,txt)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-  const running=A.filter(b=>b.end>now);
-  if(!running.length){list.replaceChildren(node('div','buff-empty',L?'작동 중인 버프 없음':'로그 폴더 선택 필요'));updatePipFit(w,0);return}
-  list.replaceChildren(...running.map(b=>{
+  const running=A.filter(b=>b.end>now),warning=pipEssWarning(),entries=[];
+  if(warning){
+   const box=node('div','pip-ess-warning');
+   box.title='마지막 교환 뒤로 130억 넘게 쌓였는데 교환 기록이 없습니다. 자동 전환을 확인하세요.';
+   box.append(node('span','pip-ess-label','⚠ 정수 미교환'),node('span','pip-ess-amount',fmt(warning.since)));
+   entries.push(box);
+  }
+  if(!running.length&&!warning){list.replaceChildren(node('div','buff-empty',L?'작동 중인 버프 없음':'로그 폴더 선택 필요'));updatePipFit(w,0);return}
+  entries.push(...running.map(b=>{
    const remaining=b.end-now,card=node('div','buff-entry '+pipTimeClass(remaining)),line=node('div','buff-line');
    const name=node('span','buff-name');name.title=b.n;
    const dot=node('span','buff-dot');dot.setAttribute('aria-hidden','true');
    name.append(dot,node('span','buff-label',b.n));
    line.append(name,node('b','buff-time',left(remaining)));card.append(line);return card;
   }));
-  updatePipFit(w,running.length);
+  list.replaceChildren(...entries);
+  updatePipFit(w,entries.length);
  }catch(_){pipW=null;setPipButton(false)}
 }
 $('pip').onclick=async()=>{
@@ -866,12 +882,12 @@ $('pip').onclick=async()=>{
  pipOpening=true;
  try{
   let w=null,native=false;
-  const rows=L?active().filter(b=>b.end>Date.now()).length:0,height=initialPipHeight(rows);
+  const rows=(L?active().filter(b=>b.end>Date.now()).length:0)+(pipEssWarning()?1:0),height=initialPipHeight(rows);
   const host=pipNativeFailed?null:pipHost();
   if(host)try{w=await host.documentPictureInPicture.requestWindow({width:PIP_WIDTH,height,preferInitialWindowPlacement:true});native=true}catch(_){pipNativeFailed=true}
   // Safari/Firefox and browsers that reject iframe PiP can use a compact separate window.
   if(!w)w=window.open('about:blank','bbiyak-buff-status','popup,width='+PIP_WIDTH+',height='+height+',resizable=yes,scrollbars=yes');
-  if(!w){alert('작은 창을 열 수 없습니다. 팝업을 허용한 뒤 새 창에서 열기를 다시 눌러 주세요.');return}
+  if(!w){alert('작은 창을 열 수 없습니다. 팝업을 허용한 뒤 PIP 열기를 다시 눌러 주세요.');return}
   setupPip(w,native);
  }catch(e){alert('작은 창을 열 수 없습니다: '+e.message)}
  finally{pipOpening=false}
