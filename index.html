@@ -103,6 +103,43 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 }
 </style>
 
+
+<style>
+/* 모바일 하위 메뉴: 이동 가능한 가장자리만 그라데이션과 화살표 표시 */
+@media(max-width:800px){
+ .mobile-subnav{--subnav-edge-bg:var(--bbv2-bg-1c1628,#1c1628);--subnav-edge-ink:var(--bbiyak-theme-accent,var(--accent))}
+ .mobile-subnav .subrow{scroll-padding-inline:38px}
+ .mobile-subnav .sub-scroll-arrow{
+   position:absolute;z-index:2;top:0;bottom:0;width:42px;
+   display:flex;align-items:center;justify-content:center;
+   border:0;border-radius:0;padding:0;
+   color:var(--subnav-edge-ink);cursor:pointer;
+   touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+ }
+ .mobile-subnav .sub-scroll-arrow[hidden]{display:none!important}
+ .mobile-subnav .sub-scroll-arrow[data-dir="left"]{
+   left:0;justify-content:flex-start;padding-left:9px;
+   background:linear-gradient(to right,var(--subnav-edge-bg) 0%,var(--subnav-edge-bg) 42%,transparent 100%);
+ }
+ .mobile-subnav .sub-scroll-arrow[data-dir="right"]{
+   right:0;justify-content:flex-end;padding-right:9px;
+   background:linear-gradient(to left,var(--subnav-edge-bg) 0%,var(--subnav-edge-bg) 42%,transparent 100%);
+ }
+ .sub-scroll-arrow .sub-chevron{
+   display:block;width:9px;height:9px;border-top:2px solid currentColor;border-right:2px solid currentColor;
+   transform:rotate(45deg);pointer-events:none;
+ }
+ .sub-scroll-arrow[data-dir="left"] .sub-chevron{transform:rotate(-135deg)}
+ .sub-scroll-arrow:focus-visible{outline:2px solid var(--subnav-edge-ink);outline-offset:-3px}
+ @media(prefers-reduced-motion:no-preference){
+   .mobile-subnav.sub-scroll-hint .sub-scroll-arrow[data-dir="right"] .sub-chevron{animation:bbiyaking-scroll-right .65s ease-in-out 3}
+   .mobile-subnav.sub-scroll-hint .sub-scroll-arrow[data-dir="left"] .sub-chevron{animation:bbiyaking-scroll-left .65s ease-in-out 3}
+ }
+ @keyframes bbiyaking-scroll-right{0%,100%{transform:translateX(0) rotate(45deg)}50%{transform:translateX(4px) rotate(45deg)}}
+ @keyframes bbiyaking-scroll-left{0%,100%{transform:translateX(0) rotate(-135deg)}50%{transform:translateX(-4px) rotate(-135deg)}}
+}
+@media(min-width:801px){.mobile-subnav .sub-scroll-arrow{display:none!important}}
+</style>
 </head>
 <body class="bbiyak-theme-shell">
 <header class="site-header">
@@ -111,7 +148,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   <div class="brand-line"><h1>삐약 클럽</h1><img class="club-mark" src="mark.jpg" alt="삐약 클럽 마크" onerror="this.hidden=true"></div>
   <nav class="desktop-nav" aria-label="주 메뉴"><div class="desktop-top"><div class="nav-item"><a class="nav-trigger" data-page="INFO_ETA_RANKING.html" data-group="rank" href="INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a></div><div class="nav-item" data-menu="db"><button class="nav-trigger" type="button" data-dropdown="db" aria-expanded="false" aria-controls="megaMenu">DB<span class="chevron" aria-hidden="true"></span></button></div><div class="nav-item" data-menu="calc"><button class="nav-trigger" type="button" data-dropdown="calc" aria-expanded="false" aria-controls="megaMenu">계산기<span class="chevron" aria-hidden="true"></span></button></div><div class="nav-item"><a class="nav-trigger" data-page="INFO_LINKS.html" data-group="links" href="INFO_LINKS.html" target="club-content">링크모음</a></div><div class="nav-item" data-menu="games"><button class="nav-trigger" type="button" data-dropdown="games" aria-expanded="false" aria-controls="megaMenu">미니게임<span class="chevron" aria-hidden="true"></span></button></div><div class="nav-item" data-menu="party"><button class="nav-trigger" type="button" data-dropdown="party" aria-expanded="false" aria-controls="megaMenu">숙제모집<span class="chevron" aria-hidden="true"></span></button></div></div><div class="mega-menu" id="megaMenu" aria-label="전체 하위 메뉴"><div class="mega-column" data-column="rank" aria-label="에타 랭킹"><a class="mega-link" data-page="INFO_ETA_RANKING.html" data-group="rank" href="INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a></div><div class="mega-column" data-column="db" aria-label="DB"><a class="mega-link" data-page="INFO_EQUIPMENT.html" data-group="db" href="INFO_EQUIPMENT.html" target="club-content">장비</a><a class="mega-link" data-page="INFO_ABILITY.html" data-group="db" href="INFO_ABILITY.html" target="club-content">어빌리티</a><a class="mega-link" data-page="INFO_BONUS.html" data-group="db" href="INFO_BONUS.html" target="club-content">부가옵션</a><a class="mega-link" data-page="INFO_SKILL.html" data-group="db" href="INFO_SKILL.html" target="club-content">스킬</a><a class="mega-link" data-page="INFO_ETA.html" data-group="db" href="INFO_ETA.html" target="club-content">에타</a><a class="mega-link" data-page="INFO_SOUL.html" data-group="db" href="INFO_SOUL.html" target="club-content">소울링크</a><a class="mega-link" data-page="INFO_COMBAT.html" data-group="db" href="INFO_COMBAT.html" target="club-content">전투 버프 한도</a></div><div class="mega-column" data-column="calc" aria-label="계산기"><a class="mega-link" data-page="CALC_DAMAGE.html" data-group="calc" href="CALC_DAMAGE.html" target="club-content">계수/대미지</a><a class="mega-link" data-page="CALC_HIT.html" data-group="calc" href="CALC_HIT.html" target="club-content">명중률</a><a class="mega-link" data-page="CALC_CRITICAL.html" data-group="calc" href="CALC_CRITICAL.html" target="club-content">크리티컬</a><a class="mega-link" data-page="CALC_ENCRYPT.html" data-group="calc" href="CALC_ENCRYPT.html" target="club-content">인크립트 최적화</a><a class="mega-link" data-page="CALC_INHERIT.html" data-group="calc" href="CALC_INHERIT.html" target="club-content">상속서 개수</a><a class="mega-link" data-page="CALC_ONEKILL.html" data-group="calc" href="CALC_ONEKILL.html" target="club-content">사냥터 1킬</a><a class="mega-link" data-page="CALC_WEAPON_DAMAGE.html" data-group="calc" href="CALC_WEAPON_DAMAGE.html" target="club-content">무기 강화 대미지</a><a class="mega-link" data-page="CALC_ETA.html" data-group="calc" href="CALC_ETA.html" target="club-content">에타 소요일</a><a class="mega-link" data-page="CALC_EXP.html" data-group="calc" href="CALC_EXP.html" target="club-content">경험치 버프</a><a class="mega-link" data-page="CALC_RARE.html" data-group="calc" href="CALC_RARE.html" target="club-content">레어 버프</a></div><div class="mega-column" data-column="links" aria-label="링크모음"><a class="mega-link" data-page="INFO_LINKS.html" data-group="links" href="INFO_LINKS.html" target="club-content">링크모음</a></div><div class="mega-column" data-column="games" aria-label="미니게임"><a class="mega-link" data-page="GAME_GALAGA.html" data-group="games" href="GAME_GALAGA.html" target="club-content">갤러그</a><a class="mega-link" data-page="GAME_SUDOKU.html" data-group="games" href="GAME_SUDOKU.html" target="club-content">스도쿠</a><a class="mega-link" data-page="GAME_MINESWEEPER.html" data-group="games" href="GAME_MINESWEEPER.html" target="club-content">지뢰찾기</a><a class="mega-link" data-page="GAME_OMOK.html" data-group="games" href="GAME_OMOK.html" target="club-content">오목</a><a class="mega-link" data-page="GAME_ALKKAGI.html" data-group="games" href="GAME_ALKKAGI.html" target="club-content">알까기</a><a class="mega-link" data-page="GAME_JANGGI.html" data-group="games" href="GAME_JANGGI.html" target="club-content">장기</a><a class="mega-link" data-page="GAME_CHESS.html" data-group="games" href="GAME_CHESS.html" target="club-content">체스</a><a class="mega-link" data-page="GAME_SEOTDA.html" data-group="games" href="GAME_SEOTDA.html" target="club-content">섯다</a><a class="mega-link" data-page="GAME_YUT.html" data-group="games" href="GAME_YUT.html" target="club-content">윷놀이</a><a class="mega-link" data-page="GAME_RANKING.html" data-group="games" href="GAME_RANKING.html" target="club-content">미니게임 랭킹</a></div><div class="mega-column" data-column="party" aria-label="숙제모집"><a class="mega-link" data-page="PARTY_RECRUIT.html" data-group="party" href="PARTY_RECRUIT.html" target="club-content">주간숙제</a><a class="mega-link" data-page="PARTY_COIN_SCHEDULER.html" data-group="party" href="PARTY_COIN_SCHEDULER.html" target="club-content">주화단</a></div></div></nav>
  </div>
- <nav class="mobile-subnav" id="mobile-subnav" aria-label="하위 메뉴"><div class="subrow" data-subgroup="rank" hidden><a class="sub-link" data-page="INFO_ETA_RANKING.html" data-group="rank" href="INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a></div><div class="subrow" data-subgroup="db" hidden><a class="sub-link" data-page="INFO_EQUIPMENT.html" data-group="db" href="INFO_EQUIPMENT.html" target="club-content">장비</a><a class="sub-link" data-page="INFO_ABILITY.html" data-group="db" href="INFO_ABILITY.html" target="club-content">어빌리티</a><a class="sub-link" data-page="INFO_BONUS.html" data-group="db" href="INFO_BONUS.html" target="club-content">부가옵션</a><a class="sub-link" data-page="INFO_SKILL.html" data-group="db" href="INFO_SKILL.html" target="club-content">스킬</a><a class="sub-link" data-page="INFO_ETA.html" data-group="db" href="INFO_ETA.html" target="club-content">에타</a><a class="sub-link" data-page="INFO_SOUL.html" data-group="db" href="INFO_SOUL.html" target="club-content">소울링크</a><a class="sub-link" data-page="INFO_COMBAT.html" data-group="db" href="INFO_COMBAT.html" target="club-content">전투 버프 한도</a></div><div class="subrow" data-subgroup="calc" hidden><a class="sub-link" data-page="CALC_DAMAGE.html" data-group="calc" href="CALC_DAMAGE.html" target="club-content">계수/대미지</a><a class="sub-link" data-page="CALC_HIT.html" data-group="calc" href="CALC_HIT.html" target="club-content">명중률</a><a class="sub-link" data-page="CALC_CRITICAL.html" data-group="calc" href="CALC_CRITICAL.html" target="club-content">크리티컬</a><a class="sub-link" data-page="CALC_ENCRYPT.html" data-group="calc" href="CALC_ENCRYPT.html" target="club-content">인크립트 최적화</a><a class="sub-link" data-page="CALC_INHERIT.html" data-group="calc" href="CALC_INHERIT.html" target="club-content">상속서 개수</a><a class="sub-link" data-page="CALC_ONEKILL.html" data-group="calc" href="CALC_ONEKILL.html" target="club-content">사냥터 1킬</a><a class="sub-link" data-page="CALC_WEAPON_DAMAGE.html" data-group="calc" href="CALC_WEAPON_DAMAGE.html" target="club-content">무기 강화 대미지</a><a class="sub-link" data-page="CALC_ETA.html" data-group="calc" href="CALC_ETA.html" target="club-content">에타 소요일</a><a class="sub-link" data-page="CALC_EXP.html" data-group="calc" href="CALC_EXP.html" target="club-content">경험치 버프</a><a class="sub-link" data-page="CALC_RARE.html" data-group="calc" href="CALC_RARE.html" target="club-content">레어 버프</a></div><div class="subrow" data-subgroup="links" hidden><a class="sub-link" data-page="INFO_LINKS.html" data-group="links" href="INFO_LINKS.html" target="club-content">링크모음</a></div><div class="subrow" data-subgroup="games" hidden><a class="sub-link" data-page="GAME_GALAGA.html" data-group="games" href="GAME_GALAGA.html" target="club-content">갤러그</a><a class="sub-link" data-page="GAME_SUDOKU.html" data-group="games" href="GAME_SUDOKU.html" target="club-content">스도쿠</a><a class="sub-link" data-page="GAME_MINESWEEPER.html" data-group="games" href="GAME_MINESWEEPER.html" target="club-content">지뢰찾기</a><a class="sub-link" data-page="GAME_OMOK.html" data-group="games" href="GAME_OMOK.html" target="club-content">오목</a><a class="sub-link" data-page="GAME_ALKKAGI.html" data-group="games" href="GAME_ALKKAGI.html" target="club-content">알까기</a><a class="sub-link" data-page="GAME_JANGGI.html" data-group="games" href="GAME_JANGGI.html" target="club-content">장기</a><a class="sub-link" data-page="GAME_CHESS.html" data-group="games" href="GAME_CHESS.html" target="club-content">체스</a><a class="sub-link" data-page="GAME_SEOTDA.html" data-group="games" href="GAME_SEOTDA.html" target="club-content">섯다</a><a class="sub-link" data-page="GAME_YUT.html" data-group="games" href="GAME_YUT.html" target="club-content">윷놀이</a><a class="sub-link" data-page="GAME_RANKING.html" data-group="games" href="GAME_RANKING.html" target="club-content">미니게임 랭킹</a></div><div class="subrow" data-subgroup="party" hidden><a class="sub-link" data-page="PARTY_RECRUIT.html" data-group="party" href="PARTY_RECRUIT.html" target="club-content">주간숙제</a><a class="sub-link" data-page="PARTY_COIN_SCHEDULER.html" data-group="party" href="PARTY_COIN_SCHEDULER.html" target="club-content">주화단</a></div></nav>
+ <nav class="mobile-subnav" id="mobile-subnav" aria-label="하위 메뉴"><div class="subrow" data-subgroup="rank" hidden><a class="sub-link" data-page="INFO_ETA_RANKING.html" data-group="rank" href="INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a></div><div class="subrow" data-subgroup="db" hidden><a class="sub-link" data-page="INFO_EQUIPMENT.html" data-group="db" href="INFO_EQUIPMENT.html" target="club-content">장비</a><a class="sub-link" data-page="INFO_ABILITY.html" data-group="db" href="INFO_ABILITY.html" target="club-content">어빌리티</a><a class="sub-link" data-page="INFO_BONUS.html" data-group="db" href="INFO_BONUS.html" target="club-content">부가옵션</a><a class="sub-link" data-page="INFO_SKILL.html" data-group="db" href="INFO_SKILL.html" target="club-content">스킬</a><a class="sub-link" data-page="INFO_ETA.html" data-group="db" href="INFO_ETA.html" target="club-content">에타</a><a class="sub-link" data-page="INFO_SOUL.html" data-group="db" href="INFO_SOUL.html" target="club-content">소울링크</a><a class="sub-link" data-page="INFO_COMBAT.html" data-group="db" href="INFO_COMBAT.html" target="club-content">전투 버프 한도</a></div><div class="subrow" data-subgroup="calc" hidden><a class="sub-link" data-page="CALC_DAMAGE.html" data-group="calc" href="CALC_DAMAGE.html" target="club-content">계수/대미지</a><a class="sub-link" data-page="CALC_HIT.html" data-group="calc" href="CALC_HIT.html" target="club-content">명중률</a><a class="sub-link" data-page="CALC_CRITICAL.html" data-group="calc" href="CALC_CRITICAL.html" target="club-content">크리티컬</a><a class="sub-link" data-page="CALC_ENCRYPT.html" data-group="calc" href="CALC_ENCRYPT.html" target="club-content">인크립트 최적화</a><a class="sub-link" data-page="CALC_INHERIT.html" data-group="calc" href="CALC_INHERIT.html" target="club-content">상속서 개수</a><a class="sub-link" data-page="CALC_ONEKILL.html" data-group="calc" href="CALC_ONEKILL.html" target="club-content">사냥터 1킬</a><a class="sub-link" data-page="CALC_WEAPON_DAMAGE.html" data-group="calc" href="CALC_WEAPON_DAMAGE.html" target="club-content">무기 강화 대미지</a><a class="sub-link" data-page="CALC_ETA.html" data-group="calc" href="CALC_ETA.html" target="club-content">에타 소요일</a><a class="sub-link" data-page="CALC_EXP.html" data-group="calc" href="CALC_EXP.html" target="club-content">경험치 버프</a><a class="sub-link" data-page="CALC_RARE.html" data-group="calc" href="CALC_RARE.html" target="club-content">레어 버프</a></div><div class="subrow" data-subgroup="links" hidden><a class="sub-link" data-page="INFO_LINKS.html" data-group="links" href="INFO_LINKS.html" target="club-content">링크모음</a></div><div class="subrow" data-subgroup="games" hidden><a class="sub-link" data-page="GAME_GALAGA.html" data-group="games" href="GAME_GALAGA.html" target="club-content">갤러그</a><a class="sub-link" data-page="GAME_SUDOKU.html" data-group="games" href="GAME_SUDOKU.html" target="club-content">스도쿠</a><a class="sub-link" data-page="GAME_MINESWEEPER.html" data-group="games" href="GAME_MINESWEEPER.html" target="club-content">지뢰찾기</a><a class="sub-link" data-page="GAME_OMOK.html" data-group="games" href="GAME_OMOK.html" target="club-content">오목</a><a class="sub-link" data-page="GAME_ALKKAGI.html" data-group="games" href="GAME_ALKKAGI.html" target="club-content">알까기</a><a class="sub-link" data-page="GAME_JANGGI.html" data-group="games" href="GAME_JANGGI.html" target="club-content">장기</a><a class="sub-link" data-page="GAME_CHESS.html" data-group="games" href="GAME_CHESS.html" target="club-content">체스</a><a class="sub-link" data-page="GAME_SEOTDA.html" data-group="games" href="GAME_SEOTDA.html" target="club-content">섯다</a><a class="sub-link" data-page="GAME_YUT.html" data-group="games" href="GAME_YUT.html" target="club-content">윷놀이</a><a class="sub-link" data-page="GAME_RANKING.html" data-group="games" href="GAME_RANKING.html" target="club-content">미니게임 랭킹</a></div><div class="subrow" data-subgroup="party" hidden><a class="sub-link" data-page="PARTY_RECRUIT.html" data-group="party" href="PARTY_RECRUIT.html" target="club-content">주간숙제</a><a class="sub-link" data-page="PARTY_COIN_SCHEDULER.html" data-group="party" href="PARTY_COIN_SCHEDULER.html" target="club-content">주화단</a></div><button type="button" class="sub-scroll-arrow" data-dir="left" aria-label="하위 메뉴 왼쪽으로 이동" hidden><span class="sub-chevron" aria-hidden="true"></span></button><button type="button" class="sub-scroll-arrow" data-dir="right" aria-label="하위 메뉴 오른쪽으로 이동" hidden><span class="sub-chevron" aria-hidden="true"></span></button></nav>
 </header>
 <main class="content">
  <iframe id="clubFrame" name="club-content" title="삐약 클럽 에타 랭킹" src="INFO_ETA_RANKING.html" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
@@ -199,5 +236,77 @@ document.addEventListener("keydown",e=>{
 window.addEventListener("hashchange",()=>{if(location.hash.slice(1)!==currentPage)loadHash()});
 if(media.addEventListener)media.addEventListener("change",()=>{closeDropdowns();setGroup(pageMap.get(currentPage).group);markCurrent()});
 loadHash();
+</script>
+
+<script>
+/* Mobile submenu scroll affordance. Existing navigation handlers remain unchanged. */
+(function(){
+ "use strict";
+ const nav=document.getElementById("mobile-subnav");
+ if(!nav)return;
+ const rows=Array.from(nav.querySelectorAll(".subrow[data-subgroup]"));
+ const left=nav.querySelector('.sub-scroll-arrow[data-dir="left"]');
+ const right=nav.querySelector('.sub-scroll-arrow[data-dir="right"]');
+ const mobile=window.matchMedia("(max-width:800px)");
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+ let active=null,queued=false,hasOverflow=false,hintTimer=0;
+ function stopHint(){
+   clearTimeout(hintTimer);nav.classList.remove("sub-scroll-hint");
+ }
+ function playHint(){
+   stopHint();
+   if(reduced.matches)return;
+   void nav.offsetWidth;
+   nav.classList.add("sub-scroll-hint");
+   hintTimer=setTimeout(stopHint,2100);
+ }
+ function refresh(){
+   queued=false;
+   const row=mobile.matches?rows.find(r=>!r.hidden):null;
+   const changed=row!==active;
+   active=row;
+   if(!row||row.clientWidth===0){
+     left.hidden=right.hidden=true;hasOverflow=false;stopHint();return;
+   }
+   const max=Math.max(0,row.scrollWidth-row.clientWidth);
+   const x=Math.min(max,Math.max(0,row.scrollLeft));
+   const overflow=max>2;
+   left.hidden=!overflow||x<=2;
+   right.hidden=!overflow||x>=max-2;
+   if(overflow&&(changed||!hasOverflow))playHint();
+   else if(!overflow)stopHint();
+   hasOverflow=overflow;
+ }
+ function schedule(){
+   if(!queued){queued=true;requestAnimationFrame(refresh);}
+ }
+ for(const row of rows){
+   row.addEventListener("scroll",schedule,{passive:true});
+   row.addEventListener("pointerdown",stopHint,{passive:true});
+   row.addEventListener("touchstart",stopHint,{passive:true});
+ }
+ function move(dir,event){
+   event.stopPropagation();
+   const row=active;
+   if(!row)return;
+   stopHint();
+   const delta=Math.max(80,Math.round(row.clientWidth*.68))*dir;
+   row.scrollBy({left:delta,behavior:reduced.matches?"auto":"smooth"});
+   schedule();
+ }
+ left.addEventListener("click",event=>move(-1,event));
+ right.addEventListener("click",event=>move(1,event));
+ const observer=new MutationObserver(schedule);
+ for(const row of rows)observer.observe(row,{attributes:true,attributeFilter:["hidden"]});
+ if(typeof ResizeObserver!=="undefined"){
+   const ro=new ResizeObserver(schedule);ro.observe(nav);
+   rows.forEach(row=>ro.observe(row));
+ }
+ window.addEventListener("resize",schedule,{passive:true});
+ if(mobile.addEventListener)mobile.addEventListener("change",schedule);
+ else if(mobile.addListener)mobile.addListener(schedule);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
+ schedule();
+})();
 </script>
 </body></html>
