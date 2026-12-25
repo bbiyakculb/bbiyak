@@ -1,0 +1,35 @@
+  - 에타 랭킹	INFO_ETA_RANKING.html
+  - DB
+	└장비	INFO_EQUIPMENT.html
+	└어빌리티	INFO_ABILITY.html
+	└부가옵션	INFO_BONUS.html
+	└스킬	INFO_SKILL.html
+	└에타	INFO_ETA.html
+	└소울링크	INFO_SOUL.html
+	└전투 버프 한도	INFO_COMBAT.html
+  - 계산기
+	└계수/대미지	CALC_DAMAGE.html
+	└명중률	CALC_HIT.html
+	└크리티컬	CALC_CRITICAL.html
+	└인크립트 최적화	CALC_ENCRYPT.html
+	└상속서 개수	CALC_INHERIT.html
+	└사냥터 1킬	CALC_ONEKILL.html
+	└무기 강화 대미지	CALC_WEAPON_DAMAGE.html
+	└에타 소요일	CALC_ETA.html
+	└경험치 버프	CALC_EXP.html
+	└레어 버프	CALC_RARE.html
+  - 링크모음	INFO_LINKS.html
+  - 미니게임
+	└갤러그	GAME_GALAGA.html
+	└스도쿠	GAME_SUDOKU.html
+	└지뢰찾기	GAME_MINESWEEPER.html
+	└오목	GAME_OMOK.html
+	└알까기	GAME_ALKKAGI.html
+	└장기	GAME_JANGGI.html
+	└체스	GAME_CHESS.html
+	└섯다	GAME_SEOTDA.html
+	└윷놀이	GAME_YUT.html
+	└미니게임 랭킹	GAME_RANKING.html
+  - 숙제모집
+	└주간숙제	PARTY_RECRUIT.html
+	└주화단	PARTY_COIN_SCHEDULER.html

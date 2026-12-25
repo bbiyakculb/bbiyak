@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const KEY = "bbiyak-season-theme";
-  const modes = ["auto","spring","summer","autumn","winter"];
+  const modes = ["auto","spring","summer","autumn","winter","dark"];
   const root = document.documentElement;
   let selected = "auto";
   function readMode() {
@@ -18,11 +18,42 @@
     } catch (_) { month = date.getMonth()+1; }
     return month >= 3 && month <= 5 ? "spring" : month >= 6 && month <= 8 ? "summer" : month >= 9 && month <= 11 ? "autumn" : "winter";
   }
+  let particles = null;
+  let particleMode = "";
+  function renderParticles(active) {
+    if (!document.body || document.body.classList.contains("bbiyak-theme-shell")) return;
+    if (particleMode === active && particles && particles.isConnected) return;
+    if (!particles || !particles.isConnected) {
+      particles = document.createElement("div");
+      particles.className = "bbiyak-season-particles";
+      particles.setAttribute("aria-hidden", "true");
+      document.body.appendChild(particles);
+    }
+    particleMode = active;
+    const fragment = document.createDocumentFragment();
+    const count = active === "dark" ? 32 : 28;
+    for (let i = 0; i < count; i++) {
+      const particle = document.createElement("i");
+      const duration = 12 + Math.random() * 13;
+      const size = 5 + Math.random() * 7;
+      const drift = (Math.random() < .5 ? -1 : 1) * (18 + Math.random() * 70);
+      particle.style.setProperty("--x", (Math.random() * 100).toFixed(2) + "%");
+      particle.style.setProperty("--y", (Math.random() * 100).toFixed(2) + "%");
+      particle.style.setProperty("--size", size.toFixed(1) + "px");
+      particle.style.setProperty("--drift", drift.toFixed(1) + "px");
+      particle.style.setProperty("--duration", duration.toFixed(2) + "s");
+      particle.style.setProperty("--delay", (-Math.random() * duration).toFixed(2) + "s");
+      fragment.appendChild(particle);
+    }
+    particles.textContent = "";
+    particles.appendChild(fragment);
+  }
   function render(mode) {
     selected = modes.includes(mode) ? mode : "auto";
     const active = selected === "auto" ? seasonAt(new Date()) : selected;
     root.dataset.bbiyakTheme = active;
     root.dataset.bbiyakThemeMode = selected;
+    renderParticles(active);
     document.querySelectorAll("[data-bbiyak-theme-control]").forEach(function (select) {
       if (select.value !== selected) select.value = selected;
     });
@@ -43,6 +74,7 @@
   window.addEventListener("pageshow", function () { render(readMode()); });
   document.addEventListener("DOMContentLoaded", function () { render(readMode()); });
   document.addEventListener("visibilitychange", function () {
+    root.dataset.bbiyakPaused = document.hidden ? "true" : "false";
     if (!document.hidden) render(readMode());
   });
   window.setInterval(function () { if (selected === "auto") render(selected); },60000);
