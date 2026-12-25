@@ -1,0 +1,170 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시에나 증폭 시뮬레이터 · 삐약</title><meta property="og:title" content="시에나 증폭 시뮬레이터 · 삐약"><meta property="og:description" content="시에나 증폭에 필요한 재료와 강화 비용을 비교해 보세요.">
+<script>
+(function(){
+ var key='bbiyak-season-theme', allowed=['default','spring','summer','autumn','winter'], theme='default';
+ try {var saved=localStorage.getItem(key); if(allowed.includes(saved)) theme=saved;} catch(e){}
+ document.documentElement.dataset.season=theme;
+})();
+</script>
+<style>
+:root{color-scheme:dark;--line:#493958;--muted:#c1b4d1;--gold:#f6d68b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#302145,transparent 50%),#14101e;color:#f4eff9;font:15px/1.55 system-ui,'Malgun Gothic',sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1200px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:28px}header p{margin:0;color:#e2c5ff;font-size:16px}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:#f8efff;line-height:1.35}
+section,details{background:#211a2de8;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+h2,summary{margin:0;font-size:18px;font-weight:750}summary,button,select,label{cursor:pointer}
+.flex,.pair,.grid,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.flex{justify-content:space-between}.grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:16px;margin:16px 0}.pair{gap:5px;flex-wrap:nowrap}.pair label,.actions button{flex:1}
+button,select,input,span{font:inherit;color:inherit;accent-color:#c8a6ff}
+button,select,input[type=number],.pair span{display:block;background:#15111e;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0;width:100%;text-align:center}
+.pair label{position:relative}.pair input{position:absolute;opacity:0;width:1px}.pair :checked+span,button:hover{background:#453060;border-color:#af89ed}.pair :focus-visible+span{outline:2px solid white}
+label,small,footer,p{color:var(--muted)}label span{color:white}small{display:block}input[type=checkbox]{width:17px;height:17px;vertical-align:middle}
+button{width:auto;font-weight:700}.actions button:first-child{background:#c9a7ff;color:#221330}button:disabled{opacity:.5;cursor:default}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}article{background:#17121f;padding:16px;border-radius:12px}article:last-child{background:linear-gradient(135deg,#37264f,#211a30);border:1px solid #77569c}
+h3{margin:0 0 12px;color:#dec5ff}h3:before{content:'◆';color:#c7a4ff;margin-right:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px;padding:8px 0;border-top:1px solid #ffffff15}.row:last-child b{color:var(--gold);font-size:19px}.row small{grid-column:1/-1;text-align:right}.plus{color:#ff9ca9}.minus{color:#8ce2c4}
+.scroll{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;text-align:right}th,td{padding:10px;border-bottom:1px solid var(--line)}th{position:sticky;top:0;color:#d4b6ff;background:#282034}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#282034}th:first-child{z-index:1}
+#pick{width:auto}#luck{margin-top:14px}progress{width:100%;accent-color:#c6a6fa}footer{padding-bottom:30px;font-size:13px} [hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr 1fr}.grid>:first-child{grid-column:1/-1}#cards{grid-template-columns:1fr}}
+@media(max-width:700px){header,main,footer{padding-inline:14px}section,details{padding:13px}.grid{gap:8px;font-size:14px}.pair span{padding:10px 2px}.grid>label:last-child{grid-column:1/-1}table{font-size:13px}button{padding:10px 6px}}
+.material{width:23px;height:24px;object-fit:contain;vertical-align:middle;margin-right:6px;image-rendering:pixelated}
+#luck{background:#191322;padding:15px;border-radius:12px;border:1px solid var(--line)}
+#luck strong{color:var(--gold)}.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:16px 0 8px}
+.bars{position:relative;display:flex;align-items:end;gap:clamp(1px,.28vw,4px);height:clamp(82px,11vw,126px);border-bottom:1px solid #755e90;background:repeating-linear-gradient(0deg,#ffffff09 0 1px,transparent 1px 25%)}
+.bars:after{content:'';position:absolute;inset:0 auto 0 50%;border-left:1px dashed #fff;pointer-events:none}
+.bars i{flex:1;background:#8261ac;border-radius:4px 4px 0 0}.bars .after{background:#c3a2ef}.bars .mine{position:relative;background:var(--gold);box-shadow:0 0 12px #ffd58255}
+.mine:before{content:'';position:absolute;left:50%;top:-6px;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);background:var(--gold);z-index:1}
+.legend{margin:10px 0 6px;font-size:14px;gap:4px 12px}.bars i:hover{filter:brightness(1.3)}
+
+#controls{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:end;gap:12px;margin:14px 0}
+#controls select{margin-top:5px}#hint{margin-bottom:16px}
+#stats{display:grid;grid-template-columns:1fr 1.3fr 1fr 1.5fr;gap:10px;margin-top:15px}
+article b{display:block;font-size:clamp(17px,2vw,22px);margin-top:6px;word-break:keep-all}
+article:last-child b, #hint b,.active td{color:var(--gold)}
+article span{display:flex;align-items:center;min-height:24px;color:#dec9ed}
+.active td{background:#382849}summary{font-size:16px}
+.scroll{margin-top:12px}#desc{margin-top:4px}
+@media(max-width:850px){#controls,#stats{grid-template-columns:repeat(2,minmax(0,1fr))}#controls .pair{grid-column:1/-1}#stats{gap:7px}article{font-size:13px;padding:10px}article b{font-size:16px}.material{width:19px;height:19px;margin-right:3px}#luck{padding:10px}th,td{padding:8px}.legend{font-size:13px}}
+</style>
+<style id="season-theme-css">
+/* 공통 테마 변수: 계산기 코드와 독립적으로 관리 */
+:root {
+ --page:#14101e;--glow:#302145;--text:#f4eff9;--brand:#e2c5ff;--heading:#f8efff;
+ --panel:#211a2de8;--field:#15111e;--card:#17121f;--card-stop:#211a30;--card-glow:#37264f;
+ --card-border:#77569c;--accent:#c8a6ff;--accent-text:#221330;--accent-surface:#453060;
+ --accent-border:#af89ed;--accent-label:#dec5ff;--label:#dec9ed;--table:#282034;
+ --table-label:#d4b6ff;--active:#382849;--chart:#191322;--chart-line:#755e90;
+ --bar:#8261ac;--bar-after:#c3a2ef;--gridline:#ffffff15;--chart-grid:#ffffff09;
+ --positive:#ff9ca9;--negative:#8ce2c4;--focus:#fff;
+ --line:#493958;--muted:#c1b4d1;--gold:#f6d68b;
+}
+:root[data-season="spring"] {
+ color-scheme:light;
+ --page:#fff0f4;--glow:#f5c6df;--text:#43253a;--brand:#963a70;--heading:#64274d;
+ --panel:#fff8fbea;--field:#fffafb;--card:#fce7ef;--card-stop:#fff2f7;--card-glow:#f3d1e5;
+ --card-border:#c77ca5;--accent:#bf6295;--accent-text:#fff;--accent-surface:#f3cee3;
+ --accent-border:#a44b7d;--accent-label:#8e3768;--label:#744360;--table:#f7e1ed;
+ --table-label:#813761;--active:#f1d4e4;--chart:#fff5f9;--chart-line:#c187a8;
+ --bar:#c478a7;--bar-after:#82aa90;--gridline:#74436020;--chart-grid:#74436015;
+ --positive:#a82d50;--negative:#266c4c;--focus:#913565;
+ --line:#ddb1ca;--muted:#79556b;--gold:#955000;
+}
+:root[data-season="summer"] {
+ color-scheme:light;
+ --page:#e6f7fa;--glow:#a9e1ed;--text:#153e50;--brand:#176d85;--heading:#164a66;
+ --panel:#f5fcfdeb;--field:#fff;--card:#dff1f5;--card-stop:#e9f8fa;--card-glow:#c4e9ef;
+ --card-border:#79b4c3;--accent:#167b9f;--accent-text:#fff;--accent-surface:#c7eaf1;
+ --accent-border:#408ba5;--accent-label:#156685;--label:#365e71;--table:#d9eef3;
+ --table-label:#185d7c;--active:#c6e6ef;--chart:#f0fbfd;--chart-line:#76a5b8;
+ --bar:#469eb7;--bar-after:#79cbbf;--gridline:#174b641e;--chart-grid:#174b6411;
+ --positive:#a92950;--negative:#146d61;--focus:#185f82;
+ --line:#a6cdd9;--muted:#486d7d;--gold:#925500;
+}
+:root[data-season="autumn"] {
+ color-scheme:light;
+ --page:#fbefde;--glow:#f1c38c;--text:#4b3022;--brand:#9b532b;--heading:#773c21;
+ --panel:#fff9efed;--field:#fffaf3;--card:#fae9d5;--card-stop:#fff4e3;--card-glow:#f3d2ae;
+ --card-border:#c89162;--accent:#a6582e;--accent-text:#fff;--accent-surface:#f3d6b6;
+ --accent-border:#ae7046;--accent-label:#924927;--label:#855e47;--table:#f3e0c8;
+ --table-label:#814422;--active:#f5dabb;--chart:#fff7ed;--chart-line:#b68e64;
+ --bar:#bf8355;--bar-after:#ccad64;--gridline:#70462d22;--chart-grid:#70462d14;
+ --positive:#b0343f;--negative:#3a6d45;--focus:#955025;
+ --line:#dabb97;--muted:#775c47;--gold:#874600;
+}
+:root[data-season="winter"] {
+ color-scheme:dark;
+ --page:#121e32;--glow:#344f78;--text:#f0f6ff;--brand:#a9d4ff;--heading:#eaf5ff;
+ --panel:#1c2c43e8;--field:#142339;--card:#17273d;--card-stop:#20334d;--card-glow:#315177;
+ --card-border:#557aab;--accent:#a8d1ff;--accent-text:#142b46;--accent-surface:#304e72;
+ --accent-border:#87b5e6;--accent-label:#b8dcff;--label:#ccdef1;--table:#263a55;
+ --table-label:#c7e4ff;--active:#304d70;--chart:#18283e;--chart-line:#6488af;
+ --bar:#628dbb;--bar-after:#a9d5ff;--gridline:#ffffff20;--chart-grid:#ffffff10;
+ --positive:#ff9fb7;--negative:#9be7da;--focus:#fff;
+ --line:#425b7b;--muted:#adc2da;--gold:#ffdf99;
+}
+body{background:radial-gradient(ellipse at 80% 0,var(--glow),transparent 60%),var(--page);color:var(--text);isolation:isolate}
+header,main,footer{position:relative;z-index:1}
+header p{color:var(--brand)}
+h1{color:var(--heading)}
+section,details{background:var(--panel)}
+button,select,input,span,progress{accent-color:var(--accent)}
+button,select,input[type=number],.pair span{background:var(--field)}
+.pair :checked+span,button:hover{background:var(--accent-surface);border-color:var(--accent-border)}
+.pair :focus-visible+span,button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+label span{color:var(--text)}
+.actions button:first-child{background:var(--accent);color:var(--accent-text)}
+article{background:var(--card)}
+article:last-child{background:linear-gradient(135deg,var(--card-glow),var(--card-stop));border-color:var(--card-border)}
+h3{color:var(--accent-label)}h3:before{color:var(--accent)}
+.row{border-top-color:var(--gridline)}
+.plus{color:var(--positive)}.minus{color:var(--negative)}
+th{color:var(--table-label)}th,td:first-child,th:first-child{background:var(--table)}
+#luck{background:var(--chart)}
+.bars{border-bottom-color:var(--chart-line);background:repeating-linear-gradient(0deg,var(--chart-grid) 0 1px,transparent 1px 25%)}
+.bars:after{border-left-color:var(--focus)}
+.bars i{background:var(--bar)}.bars .after{background:var(--bar-after)}.bars .mine{background:var(--gold)}
+article span{color:var(--label)}
+.active td{background:var(--active)}
+/* 그림은 화면 오른쪽 아래에 고정, 클릭이나 스크롤 방해 없음 */
+.season-mascot{position:fixed;right:0;bottom:0;width:clamp(230px,31vw,440px);height:auto;opacity:.43;pointer-events:none;user-select:none;z-index:0;/* Fade every edge, without touching the image itself. */
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 20%,#000 80%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 24%,#000 78%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0%,#000 20%,#000 80%,transparent 100%),linear-gradient(to bottom,transparent 0%,#000 24%,#000 78%,transparent 100%);
+  mask-composite:intersect;
+  mask-repeat:no-repeat;
+  -webkit-mask-repeat:no-repeat}
+.season-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.season-picker{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:13px}
+.season-picker select{width:auto;min-width:112px;padding:6px 10px;border-radius:8px;text-align:left;color:var(--text)}
+@media(max-width:700px){
+ .season-mascot{width:clamp(135px,45vw,240px);opacity:.35}
+ .season-picker{gap:5px}.season-picker select{min-width:0;padding:5px 6px;font-size:13px}
+ .season-header p{font-size:14px}
+}
+</style>
+</head><body>
+<img class="season-mascot" aria-hidden="true" alt="" draggable="false" src="bbiyak-background.png">
+<header><div class="season-header"><p>삐약 · 테일즈위버</p><label class="season-picker" for="season-theme">테마 <select id="season-theme"><option value="default">💜 기본</option><option value="spring">🌸 봄</option><option value="summer">🌊 여름</option><option value="autumn">🍁 가을</option><option value="winter">❄️ 겨울</option></select></label></div><h1>시에나 증폭 시뮬레이터</h1></header>
+<main>
+<section id="config"><h2>증폭 설정</h2>
+<div id="controls">
+<div class="pair"><label><input type="radio" name="currency" checked><span>시드 강화</span></label><label><input type="radio" name="currency" id="elso"><span>엘소 강화</span></label></div>
+<label>시작 단계<select id="start"></select></label><label>목표 단계<select id="end"></select></label>
+</div>
+<small id="hint"></small>
+<div class="actions"><button id="sim">시뮬레이션</button><button id="avg">기대값 계산</button></div></section>
+<section id="output" hidden><h2 id="title" aria-live="polite"></h2><small id="desc"></small><div id="stats"></div><div id="luck"></div></section>
+<section id="detail" hidden><h2>단계별 내역</h2><small id="note"></small><div class="scroll" id="rows"></div></section>
+<details><summary>시에나 증폭 확률표</summary><small>1회 시도에 필요한 재료와 비용입니다. 선택한 구간은 금색으로 표시됩니다.</small><div class="scroll" id="rates"></div></details>
+</main><footer>출처 : 이미지 저작권은 '(주)넥슨코리아'에 있으며, 요청시 즉시 삭제</footer>
+<script>
+(function(){
+ var picker=document.getElementById('season-theme'), key='bbiyak-season-theme';
+ var allowed=['default','spring','summer','autumn','winter'];
+ picker.value=document.documentElement.dataset.season || 'default';
+ function apply(theme){if(!allowed.includes(theme)) theme='default';document.documentElement.dataset.season=theme;picker.value=theme;}
+ picker.addEventListener('change',function(){apply(picker.value);try{localStorage.setItem(key,picker.value);}catch(e){}});
+ window.addEventListener('storage',function(e){if(e.key===key||e.key===null)apply(e.newValue||'default');});
+})();
+</script>
+<script src="siena-sim-data.js"></script><script src="siena-sim-app.js"></script></body></html>
