@@ -21,6 +21,8 @@ header[data-bbiyak-page-title]{display:block;flex-shrink:0;padding:28px 24px 0;w
 #openStandalone{text-decoration:none;color:var(--accent);font-size:12px;white-space:nowrap;padding:5px 8px}
 #openStandalone:hover{text-decoration:underline}
 #overlayToolbar nav{flex-wrap:wrap}
+#overlayWarning{flex:0 0 100%;margin:1px 0 2px;font-size:12px;line-height:1.55;color:var(--dim);overflow-wrap:anywhere}
+#overlayWarning strong{color:var(--spend);font-size:13px;font-weight:850}
 body.tw-overlay{scrollbar-color:var(--accent) var(--panel)}
 body.tw-overlay *{scrollbar-color:var(--accent) var(--panel)}
 body.tw-overlay ::-webkit-scrollbar{width:9px;height:9px}
@@ -34,6 +36,13 @@ h1{font-size:clamp(29px,5vw,52px);font-weight:700;margin:5px 0 19px;line-height:
 #start{margin:auto;max-width:560px;padding:24px}
 #start h2{font-size:21px;margin:0 0 10px}#start p{color:var(--dim);margin:0 0 14px}
 #start .row{display:flex;gap:8px;flex-wrap:wrap}
+.copy-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;max-width:850px;margin:10px 0 14px}
+.copy-step{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:12px;gap:0}
+.copy-step + .copy-step{border-left:1px solid var(--line)}
+.copy-step b{font-size:15px;color:var(--text)}
+#start .copy-step p{margin:6px 0 10px;color:var(--dim)}
+.copy-info{font-size:12px;color:var(--accent);padding-top:6px;overflow-wrap:anywhere}
+.copy-info.err{color:var(--spend)}
 .main{background:var(--gold);color:#231a02;border-color:var(--gold);font-weight:700}
 #app{flex:1;min-height:0;display:flex;flex-direction:column}
 #stats{display:flex;flex-wrap:wrap;gap:8px 34px;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -110,7 +119,7 @@ body.tw-overlay #live #cols > section:nth-child(2) .bar{padding-right:0}
 body.tw-overlay #calv #cal{padding-inline:0 6px}
 body.tw-overlay #calv .detail{padding-right:0}
 body.tw-overlay #overlayCredit{
- flex-shrink:0;margin-top:auto;padding-block:8px 10px;font-size:12px;color:var(--dim);text-align:right;
+ flex-shrink:0;margin-top:auto;padding-block:10px 12px;font-size:15px;font-weight:800;color:var(--accent);text-align:right;letter-spacing:.015em;
 }
 @media(max-width:820px){
  body.tw-overlay > :is(#overlayToolbar,#start,main,#overlayCredit){padding-inline:var(--bbiyak-title-inset,14px)}
@@ -130,12 +139,17 @@ body.tw-overlay #overlayCredit{
   <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">새 창에서 열기 ↗</button>
   <button id="change" hidden>폴더 변경</button>
   <div id="status" role="status"></div>
+  <p id="overlayWarning"><strong>경고 :</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석하여 오버레이합니다.</p>
 </div>
 <div id="start">
-  <h2>채팅로그 폴더를 선택하세요</h2>
-  <p>폴더 위치: <code style="color:var(--text);user-select:all">C:\Nexon\TalesWeaver\ChatLog</code><br>선택 창 위쪽 주소줄에 붙여넣으면 바로 이동합니다.</p>
-  <p>최신 로그는 선택한 주기(<span id="readPeriodText">5분</span>)에 맞춰 읽고, 지난 로그는 달력에 모읍니다. 파일은 읽기만 하고 외부로 보내지 않습니다.</p>
-  <div class="row"><button id="resume" class="main" hidden></button><button id="pickDir" class="main">폴더 선택</button><button id="pickFile">파일 하나만 열기</button></div>
+  <h2>로그 원본 및 복사 폴더 설정</h2>
+  <div class="copy-setup">
+    <section class="copy-step"><b>1. 원본 로그</b><p><code>C:\Nexon\TalesWeaver\ChatLog</code></p><div class="row"><button id="pickDir" type="button">원본 폴더 선택</button><button id="pickFile" type="button">파일 하나만 선택</button></div><div id="sourceInfo" class="copy-info">선택되지 않음</div></section>
+    <section class="copy-step"><b>2. 복사 저장 폴더</b><p><code>C:\bbiyak</code> 폴더를 먼저 만들어 선택하세요. 그 안의 TW_ChatLog에 복사합니다.</p><div class="row"><button id="pickCopy" type="button">복사 폴더 선택</button></div><div id="copyInfo" class="copy-info">선택되지 않음</div></section>
+  </div>
+  <p>선택한 주기(<span id="readPeriodText">5분</span>)마다 로그 파일을 전체 복사한 뒤 복사본을 분석합니다. 원본을 수정하거나 삭제하지 않으며 외부로 전송하지 않습니다.</p>
+  <div class="row"><button id="resume" class="main" type="button" disabled>복사 및 읽기 시작</button></div>
+  <p id="setupMsg" class="copy-info" role="status"></p>
   <p id="unsup" style="margin-top:14px;color:var(--spend)" hidden>이 브라우저는 실시간 읽기를 지원하지 않습니다. PC용 크롬이나 엣지로 열어 주세요.</p>
 </div>
 <main id="live" hidden>
@@ -299,7 +313,10 @@ function summary(P){
 }
 
 /* ---------- 파일 추적 ---------- */
-let dir=null, L=null, V=null, files=[], busy=false, scanAt=0, fails=0, timer=0, days={}, indexing=false, session=0;
+let dir=null,sourceFile=null,copyRoot=null,copyDir=null,connected=false,setupBusy=false;
+let L=null,V=null,files=[],busy=false,fails=0,timer=0,days={},indexing=false,session=0;
+const COPY_SUBDIR="TW_ChatLog",COPY_KEY="copySetup-v1";
+const pendingRebuild=new Set();
 let readSeconds=store.get('readSeconds',300)===60?60:300,lastReadAt=0,queuedRead=false;
 function updateReadControls(){
  for(const b of document.querySelectorAll('[data-read-seconds]'))b.setAttribute('aria-pressed',String(+b.dataset.readSeconds===readSeconds));
@@ -308,10 +325,10 @@ function updateReadControls(){
 for(const b of document.querySelectorAll('[data-read-seconds]'))b.onclick=()=>{
  const seconds=+b.dataset.readSeconds;if(seconds===readSeconds)return;
  readSeconds=seconds;store.set('readSeconds',readSeconds);updateReadControls();
- if(L||dir)tick(true);
+ if(connected)tick(true);
 };
 updateReadControls();
-$('readNow').onclick=()=>{if(L||dir)tick(true)};
+$('readNow').onclick=()=>{if(connected)tick(true)};
 function db(mode,fn){return new Promise((ok,no)=>{const r=indexedDB.open('twlog',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>no(r.error);
   r.onsuccess=()=>{try{const q=fn(r.result.transaction('h',mode).objectStore('h'));q.onsuccess=()=>{ok(q.result);r.result.close()};q.onerror=()=>no(q.error)}catch(e){no(e)}}})}
 const saveDays=()=>db('readwrite',s=>s.put(days,'days')).catch(()=>{});
@@ -329,22 +346,69 @@ async function read(P){
   }
   return got;
 }
-async function scan(){
-  const a=[];for await(const h of dir.values())if(h.kind==='file'&&dateOf(h.name))a.push(h);
-  a.sort((x,y)=>dateOf(y.name).localeCompare(dateOf(x.name)));scanAt=Date.now();
-  if(!a.length)throw Error('이 폴더에 TWChatLog 파일이 없습니다');
-  const changed=a.map(h=>h.name).join()!==files.map(h=>h.name).join();files=a;
-  if(!L||L.name!==a[0].name){const f=!V||V===L;L=mk(a[0]);if(f){V=L;resetView()}}
-  if(changed)$('day').replaceChildren(...a.map((h,i)=>new Option(dateOf(h.name)+(i?'':' (최신)'),h.name)));
-  $('day').value=V.name;
+// Source files are NEVER passed to read()/mk(). Only committed copy handles are parsed.
+async function sameEntry(a,b){return !!(a&&b&&await a.isSameEntry(b))}
+async function getCopyHandle(name){
+ try{return await copyDir.getFileHandle(name)}catch(e){if(e.name==="NotFoundError")return null;throw e}
 }
-// 지난 날짜 요약. 크기가 그대로면 저장해 둔 결과를 씀
+// Every scheduled refresh writes the complete source snapshot to the mirror.
+async function syncOne(source){
+ const snapshot=await source.getFile(),name=source.name;
+ let target=await getCopyHandle(name);
+ if(target&&await sameEntry(source,target))throw Error("원본과 복사 파일이 같습니다. 다른 폴더를 선택하세요.");
+ if(!target)target=await copyDir.getFileHandle(name,{create:true});
+ // This identity guard protects the original; no content, size or time comparison is used.
+ if(await sameEntry(source,target))throw Error("원본과 복사 파일이 같습니다.");
+ let writer;
+ try{
+  writer=await target.createWritable({keepExistingData:false});
+  await writer.write(snapshot);
+  await writer.close();
+ }catch(e){if(writer)try{await writer.abort()}catch(_){};throw e;}
+ return {h:target,changed:true,rebuilt:true};
+}
+async function saveCopySetup(){
+ try{await db('readwrite',s=>s.put({sourceDir:dir,sourceFile,copyRoot},COPY_KEY));}
+ catch(_){/* Permission handles or cache metadata may not persist on every browser. */}
+}
+async function scan(){
+ const sources=[];
+ if(dir){for await(const h of dir.values())if(h.kind==='file'&&dateOf(h.name))sources.push(h)}
+ else if(sourceFile)sources.push(sourceFile);
+ sources.sort((x,y)=>dateOf(y.name).localeCompare(dateOf(x.name)));
+ if(!sources.length)throw Error('원본 폴더에 TWChatLog 파일이 없습니다.');
+ const a=[];let copied=0;
+ for(let i=0;i<sources.length;i++){
+   const result=await syncOne(sources[i]);a.push(result.h);
+   if(result.changed){
+    copied++;
+    $('status').textContent="복사 완료 "+(i+1)+"/"+sources.length+" · "+sources[i].name;
+   }
+   if(result.rebuilt){
+    pendingRebuild.add(result.h.name);
+
+   }
+ }
+ for(const name of pendingRebuild){const date=dateOf(name);if(date)delete days[date];}
+ const changed=a.map(h=>h.name).join()!==files.map(h=>h.name).join();
+ const previousL=L,previousV=V,wasLatest=!V||V===L;
+ files=a;
+ if(!L||L.name!==a[0].name||pendingRebuild.has(L.name))L=mk(a[0]);
+ if(wasLatest||!previousV||!a.some(h=>h.name===previousV.name))V=L;
+ else if(previousV.name===L.name)V=L;
+ else if(pendingRebuild.has(previousV.name))V=mk(a.find(h=>h.name===previousV.name));
+ if(previousL?.name!==L?.name||previousV?.name!==V?.name)resetView();
+ if(changed||!$('day').options.length)$('day').replaceChildren(...a.map((h,i)=>new Option((dateOf(h.name)||h.name)+(i?'':' (최신)'),h.name)));
+ $('day').value=V.name;
+ pendingRebuild.clear();
+ return copied;
+}
+// 전체 복사된 지난 날짜 로그의 요약을 다시 계산
 async function index(){
   if(indexing||!dir)return;indexing=true;const me=session;let n=0,dirty=false;
   try{for(const h of files.slice(1)){
     if(me!==session)return;
-    const d=dateOf(h.name),f=await h.getFile(),c=days[d];
-    if(c&&c.v===VER&&c.size===f.size)continue;
+    const d=dateOf(h.name);
     $('idx').textContent=`지난 로그 읽는 중… ${d}`;
     const P=mk(h);await read(P);if(me!==session)return;
     days[d]=summary(P);n++;dirty=true;if(n%5===0){saveDays();if(view!=='live')renderAll()}
@@ -353,46 +417,118 @@ async function index(){
 }
 async function tick(force=false){
   clock();
-  if(!L&&!dir)return;
+  if(!connected||!copyDir)return;
   if(!force&&Date.now()-lastReadAt<readSeconds*1000)return;
   if(busy){if(force)queuedRead=true;return;}
   busy=true;lastReadAt=Date.now();
   try{
-    if(dir&&Date.now()-scanAt>10000){await scan();index()}
-    const l0=L,g=await read(L),v=V!==L&&await read(V);fails=0;
-    if(g&&L.date){days[L.date]=summary(L);if(!tick.s||Date.now()-tick.s>30000){tick.s=Date.now();saveDays()}}
-    if(g||v||!drawn)renderAll();
-    const s=$('status');s.className='live';s.textContent=`${L.name} · 마지막 로그 ${hms(L.lastT)}`;clock();
+    $('status').className='';$('status').textContent='원본 로그 전체 복사 중…';
+    const copied=await scan();
+    const g=await read(L),v=V!==L&&await read(V);fails=0;
+    if((g||copied||!days[L.date])&&L.date){days[L.date]=summary(L);if(!tick.s||Date.now()-tick.s>30000){tick.s=Date.now();saveDays()}}
+    if(g||v||copied||!drawn)renderAll();
+    await index();
+    const s=$('status');s.className='live';s.textContent=`복사본 읽기 · ${copied}개 갱신 · 마지막 확인 ${new Date().toLocaleTimeString('ko-KR',{hour12:false})} · 마지막 로그 ${hms(L.lastT)}`;clock();
   }catch(e){
     // 게임이 쓰는 순간과 겹치면 한두 번 실패할 수 있어 다음 차례에 다시 읽음
-    if(++fails>3||!L){$('status').className='err';$('status').textContent='읽기 실패: '+e.message}
+    ++fails;$('status').className='err';$('status').textContent='복사 또는 읽기 실패 (지금 읽기로 재시도): '+e.message;
   }finally{busy=false;if(queuedRead){queuedRead=false;void tick(true)}}
 }
 async function begin(){
-  session++;$('start').hidden=true;$('nav').hidden=$('change').hidden=false;$('readNow').disabled=false;$('day').hidden=!dir;
+  session++;L=V=null;files=[];pendingRebuild.clear();resetView();lastReadAt=0;queuedRead=false;$('start').hidden=true;$('nav').hidden=$('change').hidden=false;$('readNow').disabled=false;$('day').hidden=!dir;
   $('status').className='';$('status').textContent='읽는 중…';
   try{days=await db('readonly',s=>s.get('days'))||{}}catch{}
-  show(view);
+  connected=true;show(view);
   if(!timer){timer=1;
     // 창이 가려져도 느려지지 않도록 별도 스레드에서 1초마다 신호를 보냄
     try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'])));w.onmessage=()=>tick();w.onerror=()=>setInterval(()=>tick(),1000);window._w=w}catch{setInterval(()=>tick(),1000)}}
   tick(true);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+function setupMessage(text,error=false){
+ $('setupMsg').textContent=text;$('setupMsg').classList.toggle('err',error);
+}
+function refreshSetup(){
+ $('sourceInfo').textContent=dir?"선택: "+dir.name:sourceFile?"선택: "+sourceFile.name:"선택되지 않음";
+ $('copyInfo').textContent=copyRoot?"선택: "+copyRoot.name+" / "+COPY_SUBDIR:"선택되지 않음";
+ $('resume').disabled=!(dir||sourceFile)||!copyRoot||setupBusy;
+}
 async function pickDir(){
-  try{const d=await showDirectoryPicker({id:'twlog',mode:'read'});dir=d;L=V=null;files=[];scanAt=0;
-    db('readwrite',s=>s.put(d,'dir')).catch(()=>{});begin()}catch(e){if(e.name!=='AbortError')alert('폴더를 열 수 없습니다: '+e.message)}}
+ if(setupBusy)return;
+ try{
+  const d=await showDirectoryPicker({id:'twlog-source',mode:'read'});
+  if(!dir||!await sameEntry(dir,d)){dir=d;sourceFile=null;}
+  refreshSetup();setupMessage(copyRoot?'복사 및 읽기 시작을 눌러 주세요.':'이제 C:\\bbiyak 폴더를 선택하세요.');
+ }catch(e){if(e.name!=='AbortError')setupMessage('원본 폴더 선택 실패: '+e.message,true)}
+}
 async function pickFile(){
-  try{const[h]=await showOpenFilePicker({types:[{description:'채팅로그',accept:{'text/html':['.html']}}]});dir=null;files=[];L=V=mk(h);resetView();begin()}catch(e){if(e.name!=='AbortError')alert('파일을 열 수 없습니다: '+e.message)}}
-$('pickDir').onclick=$('change').onclick=pickDir;$('pickFile').onclick=pickFile;
-function openDay(name){const h=files.find(h=>h.name===name);if(!h)return;V=h.name===L.name?L:mk(h);$('day').value=name;resetView();if(V===L)renderAll();else tick(true)}
+ if(setupBusy)return;
+ try{
+  const [h]=await showOpenFilePicker({id:'twlog-single',types:[{description:'채팅로그',accept:{'text/html':['.html']}}]});
+  if(!sourceFile||!await sameEntry(sourceFile,h)){sourceFile=h;dir=null;}
+  refreshSetup();setupMessage(copyRoot?'복사 및 읽기 시작을 눌러 주세요.':'이제 복사 폴더를 선택하세요.');
+ }catch(e){if(e.name!=='AbortError')setupMessage('원본 파일 선택 실패: '+e.message,true)}
+}
+async function pickCopy(){
+ if(setupBusy)return;
+ try{
+  const d=await showDirectoryPicker({id:'twlog-copy',mode:'readwrite'});
+  if(d.name.toLowerCase()!=='bbiyak'){setupMessage('C:\\bbiyak 폴더를 직접 선택해 주세요.',true);return;}
+  if(!copyRoot||!await sameEntry(copyRoot,d)){copyRoot=d;}
+  refreshSetup();setupMessage(dir||sourceFile?'복사 및 읽기 시작을 눌러 주세요.':'원본 폴더 또는 파일을 선택하세요.');
+ }catch(e){if(e.name!=='AbortError')setupMessage('복사 폴더 선택 실패: '+e.message,true)}
+}
+async function launchCopy(ask=true){
+ if(setupBusy||connected||!(dir||sourceFile)||!copyRoot)return;
+ setupBusy=true;refreshSetup();
+ try{
+  const source=dir||sourceFile;
+  // Ask for at most one new permission per click: browser activation may be consumed.
+  if(await source.queryPermission({mode:'read'})!=='granted'){
+   if(!ask){setupMessage('원본 읽기 권한을 다시 허용해 주세요.');return;}
+   if(await source.requestPermission({mode:'read'})!=='granted'){setupMessage('원본 읽기 권한이 필요합니다.',true);return;}
+   if(await copyRoot.queryPermission({mode:'readwrite'})!=='granted'){
+    setupMessage('복사 폴더 쓰기 권한을 허용하려면 시작 버튼을 한 번 더 눌러 주세요.');return;
+   }
+  }
+  if(await copyRoot.queryPermission({mode:'readwrite'})!=='granted'){
+   if(!ask){setupMessage('복사 폴더 쓰기 권한을 다시 허용해 주세요.');return;}
+   if(await copyRoot.requestPermission({mode:'readwrite'})!=='granted'){setupMessage('복사 폴더 쓰기 권한이 필요합니다.',true);return;}
+  }
+  if(dir&&await sameEntry(dir,copyRoot))throw Error('원본 폴더와 복사 폴더는 서로 달라야 합니다.');
+  const target=await copyRoot.getDirectoryHandle(COPY_SUBDIR,{create:true});
+  if(dir&&await sameEntry(dir,target))throw Error('원본 폴더와 복사본 폴더가 같습니다.');
+  if(sourceFile){
+   const path=await target.resolve(sourceFile);
+   if(path!==null)throw Error('복사본 폴더의 파일을 원본으로 선택할 수 없습니다.');
+  }
+  copyDir=target;await saveCopySetup();setupMessage('');
+  await begin();
+ }catch(e){setupMessage('설정 실패: '+e.message,true)}
+ finally{setupBusy=false;refreshSetup()}
+}
+function openSetup(){
+ if(busy||setupBusy){$('status').textContent='복사가 진행 중입니다. 완료 후 폴더를 변경해 주세요.';return;}
+ connected=false;L=V=null;files=[];queuedRead=false;copyDir=null;
+ $('nav').hidden=$('change').hidden=true;$('readNow').disabled=true;
+ for(const b of $('nav').children)$(b.dataset.v).hidden=true;
+ $('start').hidden=false;$('status').className='';$('status').textContent='';refreshSetup();
+ if(pipW&&!pipW.closed)drawPip([]);
+}
+$('pickDir').onclick=pickDir;$('pickFile').onclick=pickFile;$('pickCopy').onclick=pickCopy;
+$('change').onclick=openSetup;$('resume').onclick=()=>launchCopy(true);
+function openDay(name){const h=files.find(h=>h.name===name);if(!h)return;V=h.name===L.name?L:mk(h);resetView();if(V===L)renderAll();else tick(true)}
 $('day').onchange=e=>openDay(e.target.value);
 (async()=>{
-  if(!window.showDirectoryPicker){$('unsup').hidden=false;$('pickDir').disabled=$('pickFile').disabled=true;return}
-  try{const d=await db('readonly',s=>s.get('dir'));if(!d)return;
-    if(await d.queryPermission({mode:'read'})==='granted'){dir=d;return begin()}
-    const b=$('resume');b.textContent=`'${d.name}' 폴더 이어서 보기`;b.hidden=false;$('pickDir').className='';
-    b.onclick=async()=>{if(await d.requestPermission({mode:'read'})==='granted'){dir=d;begin()}}}catch{}
+ if(!window.showDirectoryPicker){$('unsup').hidden=false;$('pickDir').disabled=$('pickFile').disabled=$('pickCopy').disabled=true;return}
+ try{
+  const saved=await db('readonly',s=>s.get(COPY_KEY));
+  if(saved){dir=saved.sourceDir||null;sourceFile=saved.sourceFile||null;copyRoot=saved.copyRoot||null;}
+  else{dir=await db('readonly',s=>s.get('dir'))||null;}
+  refreshSetup();
+  // Let old saved source folders migrate only after a copy folder is selected.
+  if((dir||sourceFile)&&copyRoot)await launchCopy(false);
+ }catch(e){refreshSetup();setupMessage('폴더를 다시 선택해 주세요.');}
 })();
 
 /* ---------- 공통 화면 ---------- */
