@@ -5,6 +5,7 @@
   const modes = ["auto","spring","summer","autumn","winter","dark"];
   const root = document.documentElement;
   let selected = "auto";
+  root.dataset.bbiyakMotionVersion = "4";
   function readMode() {
     try {
       const mode = localStorage.getItem(KEY);
@@ -20,8 +21,24 @@
   }
   let particles = null;
   let particleMode = "";
+  function parentOwnsParticles() {
+    // The main site draws a single layer over the whole viewport, including its iframe.
+    // Standalone pages and older cached parent pages retain their own fallback layer.
+    try {
+      if (!window.parent || window.parent === window) return false;
+      const parentDoc = window.parent.document;
+      return parentDoc.documentElement.dataset.bbiyakMotionVersion === "4" &&
+        !!parentDoc.body && parentDoc.body.classList.contains("bbiyak-theme-shell");
+    } catch (_) { return false; }
+  }
   function renderParticles(active) {
-    if (!document.body || document.body.classList.contains("bbiyak-theme-shell")) return;
+    if (!document.body) return;
+    if (parentOwnsParticles()) {
+      if (particles && particles.isConnected) particles.remove();
+      particles = null;
+      particleMode = "";
+      return;
+    }
     if (particleMode === active && particles && particles.isConnected) return;
     if (!particles || !particles.isConnected) {
       particles = document.createElement("div");
@@ -31,13 +48,13 @@
     }
     particleMode = active;
     const fragment = document.createDocumentFragment();
-    const count = active === "dark" ? 32 : 28;
+    const count = active === "summer" ? 44 : active === "dark" ? 40 : 32;
     for (let i = 0; i < count; i++) {
       const particle = document.createElement("i");
       const duration = 12 + Math.random() * 13;
-      const size = 5 + Math.random() * 7;
+      const size = 6 + Math.random() * 7;
       const drift = (Math.random() < .5 ? -1 : 1) * (18 + Math.random() * 70);
-      particle.style.setProperty("--x", (Math.random() * 100).toFixed(2) + "%");
+      particle.style.setProperty("--x", ((((i * 13) % count) + Math.random()) / count * 100).toFixed(2) + "%");
       particle.style.setProperty("--y", (Math.random() * 100).toFixed(2) + "%");
       particle.style.setProperty("--size", size.toFixed(1) + "px");
       particle.style.setProperty("--drift", drift.toFixed(1) + "px");

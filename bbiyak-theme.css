@@ -1,4 +1,4 @@
-/* BBIYAK 계절 테마 v3 — 자동 / 봄 / 여름 / 가을 / 겨울 / 어두운 테마 */
+/* BBIYAK 계절 테마 v4 — 자동 / 봄 / 여름 / 가을 / 겨울 / 어두운 테마 */
 :root[data-bbiyak-theme="spring"] {
   --bbv2-bg-070710c9: #fcf8fac9;
   --bbv2-bg-09050dbd: #fdfafbbd;
@@ -2495,12 +2495,13 @@ body[data-bbiyak-game] .seat .hand-result{background:rgba(28,36,43,.94);color:#f
 /* Independent decorative layer: no layout, scrolling or pointer interference. */
 .bbiyak-season-particles{
   position:fixed;inset:0;overflow:hidden;pointer-events:none;
-  z-index:1;user-select:none;contain:strict;
+  z-index:1000;user-select:none;isolation:isolate;
+  --motion-factor:1;
 }
 .bbiyak-season-particles>i{
   position:absolute;display:block;left:var(--x);top:-28px;
   width:var(--size);height:var(--size);opacity:0;
-  animation-duration:var(--duration);animation-delay:var(--delay);
+  animation-duration:calc(var(--duration)*var(--motion-factor));animation-delay:var(--delay);
   animation-iteration-count:infinite;animation-timing-function:linear;
   pointer-events:none;
 }
@@ -2517,41 +2518,41 @@ body[data-bbiyak-game] .seat .hand-result{background:rgba(28,36,43,.94);color:#f
   animation-name:bbiyak-leaf-fall;
 }
 :root[data-bbiyak-theme="summer"] .bbiyak-season-particles>i{
-  width:1.5px;height:calc(var(--size)*2.3);
+  width:1.8px;height:calc(var(--size)*2.8);
   border-radius:2px;
-  background:linear-gradient(to bottom,transparent,#78b9e2);
-  animation-name:bbiyak-rain-fall;animation-duration:calc(var(--duration)*.22);
+  background:linear-gradient(to bottom,transparent,#6aaddc);
+  animation-name:bbiyak-rain-fall;animation-duration:calc(var(--duration)*.22*var(--motion-factor));
 }
 :root[data-bbiyak-theme="winter"] .bbiyak-season-particles>i{
   width:calc(var(--size)*.55);height:calc(var(--size)*.55);
   border-radius:50%;background:#fff;
-  box-shadow:0 0 2px 1px #a4c4df70;
+  box-shadow:0 0 2px 1px #90b5d38c;
   animation-name:bbiyak-snow-fall;
 }
 :root[data-bbiyak-theme="dark"] .bbiyak-season-particles>i{
-  top:var(--y);width:calc(var(--size)*.25);height:calc(var(--size)*.25);
+  top:var(--y);width:calc(var(--size)*.30);height:calc(var(--size)*.30);
   border-radius:50%;background:#f1e9ff;
   box-shadow:0 0 5px 1px #d5c1ff66;
-  animation-name:bbiyak-star-twinkle;animation-duration:calc(var(--duration)*.42);
+  animation-name:bbiyak-star-twinkle;animation-duration:calc(var(--duration)*.42*var(--motion-factor));
   animation-timing-function:ease-in-out;
 }
 @keyframes bbiyak-petal-fall{
   0%{transform:translate3d(0,-20px,0) rotate(10deg);opacity:0}
-  12%{opacity:.44}
+  12%{opacity:.54}
   35%{transform:translate3d(var(--drift),35vh,0) rotate(125deg)}
-  72%{transform:translate3d(calc(var(--drift)*-.45),75vh,0) rotate(250deg);opacity:.44}
+  72%{transform:translate3d(calc(var(--drift)*-.45),75vh,0) rotate(250deg);opacity:.54}
   100%{transform:translate3d(var(--drift),calc(100vh + 56px),0) rotate(410deg);opacity:0}
 }
 @keyframes bbiyak-leaf-fall{
   0%{transform:translate3d(0,-20px,0) rotate(-35deg);opacity:0}
-  12%{opacity:.40}
+  12%{opacity:.50}
   40%{transform:translate3d(var(--drift),42vh,0) rotate(130deg)}
-  75%{transform:translate3d(calc(var(--drift)*-.3),79vh,0) rotate(235deg);opacity:.40}
+  75%{transform:translate3d(calc(var(--drift)*-.3),79vh,0) rotate(235deg);opacity:.50}
   100%{transform:translate3d(var(--drift),calc(100vh + 56px),0) rotate(360deg);opacity:0}
 }
 @keyframes bbiyak-rain-fall{
   0%{transform:translate3d(0,-20px,0) rotate(-9deg);opacity:0}
-  12%,80%{opacity:.34}
+  12%,80%{opacity:.52}
   100%{transform:translate3d(15vw,calc(100vh + 56px),0) rotate(-9deg);opacity:0}
 }
 @keyframes bbiyak-snow-fall{
@@ -2563,17 +2564,23 @@ body[data-bbiyak-game] .seat .hand-result{background:rgba(28,36,43,.94);color:#f
 }
 @keyframes bbiyak-star-twinkle{
   0%,100%{opacity:.12;transform:scale(.65)}
-  45%{opacity:.65;transform:scale(1.1)}
+  45%{opacity:.76;transform:scale(1.1)}
   70%{opacity:.24;transform:scale(.8)}
 }
-/* The iframe supplies the effect on the main site; never double it in index. */
-.bbiyak-theme-shell>.bbiyak-season-particles{display:none}
-body[data-bbiyak-game]>.bbiyak-season-particles{z-index:-1}
-body.bb-game-focused>.bbiyak-season-particles{display:none}
+/* Main site owns the overlay; standalone games retain their own. */
+body[data-bbiyak-game]>.bbiyak-season-particles{opacity:.62}
+body:is(.bb-game-focus,.bb-game-focused)>.bbiyak-season-particles{display:none!important}
 :root[data-bbiyak-paused="true"] .bbiyak-season-particles>i{animation-play-state:paused}
 @media(max-width:800px),(pointer:coarse){
-  .bbiyak-season-particles>i:nth-child(n+17){display:none}
+  .bbiyak-season-particles>i:nth-child(n+19){display:none}
+  :root[data-bbiyak-theme="summer"] .bbiyak-season-particles>i:nth-child(-n+24){display:block}
 }
-@media(prefers-reduced-motion:reduce),print{
-  .bbiyak-season-particles{display:none!important}
+/* Explicitly requested seasonal motion remains visible with a gentler
+   lower-density and slower treatment when the OS requests reduced motion. */
+@media(prefers-reduced-motion:reduce){
+  .bbiyak-season-particles{--motion-factor:1.7;opacity:.80}
+  .bbiyak-season-particles>i:nth-child(n+13){display:none!important}
+  :root[data-bbiyak-theme="summer"] .bbiyak-season-particles>i:nth-child(n+19){display:none!important}
+  :root[data-bbiyak-theme="summer"] .bbiyak-season-particles>i:nth-child(-n+18){display:block!important}
 }
+@media print{.bbiyak-season-particles{display:none!important}}
