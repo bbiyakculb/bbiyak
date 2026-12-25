@@ -139,7 +139,7 @@ body.tw-overlay #overlayCredit{
   <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">새 창에서 열기 ↗</button>
   <button id="change" hidden>폴더 변경</button>
   <div id="status" role="status"></div>
-  <p id="overlayWarning"><strong>경고 :</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석하여 오버레이합니다.</p>
+  <p id="overlayWarning"><strong>경고</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석하여 오버레이합니다.</p>
 </div>
 <div id="start">
   <h2>로그 원본 및 복사 폴더 설정</h2>
@@ -147,7 +147,7 @@ body.tw-overlay #overlayCredit{
     <section class="copy-step"><b>1. 원본 로그</b><p><code>C:\Nexon\TalesWeaver\ChatLog</code></p><div class="row"><button id="pickDir" type="button">원본 폴더 선택</button><button id="pickFile" type="button">파일 하나만 선택</button></div><div id="sourceInfo" class="copy-info">선택되지 않음</div></section>
     <section class="copy-step"><b>2. 복사 저장 폴더</b><p><code>C:\bbiyak</code> 폴더를 먼저 만들어 선택하세요. 그 안의 TW_ChatLog에 복사합니다.</p><div class="row"><button id="pickCopy" type="button">복사 폴더 선택</button></div><div id="copyInfo" class="copy-info">선택되지 않음</div></section>
   </div>
-  <p>선택한 주기(<span id="readPeriodText">5분</span>)마다 로그 파일을 전체 복사한 뒤 복사본을 분석합니다. 원본을 수정하거나 삭제하지 않으며 외부로 전송하지 않습니다.</p>
+  <p>최초 시작 시 복사본이 없거나 파일 용량이 다른 로그만 복사합니다. 이후 선택한 주기(<span id="readPeriodText">5분</span>)마다 오늘 날짜의 로그만 전체 복사하여 분석합니다. 원본을 수정하거나 삭제하지 않으며 외부로 전송하지 않습니다.</p>
   <div class="row"><button id="resume" class="main" type="button" disabled>복사 및 읽기 시작</button></div>
   <p id="setupMsg" class="copy-info" role="status"></p>
   <p id="unsup" style="margin-top:14px;color:var(--spend)" hidden>이 브라우저는 실시간 읽기를 지원하지 않습니다. PC용 크롬이나 엣지로 열어 주세요.</p>
@@ -268,7 +268,7 @@ function buffLine(P,t,s,e){
 /* ---------- 줄 읽기 ---------- */
 const LINE=/\[\s*(\d+)시\s*(\d+)분\s*(\d+)초\]\s*<\/font>\s*<font[^>]*color="([^"]+)">(.*)<\/font>/;
 const ENT={amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' '};
-const dateOf=n=>(/TWChatLog_(\d{4})_(\d\d)_(\d\d)\.html$/i.exec(n)||[]).slice(1).join('-');
+const dateOf=n=>(/^TWChatLog_(\d{4})_(\d\d)_(\d\d)(?:\.html)?$/i.exec(n)||[]).slice(1).join('-');
 const mk=h=>({h,name:h.name,date:dateOf(h.name),ev:[],seq:0,held:null,lastT:0,pos:0,rest:new Uint8Array(0),b:{},end:{},auto:null,since:0,conv:false});
 function feedLine(P,l){
   const m=LINE.exec(l);if(!m)return;
@@ -317,6 +317,7 @@ let dir=null,sourceFile=null,copyRoot=null,copyDir=null,connected=false,setupBus
 let L=null,V=null,files=[],busy=false,fails=0,timer=0,days={},indexing=false,session=0;
 const COPY_SUBDIR="TW_ChatLog",COPY_KEY="copySetup-v1";
 const pendingRebuild=new Set();
+let firstScan=true,todayFound=false;
 let readSeconds=store.get('readSeconds',300)===60?60:300,lastReadAt=0,queuedRead=false;
 function updateReadControls(){
  for(const b of document.querySelectorAll('[data-read-seconds]'))b.setAttribute('aria-pressed',String(+b.dataset.readSeconds===readSeconds));
@@ -351,13 +352,14 @@ async function sameEntry(a,b){return !!(a&&b&&await a.isSameEntry(b))}
 async function getCopyHandle(name){
  try{return await copyDir.getFileHandle(name)}catch(e){if(e.name==="NotFoundError")return null;throw e}
 }
-// Every scheduled refresh writes the complete source snapshot to the mirror.
-async function syncOne(source){
+// Compare byte length only on the initial scan; later copies always overwrite.
+async function syncOne(source,compareSize=false){
  const snapshot=await source.getFile(),name=source.name;
  let target=await getCopyHandle(name);
  if(target&&await sameEntry(source,target))throw Error("원본과 복사 파일이 같습니다. 다른 폴더를 선택하세요.");
+ if(target&&compareSize&&(await target.getFile()).size===snapshot.size)return {h:target,changed:false,rebuilt:false,size:snapshot.size};
  if(!target)target=await copyDir.getFileHandle(name,{create:true});
- // This identity guard protects the original; no content, size or time comparison is used.
+ // Protect the original from accidental overwrites.
  if(await sameEntry(source,target))throw Error("원본과 복사 파일이 같습니다.");
  let writer;
  try{
@@ -365,30 +367,35 @@ async function syncOne(source){
   await writer.write(snapshot);
   await writer.close();
  }catch(e){if(writer)try{await writer.abort()}catch(_){};throw e;}
- return {h:target,changed:true,rebuilt:true};
+ return {h:target,changed:true,rebuilt:true,size:snapshot.size};
 }
 async function saveCopySetup(){
  try{await db('readwrite',s=>s.put({sourceDir:dir,sourceFile,copyRoot},COPY_KEY));}
  catch(_){/* Permission handles or cache metadata may not persist on every browser. */}
 }
 async function scan(){
- const sources=[];
- if(dir){for await(const h of dir.values())if(h.kind==='file'&&dateOf(h.name))sources.push(h)}
- else if(sourceFile)sources.push(sourceFile);
+ const initial=firstScan,today=iso(new Date()),sources=[];
+ if(dir){for await(const h of dir.values())if(h.kind==='file'&&dateOf(h.name)&&(initial||dateOf(h.name)===today))sources.push(h)}
+ else if(sourceFile&&(initial||dateOf(sourceFile.name)===today))sources.push(sourceFile);
  sources.sort((x,y)=>dateOf(y.name).localeCompare(dateOf(x.name)));
- if(!sources.length)throw Error('원본 폴더에 TWChatLog 파일이 없습니다.');
- const a=[];let copied=0;
+ todayFound=sources.some(h=>dateOf(h.name)===today);
+ if(initial&&!sources.length)throw Error('원본 폴더에 TWChatLog 파일이 없습니다.');
+ const kept=new Map(initial?[]:files.map(h=>[h.name,h]));let copied=0;
  for(let i=0;i<sources.length;i++){
-   const result=await syncOne(sources[i]);a.push(result.h);
+   const result=await syncOne(sources[i],initial);
+   kept.set(result.h.name,result.h);
    if(result.changed){
     copied++;
     $('status').textContent="복사 완료 "+(i+1)+"/"+sources.length+" · "+sources[i].name;
    }
-   if(result.rebuilt){
-    pendingRebuild.add(result.h.name);
-
+   if(result.rebuilt)pendingRebuild.add(result.h.name);
+   if(initial){
+    const d=dateOf(result.h.name);
+    if(d&&days[d]&&(days[d].v!==VER||days[d].size!==result.size))delete days[d];
    }
  }
+ const a=[...kept.values()].sort((x,y)=>dateOf(y.name).localeCompare(dateOf(x.name)));
+ if(!a.length)throw Error('읽을 복사본이 없습니다.');
  for(const name of pendingRebuild){const date=dateOf(name);if(date)delete days[date];}
  const changed=a.map(h=>h.name).join()!==files.map(h=>h.name).join();
  const previousL=L,previousV=V,wasLatest=!V||V===L;
@@ -401,14 +408,16 @@ async function scan(){
  if(changed||!$('day').options.length)$('day').replaceChildren(...a.map((h,i)=>new Option((dateOf(h.name)||h.name)+(i?'':' (최신)'),h.name)));
  $('day').value=V.name;
  pendingRebuild.clear();
+ firstScan=false;
  return copied;
 }
-// 전체 복사된 지난 날짜 로그의 요약을 다시 계산
+// 지난 날짜는 새 복사본이 있거나 요약이 없을 때만 분석
 async function index(){
   if(indexing||!dir)return;indexing=true;const me=session;let n=0,dirty=false;
   try{for(const h of files.slice(1)){
     if(me!==session)return;
     const d=dateOf(h.name);
+    if(days[d]?.v===VER)continue;
     $('idx').textContent=`지난 로그 읽는 중… ${d}`;
     const P=mk(h);await read(P);if(me!==session)return;
     days[d]=summary(P);n++;dirty=true;if(n%5===0){saveDays();if(view!=='live')renderAll()}
@@ -422,20 +431,20 @@ async function tick(force=false){
   if(busy){if(force)queuedRead=true;return;}
   busy=true;lastReadAt=Date.now();
   try{
-    $('status').className='';$('status').textContent='원본 로그 전체 복사 중…';
+    $('status').className='';$('status').textContent=firstScan?'최초 로그 용량 비교 및 복사 중…':'오늘 로그 복사 중…';
     const copied=await scan();
     const g=await read(L),v=V!==L&&await read(V);fails=0;
     if((g||copied||!days[L.date])&&L.date){days[L.date]=summary(L);if(!tick.s||Date.now()-tick.s>30000){tick.s=Date.now();saveDays()}}
     if(g||v||copied||!drawn)renderAll();
     await index();
-    const s=$('status');s.className='live';s.textContent=`복사본 읽기 · ${copied}개 갱신 · 마지막 확인 ${new Date().toLocaleTimeString('ko-KR',{hour12:false})} · 마지막 로그 ${hms(L.lastT)}`;clock();
+    const s=$('status');s.className='live';s.textContent=`${todayFound?'복사본 읽기':'오늘 로그 없음 (생성 대기)'} · ${copied}개 갱신 · 마지막 확인 ${new Date().toLocaleTimeString('ko-KR',{hour12:false})} · 마지막 로그 ${hms(L.lastT)}`;clock();
   }catch(e){
     // 게임이 쓰는 순간과 겹치면 한두 번 실패할 수 있어 다음 차례에 다시 읽음
     ++fails;$('status').className='err';$('status').textContent='복사 또는 읽기 실패 (지금 읽기로 재시도): '+e.message;
   }finally{busy=false;if(queuedRead){queuedRead=false;void tick(true)}}
 }
 async function begin(){
-  session++;L=V=null;files=[];pendingRebuild.clear();resetView();lastReadAt=0;queuedRead=false;$('start').hidden=true;$('nav').hidden=$('change').hidden=false;$('readNow').disabled=false;$('day').hidden=!dir;
+  session++;L=V=null;files=[];firstScan=true;todayFound=false;pendingRebuild.clear();resetView();lastReadAt=0;queuedRead=false;$('start').hidden=true;$('nav').hidden=$('change').hidden=false;$('readNow').disabled=false;$('day').hidden=!dir;
   $('status').className='';$('status').textContent='읽는 중…';
   try{days=await db('readonly',s=>s.get('days'))||{}}catch{}
   connected=true;show(view);
@@ -764,11 +773,20 @@ html,body{margin:0;color:var(--text,#eee);background:var(--bg,#15171c);font:11px
 body{padding:3px;overflow:auto;scrollbar-color:var(--accent,#9aa1ae) var(--panel,#1d2027)}
 [hidden]{display:none!important}
 #buff-only{display:grid;gap:1px}
-.buff-entry{padding:2px 4px;background:var(--panel,#222);border-radius:3px;min-width:0}
+:root{--pip-green:#8be0a0;--pip-yellow:#f6db68;--pip-orange:#ffae64;--pip-red:#ff8585}
+:root[data-pip-light="true"]{--pip-green:#236d40;--pip-yellow:#806300;--pip-orange:#a14400;--pip-red:#b52535}
+.buff-entry{--buff-color:var(--pip-green);padding:2px 4px;background:var(--panel,#222);border-radius:3px;min-width:0;color:var(--buff-color)}
+.buff-entry.warning{--buff-color:var(--pip-yellow)}
+.buff-entry.soon{--buff-color:var(--pip-orange)}
+.buff-entry.urgent,.buff-entry.critical{--buff-color:var(--pip-red)}
 .buff-line{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:17px}
-.buff-name{min-width:0;overflow-wrap:anywhere;font-weight:600}
-.buff-time{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;font-weight:750;color:var(--exp,#8fd694)}
-.buff-entry.soon .buff-time,.buff-entry.done .buff-time{color:var(--spend,#f08a7a)}
+.buff-name{display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;font-weight:600;color:inherit}
+.buff-label{min-width:0}
+.buff-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.buff-time{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;font-weight:750;color:inherit}
+.buff-entry.critical .buff-line{animation:pip-alert-pulse .8s ease-in-out infinite}
+@keyframes pip-alert-pulse{0%,100%{opacity:1}50%{opacity:.38}}
+@media(prefers-reduced-motion:reduce){.buff-entry.critical .buff-line{animation:none}}
 .buff-empty{color:var(--dim,#9aa1ae);padding:3px;text-align:center}
 #pipFit{position:sticky;bottom:0;display:block;width:100%;font:600 10px/1.2 system-ui,sans-serif;padding:2px 4px;margin:2px 0 0;color:var(--text,#eee);background:var(--panel,#222);border:1px solid var(--line,#444);border-radius:3px;cursor:pointer}
 `;
@@ -810,19 +828,25 @@ function setupPip(w,native){
  w.addEventListener('pagehide',()=>{if(pipW===w){pipW=null;setPipButton(false)}},{once:true});
  setPipButton(true);drawPip(L?active():[]);
 }
+function pipTimeClass(remaining){
+ return remaining<=10000?'critical':remaining<=30000?'urgent':remaining<=60000?'soon':remaining<=180000?'warning':'normal';
+}
 function drawPip(A){
  const w=pipW;if(!w||w.closed){pipW=null;setPipButton(false);return}
  try{
   const root=getComputedStyle(document.documentElement),pr=w.document.documentElement;
   for(const k of ['--bg','--panel','--line','--text','--dim','--exp','--spend','--item','--accent'])pr.style.setProperty(k,root.getPropertyValue(k));
   pr.style.colorScheme=root.colorScheme;
+  pr.dataset.pipLight=String(root.colorScheme==='light');
   const d=w.document,list=d.getElementById('buff-only');if(!list)return;
   const now=Date.now(),node=(tag,cls,txt)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
   const running=A.filter(b=>b.end>now);
   if(!running.length){list.replaceChildren(node('div','buff-empty',L?'작동 중인 버프 없음':'로그 폴더 선택 필요'));updatePipFit(w,0);return}
   list.replaceChildren(...running.map(b=>{
-   const remaining=b.end-now,card=node('div','buff-entry'+(remaining<=60000?' soon':'')),line=node('div','buff-line');
-   const name=node('span','buff-name',b.n);name.title=b.n;
+   const remaining=b.end-now,card=node('div','buff-entry '+pipTimeClass(remaining)),line=node('div','buff-line');
+   const name=node('span','buff-name');name.title=b.n;
+   const dot=node('span','buff-dot');dot.setAttribute('aria-hidden','true');
+   name.append(dot,node('span','buff-label',b.n));
    line.append(name,node('b','buff-time',left(remaining)));card.append(line);return card;
   }));
   updatePipFit(w,running.length);
