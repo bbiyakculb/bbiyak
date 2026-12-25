@@ -2,32 +2,36 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>경험치 버프 계산기 · 삐약</title><meta property="og:title" content="경험치 버프 계산기 · 삐약"><meta property="og:description" content="사냥터와 버프 조합에 따른 획득 경험치를 계산하세요.">
 <style>
-:root{color-scheme:dark;--line:#493958;--muted:#c1b4d1;--gold:#f6d68b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#302145,transparent 50%),#14101e;color:#f4eff9;font:15px/1.55 system-ui,'Malgun Gothic',sans-serif;font-variant-numeric:tabular-nums}
-header,main,footer{max-width:1200px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:28px}header p{margin:0;color:#e2c5ff;font-size:16px}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:#f8efff;line-height:1.35}
+:root{color-scheme:dark;--line:var(--bbv2-border-493958,#493958);--muted:var(--bbv2-fg-c1b4d1,#c1b4d1);--gold:var(--bbv2-fg-f6d68b,#f6d68b)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,var(--bbv2-bg-302145,#302145),transparent 50%),var(--bbv2-bg-14101e,#14101e);color:var(--bbv2-fg-f4eff9,#f4eff9);font:15px/1.55 system-ui,'Malgun Gothic',sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1200px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:28px}header p{margin:0;color:var(--bbv2-fg-e2c5ff,#e2c5ff);font-size:16px}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:var(--bbv2-fg-f8efff,#f8efff);line-height:1.35}
 
 main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:16px;align-items:start}
-section,aside{background:#211a2d;border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
-section+section{margin-top:14px}aside{position:sticky;top:14px}h2,h3{margin:0;font-size:18px}h3{font-size:14px;color:#dcc1ff;margin:19px 0 8px}
+section,aside{background:var(--bbv2-bg-211a2d,#211a2d);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+section+section{margin-top:14px}aside{position:sticky;top:14px}h2,h3{margin:0;font-size:18px}h3{font-size:14px;color:var(--bbv2-fg-dcc1ff,#dcc1ff);margin:19px 0 8px}
 .flex,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 small,footer{color:var(--muted);font-size:13px;display:block}footer{padding-block:18px}
-button,input[type=number]{font:inherit;border-radius:9px;background:#181321;border:1px solid #534262;color:inherit;padding:9px;min-width:0}
-button,label{cursor:pointer}button:hover,button[aria-pressed=true],.active{background:#46315f;border-color:#bd92fa}
+button,input[type=number]{font:inherit;border-radius:9px;background:var(--bbv2-bg-181321,#181321);border:1px solid var(--bbv2-border-534262,#534262);color:inherit;padding:9px;min-width:0}
+button,label{cursor:pointer}button:hover,button[aria-pressed=true],.active{background:var(--bbv2-bg-46315f,#46315f);border-color:var(--bbv2-border-bd92fa,#bd92fa)}
 #areas,.group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#areas{margin:12px 0 6px}
-#custom{width:100%;margin-top:6px}.buff{min-width:0;background:#191421;border-radius:10px;border:1px solid transparent}
+#custom{width:100%;margin-top:6px}.buff{min-width:0;background:var(--bbv2-bg-191421,#191421);border-radius:10px;border:1px solid transparent}
 .buff label{display:flex;gap:6px;padding:10px 8px;align-items:center;min-height:52px;font-size:14px;word-break:keep-all}
-.buff.active{background:#412d58;border-color:#b088e5}input[type=checkbox]{accent-color:#c7a5ff;width:17px;height:17px;flex:none;margin:0}
+.buff.active{background:var(--bbv2-bg-412d58,#412d58);border-color:var(--bbv2-border-b088e5,#b088e5)}input[type=checkbox]{accent-color:var(--bbv2-border-c7a5ff,#c7a5ff);width:17px;height:17px;flex:none;margin:0}
 img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}.buff b{margin-left:auto;color:var(--gold);white-space:nowrap}
-.locked label{opacity:.5;cursor:not-allowed}.buff small{font-size:12px;padding:0 9px 8px;color:#d3bfdc}
+.locked label{opacity:.5;cursor:not-allowed}.buff small{font-size:12px;padding:0 9px 8px;color:var(--bbv2-fg-d3bfdc,#d3bfdc)}
 .field{padding:0 9px 10px}.field input{width:80%}#reset{font-size:13px;padding:5px 12px}
-#hero{background:linear-gradient(125deg,#412859,#241b32);border-radius:12px;border:1px solid #745193;padding:15px;margin:12px 0}
+#hero{background:linear-gradient(125deg,var(--bbv2-bg-412859,#412859),var(--bbv2-bg-241b32,#241b32));border-radius:12px;border:1px solid var(--bbv2-border-745193,#745193);padding:15px;margin:12px 0}
 #value{font-size:clamp(25px,3vw,36px);display:block;overflow-wrap:anywhere;color:var(--gold)}
-.row{border-bottom:1px solid #ffffff17;padding:10px 0;font-size:14px}.row b{overflow-wrap:anywhere;text-align:right}
-#selected{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}#selected button{padding:5px 8px;font-size:12px;background:#39274f}
+.row{border-bottom:1px solid var(--bbv2-border-ffffff17,#ffffff17);padding:10px 0;font-size:14px}.row b{overflow-wrap:anywhere;text-align:right}
+#selected{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}#selected button{padding:5px 8px;font-size:12px;background:var(--bbv2-bg-39274f,#39274f)}
 #notice{color:var(--gold)}[hidden]{display:none!important}
 @media(max-width:900px){main{grid-template-columns:1fr}aside{position:static}}
 @media(max-width:640px){header,main,footer{padding-inline:13px}section,aside{padding:13px}.group{grid-template-columns:1fr}.buff label{min-height:43px;padding:8px 10px}#areas button{font-size:13px;padding:10px 2px}h1{font-size:clamp(25px,7vw,36px)}}
-</style></head><body>
+</style>
+<!-- BBIYAK seasonal theme v2 -->
+<script src="bbiyak-theme.js?v=2"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=2">
+</head><body>
 <header><p>삐약 · 테일즈위버</p><h1>경험치 버프 계산기</h1></header>
 <main><div><section><h2>기본 획득 경험치</h2><div id="areas"></div><input id="custom" type="number" inputmode="numeric" min="0" max="1000000000000" placeholder="기본 경험치 직접 입력" aria-label="기본 경험치 직접 입력" hidden><small id="hint"></small></section>
 <section><div class="flex"><h2>버프 선택</h2><button id="reset">버프 초기화</button></div><small>함께 사용할 수 없는 버프는 잠깁니다.</small><div id="list"></div></section></div>

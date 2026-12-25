@@ -2,175 +2,202 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>삐약 클럽 · 테일즈위버</title>
+<meta name="description" content="하이아칸 삐약 클럽 — 에타 랭킹, DB, 계산기, 링크모음, 미니게임, 숙제모집">
+<meta property="og:title" content="삐약 클럽 · 테일즈위버">
+<meta property="og:description" content="테일즈위버 하이아칸 삐약 클럽">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#15101e">
 <style>
-  :root { color-scheme: dark; font: 16px system-ui, sans-serif; color: #f5f0ff; background: #14101e; }
-  * { box-sizing: border-box; }
-  body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
-  header { background: linear-gradient(115deg, #1c1728, #2f2143); border-bottom: 1px solid #544060; position: relative; z-index: 2; }
-  .wrap { width: min(1100px, 100%); margin: auto; padding: clamp(14px, 3vw, 30px) clamp(12px, 4vw, 24px) 12px; }
-  .server { margin: 0 0 4px; color: #f6d891; font-size: .82rem; font-weight: 700; }
-  h1 { display: flex; align-items: center; gap: .3em; margin: 0 0 14px; font-size: clamp(25px, 5vw, 40px); letter-spacing: -.055em; }
-  .club-mark { display: block; width: auto; height: 1em; border-radius: 4px; }
-  nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  nav a, .menu-toggle { color: #e3d8f4; background: #21192f; border: 1px solid #5b486e; text-decoration: none; border-radius: 8px; padding: 8px clamp(8px, 1.5vw, 16px); font: 650 .88rem system-ui, sans-serif; cursor: pointer; }
-  nav a:hover, .menu-toggle:hover { background: #403052; }
-  nav a[aria-current="true"], .menu-toggle[aria-current="true"] { background: #d6baff; border-color: #d6baff; color: #231731; }
-  nav a:focus-visible, .menu-toggle:focus-visible { outline: 2px solid #f6d891; outline-offset: 2px; }
-  .menu-group { position: relative; }
-  .menu-toggle { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .menu-toggle::after { content: '▾'; font-size: .8em; }
-  .menu-toggle[aria-expanded="true"]::after { content: '▴'; }
-  .menu-options { display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 205px; padding: 6px; background: #251a35; border: 1px solid #6e5486; border-radius: 10px; box-shadow: 0 12px 28px #07030d99; z-index: 10; }
-  .menu-options.open { display: grid; gap: 4px; }
-  nav .menu-options a { display: block; padding: 10px 12px; white-space: nowrap; }
-  iframe { border: 0; display: block; width: 100%; height: 100%; }
-  /* 갤러그가 모바일에서 시작되면 홈페이지 제목/메뉴를 숨기고 게임 화면을 확장 */
-  @media (max-width: 850px) {
-    body.galaga-focus,body.seotda-focus,body.yut-focus { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-    body.galaga-focus > header,body.seotda-focus > header,body.yut-focus > header { display: none; }
-    body.galaga-focus > main,body.seotda-focus > main,body.yut-focus > main { min-height: 0; overflow: hidden; }
-    body.galaga-focus iframe,body.seotda-focus iframe,body.yut-focus iframe { height: 100%; }
-  }
-  @media (max-width: 600px) {
-    .menu-options { max-width: calc(100vw - 24px); }
-    nav .menu-options a { white-space: normal; }
-  }
+:root{color-scheme:dark;--bg:var(--bbv2-bg-14101e,#14101e);--panel:var(--bbv2-bg-21192d,#21192d);--panel-hover:var(--bbv2-bg-332344,#332344);--line:var(--bbv2-border-49395b,#49395b);--text:var(--bbv2-fg-f6efff,#f6efff);--muted:var(--bbv2-fg-c3b5d2,#c3b5d2);--accent:var(--bbv2-fg-d9baff,#d9baff);--gold:var(--bbv2-fg-f4d48c,#f4d48c)}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 80% 0,var(--bbv2-bg-352449,#352449),transparent 65%),var(--bg);color:var(--text);font:15px/1.5 system-ui,"Malgun Gothic",sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.site-header{position:relative;flex-shrink:0;z-index:20;border-bottom:1px solid var(--line);background:linear-gradient(115deg,var(--bbv2-bg-21172e,#21172e),var(--bbv2-bg-17121f,#17121f) 72%);box-shadow:0 8px 26px #07040c42}
+.header-inner{max-width:1200px;margin:auto;padding:19px 24px 0}
+.eyebrow{font-size:13px;letter-spacing:.035em;font-weight:650;color:var(--accent);margin:0 0 5px}
+.brand-line{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.brand-line h1{margin:0;font-size:clamp(30px,4vw,43px);font-weight:850;line-height:1.15;letter-spacing:-.055em}
+.club-mark{width:47px;height:47px;object-fit:cover;border:1px solid var(--bbv2-border-765c94,#765c94);border-radius:11px;background:var(--bbv2-bg-292034,#292034)}
+/* 간격을 좁힌 텍스트형 통합 메뉴 */
+.desktop-nav{position:relative;width:min(100%,510px);padding-bottom:0;justify-self:end;align-self:center;grid-column:2;grid-row:2}
+.desktop-top{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+.nav-item{min-width:0}
+.nav-trigger{position:relative;width:100%;display:flex;justify-content:center;align-items:center;white-space:nowrap;border:0;border-radius:0;background:transparent;padding:8px 4px;font-size:15px;font-weight:750;min-height:36px;color:var(--text);transition:color .15s}
+.nav-trigger:hover,.nav-item:hover>.nav-trigger{color:var(--accent)}
+.nav-trigger.current,.nav-item.group-current>.nav-trigger{color:var(--gold)}
+.nav-trigger.current:after,.nav-item.group-current>.nav-trigger:after{content:"";position:absolute;bottom:1px;left:calc(50% - 12px);width:24px;height:2px;border-radius:2px;background:var(--bbiyak-gold-fill,var(--gold))}
+.chevron{display:none}
+.mega-menu{display:none;position:absolute;z-index:35;top:100%;left:0;right:0;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:9px 0 13px;border:1px solid var(--bbv2-border-49395b,#49395b);border-top:0;border-radius:0 0 10px 10px;background:var(--bbv2-bg-21192f,#21192f);box-shadow:0 14px 28px #08050e70;max-height:72vh;overflow-y:auto;overscroll-behavior:contain}
+.desktop-nav.is-open .mega-menu{display:grid}
+.mega-column{display:flex;flex-direction:column;gap:0;min-width:0;padding:0 2px}
+.mega-link{display:flex;justify-content:center;align-items:center;text-align:center;white-space:normal;word-break:keep-all;min-height:29px;padding:5px 2px;color:var(--bbv2-fg-e5d9f4,#e5d9f4);font-size:13px;font-weight:600;line-height:1.4;transition:color .15s}
+.mega-link:hover,.mega-link:focus-visible{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.mega-link.current{color:var(--gold);font-weight:750}
+@media(min-width:801px){
+ .header-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,510px);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:16px 24px 12px}
+ .eyebrow{grid-column:1;grid-row:1}
+ .brand-line{grid-column:1;grid-row:2;margin-bottom:0}
+ .nav-trigger{font-size:14px;padding:7px 2px;min-height:35px}
+ .mega-link{font-size:12px}
+}
+@media(min-width:1080px){.mega-link{font-size:13px}}
+.mobile-bottom,.mobile-subnav{display:none}
+.content{flex:1;min-height:0;position:relative;background:var(--bg)}
+#clubFrame{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+@media(max-width:800px){
+ .site-header{box-shadow:none}
+ .header-inner{padding:11px 15px 9px}
+ .eyebrow{font-size:11px;margin-bottom:4px}
+ .brand-line{gap:9px;margin:0}
+ .brand-line h1{font-size:29px}
+ .club-mark{width:35px;height:35px;border-radius:8px}
+ .desktop-nav{display:none}
+ .mobile-subnav{display:block;flex-shrink:0;position:relative;z-index:15;background:var(--bbv2-bg-1c1628,#1c1628);border-top:1px solid var(--bbv2-border-352844,#352844);border-bottom:1px solid var(--line)}
+ .subrow{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;padding:3px 8px}
+ .subrow::-webkit-scrollbar,.mobile-bottom::-webkit-scrollbar{display:none}
+ .sub-link{flex:0 0 auto;display:block;white-space:nowrap;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--bbv2-fg-e3d7f5,#e3d7f5);padding:8px 10px;font-size:13px;font-weight:650}
+ .sub-link.current{color:var(--gold);border-bottom-color:var(--gold);font-weight:800}
+ .mobile-bottom{display:flex;flex-shrink:0;z-index:20;align-items:stretch;gap:4px;white-space:nowrap;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;border-top:1px solid var(--line);background:var(--bbv2-bg-21192d,#21192d);padding:7px max(7px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(7px,env(safe-area-inset-left,0px));box-shadow:0 -5px 20px #0004}
+ .mobile-bottom button{flex:1 0 52px;min-height:42px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--bbv2-fg-ccbedb,#ccbedb);white-space:nowrap;font-size:13px;font-weight:750;padding:8px 5px}
+ .mobile-bottom button[aria-pressed="true"]{background:transparent;border-color:transparent;color:var(--gold);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+}
+@media(max-width:350px){.mobile-bottom button{flex-basis:52px}.brand-line h1{font-size:27px}}
 </style>
+
+<!-- BBIYAK seasonal theme v2 -->
+<script src="bbiyak-theme.js?v=2"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=2">
+<style>
+/* index 전용: 펼쳐진 주 메뉴와 하위 메뉴를 하나의 패널로 연결 */
+@media(min-width:801px){
+  .desktop-top{
+    border:1px solid transparent;
+    border-bottom:0;
+    border-radius:10px 10px 0 0;
+  }
+  .desktop-nav.is-open .desktop-top{
+    background:var(--bbv2-bg-21192f,#21192f);
+    border-color:var(--bbv2-border-49395b,#49395b);
+  }
+  .desktop-nav.is-open .mega-menu{
+    border-color:var(--bbv2-border-49395b,#49395b);
+    border-top:0;
+    box-shadow:none;
+  }
+  .desktop-nav.is-open{
+    filter:drop-shadow(0 12px 14px #08050e45);
+  }
+}
+/* 새 병아리 장식은 하위 HTML에만 표시; 기존 클럽 마크는 유지 */
+.bbiyak-theme-shell .brand-line h1::before,
+.bbiyak-theme-shell .bbiyak-theme-control::before{
+  content:none;
+  display:none;
+}
+</style>
+
 </head>
-<body>
-<header>
-  <div class="wrap">
-    <p class="server">테일즈위버 · 하이아칸</p>
-    <h1>삐약 클럽<img class="club-mark" src="./mark.jpg" width="81" height="85" alt=""></h1>
-    <nav aria-label="삐약 클럽 메뉴">
-      <a href="./INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a>
-      <a href="./INFO_EQUIPMENT" target="club-content">장비 정보</a>
-      <a href="./LINKS.html" target="club-content">링크모음</a>
-      <div class="menu-group" id="calculator-menu">
-        <button type="button" class="menu-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="calculator-options">계산기</button>
-        <div class="menu-options" id="calculator-options">
-          <a href="./CALC_CORE.html" target="club-content">테시스 코어 계산기</a>
-          <a href="./INFO_ACCURACY_GUIDE" target="club-content">명중률 안내서</a>
-          <a href="./CALC_CRITICAL" target="club-content">크리티컬 계산기</a>
-          <a href="./CALC_COEFFICIENT.html" target="club-content">계수 계산기</a>
-          <a href="./CALC_EXP.html" target="club-content">사냥 경험치 계산기</a>
-          <a href="./CALC_ETA_REQUIRED_DAYS.html" target="club-content">에타 소요일 계산기</a>
-        </div>
-      </div>
-      <div class="menu-group" id="game-menu">
-        <button type="button" class="menu-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="game-options">미니게임</button>
-        <div class="menu-options" id="game-options">
-          <a href="./GAME_GALAGA.html" target="club-content">갤러그</a>
-          <a href="./GAME_SUDOKU.html" target="club-content">스도쿠</a>
-          <a href="./GAME_MINESWEEPER.html" target="club-content">지뢰찾기</a>
-          <a href="./OMOK_ONLINE.html" target="club-content">온라인 오목</a>
-          <a href="./GAME_CHESS.html" target="club-content">온라인 체스</a>
-          <a href="./GAME_JANGGI.html" target="club-content">온라인 장기</a>
-          <a href="./GAME_YUT.html" target="club-content">온라인 윷놀이</a>
-          <a href="./GAME_ALKKAGI.html" target="club-content">온라인 알까기</a>
-          <a href="./GAME_SEOTDA.html" target="club-content">온라인 섯다</a>
-          <a href="./GAME_RANKING.html" target="club-content">미니게임 랭킹</a>
-        </div>
-      </div>
-      <a href="./PARTY_RECRUIT.html" target="club-content" aria-current="true">숙제모집</a>
-      <a href="./COIN_SCHEDULER.html" target="club-content">주화단 스케줄러</a>
-    </nav>
-  </div>
+<body class="bbiyak-theme-shell">
+<header class="site-header">
+ <div class="header-inner">
+  <p class="eyebrow">테일즈위버ㆍ하이아칸</p><label class="bbiyak-theme-control"><span>테마</span><select data-bbiyak-theme-control aria-label="계절 테마"><option value="auto" selected>자동</option><option value="spring">봄</option><option value="summer">여름</option><option value="autumn">가을</option><option value="winter">겨울</option></select></label>
+  <div class="brand-line"><h1>삐약 클럽</h1><img class="club-mark" src="mark.jpg" alt="삐약 클럽 마크" onerror="this.hidden=true"></div>
+  <nav class="desktop-nav" aria-label="주 메뉴"><div class="desktop-top"><div class="nav-item"><a class="nav-trigger" data-page="INFO_ETA_RANKING.html" data-group="rank" href="INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a></div><div class="nav-item" data-menu="db"><button class="nav-trigger" type="button" data-dropdown="db" aria-expanded="false" aria-controls="megaMenu">DB<span class="chevron" aria-hidden="true"></span></button></div><div class="nav-item" data-menu="calc"><button class="nav-trigger" type="button" data-dropdown="calc" aria-expanded="false" aria-controls="megaMenu">계산기<span class="chevron" aria-hidden="true"></span></button></div><div class="nav-item"><a class="nav-trigger" data-page="INFO_LINKS.html" data-group="links" href="INFO_LINKS.html" target="club-content">링크모음</a></div><div class="nav-item" data-menu="games"><button class="nav-trigger" type="button" data-dropdown="games" aria-expanded="false" aria-controls="megaMenu">미니게임<span class="chevron" aria-hidden="true"></span></button></div><div class="nav-item" data-menu="party"><button class="nav-trigger" type="button" data-dropdown="party" aria-expanded="false" aria-controls="megaMenu">숙제모집<span class="chevron" aria-hidden="true"></span></button></div></div><div class="mega-menu" id="megaMenu" aria-label="전체 하위 메뉴"><div class="mega-column" data-column="rank" aria-label="에타 랭킹"><a class="mega-link" data-page="INFO_ETA_RANKING.html" data-group="rank" href="INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a></div><div class="mega-column" data-column="db" aria-label="DB"><a class="mega-link" data-page="INFO_EQUIPMENT.html" data-group="db" href="INFO_EQUIPMENT.html" target="club-content">장비</a><a class="mega-link" data-page="INFO_ABILITY.html" data-group="db" href="INFO_ABILITY.html" target="club-content">어빌리티</a><a class="mega-link" data-page="INFO_BONUS.html" data-group="db" href="INFO_BONUS.html" target="club-content">부가옵션</a><a class="mega-link" data-page="INFO_SKILL.html" data-group="db" href="INFO_SKILL.html" target="club-content">스킬</a><a class="mega-link" data-page="INFO_ETA.html" data-group="db" href="INFO_ETA.html" target="club-content">에타</a><a class="mega-link" data-page="INFO_SOUL.html" data-group="db" href="INFO_SOUL.html" target="club-content">소울링크</a><a class="mega-link" data-page="INFO_COMBAT.html" data-group="db" href="INFO_COMBAT.html" target="club-content">전투 버프 한도</a></div><div class="mega-column" data-column="calc" aria-label="계산기"><a class="mega-link" data-page="CALC_DAMAGE.html" data-group="calc" href="CALC_DAMAGE.html" target="club-content">계수/대미지</a><a class="mega-link" data-page="CALC_HIT.html" data-group="calc" href="CALC_HIT.html" target="club-content">명중률</a><a class="mega-link" data-page="CALC_CRITICAL.html" data-group="calc" href="CALC_CRITICAL.html" target="club-content">크리티컬</a><a class="mega-link" data-page="CALC_ENCRYPT.html" data-group="calc" href="CALC_ENCRYPT.html" target="club-content">인크립트 최적화</a><a class="mega-link" data-page="CALC_INHERIT.html" data-group="calc" href="CALC_INHERIT.html" target="club-content">상속서 개수</a><a class="mega-link" data-page="CALC_ONEKILL.html" data-group="calc" href="CALC_ONEKILL.html" target="club-content">사냥터 1킬</a><a class="mega-link" data-page="CALC_WEAPON_DAMAGE.html" data-group="calc" href="CALC_WEAPON_DAMAGE.html" target="club-content">무기 강화 대미지</a><a class="mega-link" data-page="CALC_ETA.html" data-group="calc" href="CALC_ETA.html" target="club-content">에타 소요일</a><a class="mega-link" data-page="CALC_EXP.html" data-group="calc" href="CALC_EXP.html" target="club-content">경험치 버프</a><a class="mega-link" data-page="CALC_RARE.html" data-group="calc" href="CALC_RARE.html" target="club-content">레어 버프</a></div><div class="mega-column" data-column="links" aria-label="링크모음"><a class="mega-link" data-page="INFO_LINKS.html" data-group="links" href="INFO_LINKS.html" target="club-content">링크모음</a></div><div class="mega-column" data-column="games" aria-label="미니게임"><a class="mega-link" data-page="GAME_GALAGA.html" data-group="games" href="GAME_GALAGA.html" target="club-content">갤러그</a><a class="mega-link" data-page="GAME_SUDOKU.html" data-group="games" href="GAME_SUDOKU.html" target="club-content">스도쿠</a><a class="mega-link" data-page="GAME_MINESWEEPER.html" data-group="games" href="GAME_MINESWEEPER.html" target="club-content">지뢰찾기</a><a class="mega-link" data-page="GAME_OMOK.html" data-group="games" href="GAME_OMOK.html" target="club-content">오목</a><a class="mega-link" data-page="GAME_ALKKAGI.html" data-group="games" href="GAME_ALKKAGI.html" target="club-content">알까기</a><a class="mega-link" data-page="GAME_JANGGI.html" data-group="games" href="GAME_JANGGI.html" target="club-content">장기</a><a class="mega-link" data-page="GAME_CHESS.html" data-group="games" href="GAME_CHESS.html" target="club-content">체스</a><a class="mega-link" data-page="GAME_SEOTDA.html" data-group="games" href="GAME_SEOTDA.html" target="club-content">섯다</a><a class="mega-link" data-page="GAME_YUT.html" data-group="games" href="GAME_YUT.html" target="club-content">윷놀이</a><a class="mega-link" data-page="GAME_RANKING.html" data-group="games" href="GAME_RANKING.html" target="club-content">미니게임 랭킹</a></div><div class="mega-column" data-column="party" aria-label="숙제모집"><a class="mega-link" data-page="PARTY_RECRUIT.html" data-group="party" href="PARTY_RECRUIT.html" target="club-content">주간숙제</a><a class="mega-link" data-page="PARTY_COIN_SCHEDULER.html" data-group="party" href="PARTY_COIN_SCHEDULER.html" target="club-content">주화단</a></div></div></nav>
+ </div>
+ <nav class="mobile-subnav" id="mobile-subnav" aria-label="하위 메뉴"><div class="subrow" data-subgroup="rank" hidden><a class="sub-link" data-page="INFO_ETA_RANKING.html" data-group="rank" href="INFO_ETA_RANKING.html" target="club-content">에타 랭킹</a></div><div class="subrow" data-subgroup="db" hidden><a class="sub-link" data-page="INFO_EQUIPMENT.html" data-group="db" href="INFO_EQUIPMENT.html" target="club-content">장비</a><a class="sub-link" data-page="INFO_ABILITY.html" data-group="db" href="INFO_ABILITY.html" target="club-content">어빌리티</a><a class="sub-link" data-page="INFO_BONUS.html" data-group="db" href="INFO_BONUS.html" target="club-content">부가옵션</a><a class="sub-link" data-page="INFO_SKILL.html" data-group="db" href="INFO_SKILL.html" target="club-content">스킬</a><a class="sub-link" data-page="INFO_ETA.html" data-group="db" href="INFO_ETA.html" target="club-content">에타</a><a class="sub-link" data-page="INFO_SOUL.html" data-group="db" href="INFO_SOUL.html" target="club-content">소울링크</a><a class="sub-link" data-page="INFO_COMBAT.html" data-group="db" href="INFO_COMBAT.html" target="club-content">전투 버프 한도</a></div><div class="subrow" data-subgroup="calc" hidden><a class="sub-link" data-page="CALC_DAMAGE.html" data-group="calc" href="CALC_DAMAGE.html" target="club-content">계수/대미지</a><a class="sub-link" data-page="CALC_HIT.html" data-group="calc" href="CALC_HIT.html" target="club-content">명중률</a><a class="sub-link" data-page="CALC_CRITICAL.html" data-group="calc" href="CALC_CRITICAL.html" target="club-content">크리티컬</a><a class="sub-link" data-page="CALC_ENCRYPT.html" data-group="calc" href="CALC_ENCRYPT.html" target="club-content">인크립트 최적화</a><a class="sub-link" data-page="CALC_INHERIT.html" data-group="calc" href="CALC_INHERIT.html" target="club-content">상속서 개수</a><a class="sub-link" data-page="CALC_ONEKILL.html" data-group="calc" href="CALC_ONEKILL.html" target="club-content">사냥터 1킬</a><a class="sub-link" data-page="CALC_WEAPON_DAMAGE.html" data-group="calc" href="CALC_WEAPON_DAMAGE.html" target="club-content">무기 강화 대미지</a><a class="sub-link" data-page="CALC_ETA.html" data-group="calc" href="CALC_ETA.html" target="club-content">에타 소요일</a><a class="sub-link" data-page="CALC_EXP.html" data-group="calc" href="CALC_EXP.html" target="club-content">경험치 버프</a><a class="sub-link" data-page="CALC_RARE.html" data-group="calc" href="CALC_RARE.html" target="club-content">레어 버프</a></div><div class="subrow" data-subgroup="links" hidden><a class="sub-link" data-page="INFO_LINKS.html" data-group="links" href="INFO_LINKS.html" target="club-content">링크모음</a></div><div class="subrow" data-subgroup="games" hidden><a class="sub-link" data-page="GAME_GALAGA.html" data-group="games" href="GAME_GALAGA.html" target="club-content">갤러그</a><a class="sub-link" data-page="GAME_SUDOKU.html" data-group="games" href="GAME_SUDOKU.html" target="club-content">스도쿠</a><a class="sub-link" data-page="GAME_MINESWEEPER.html" data-group="games" href="GAME_MINESWEEPER.html" target="club-content">지뢰찾기</a><a class="sub-link" data-page="GAME_OMOK.html" data-group="games" href="GAME_OMOK.html" target="club-content">오목</a><a class="sub-link" data-page="GAME_ALKKAGI.html" data-group="games" href="GAME_ALKKAGI.html" target="club-content">알까기</a><a class="sub-link" data-page="GAME_JANGGI.html" data-group="games" href="GAME_JANGGI.html" target="club-content">장기</a><a class="sub-link" data-page="GAME_CHESS.html" data-group="games" href="GAME_CHESS.html" target="club-content">체스</a><a class="sub-link" data-page="GAME_SEOTDA.html" data-group="games" href="GAME_SEOTDA.html" target="club-content">섯다</a><a class="sub-link" data-page="GAME_YUT.html" data-group="games" href="GAME_YUT.html" target="club-content">윷놀이</a><a class="sub-link" data-page="GAME_RANKING.html" data-group="games" href="GAME_RANKING.html" target="club-content">미니게임 랭킹</a></div><div class="subrow" data-subgroup="party" hidden><a class="sub-link" data-page="PARTY_RECRUIT.html" data-group="party" href="PARTY_RECRUIT.html" target="club-content">주간숙제</a><a class="sub-link" data-page="PARTY_COIN_SCHEDULER.html" data-group="party" href="PARTY_COIN_SCHEDULER.html" target="club-content">주화단</a></div></nav>
 </header>
-<main>
-  <iframe name="club-content" id="club-content" src="./PARTY_RECRUIT.html" title="숙제모집"></iframe>
+<main class="content">
+ <iframe id="clubFrame" name="club-content" title="삐약 클럽 에타 랭킹" src="INFO_ETA_RANKING.html" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
 </main>
+<nav class="mobile-bottom" aria-label="모바일 주 메뉴"><button type="button" data-mobile-group="rank" aria-controls="mobile-subnav" aria-pressed="false">랭킹</button><button type="button" data-mobile-group="db" aria-controls="mobile-subnav" aria-pressed="false">DB</button><button type="button" data-mobile-group="calc" aria-controls="mobile-subnav" aria-pressed="false">계산기</button><button type="button" data-mobile-group="links" aria-controls="mobile-subnav" aria-pressed="false">링크</button><button type="button" data-mobile-group="games" aria-controls="mobile-subnav" aria-pressed="false">게임</button><button type="button" data-mobile-group="party" aria-controls="mobile-subnav" aria-pressed="false">숙제</button></nav>
 <script>
-  const frame = document.getElementById('club-content');
-  const links = [...document.querySelectorAll('nav a')];
-  const menus = [...document.querySelectorAll('.menu-group')];
-
-  // GAME_GALAGA.html의 모바일 게임 시작/종료 알림만 처리합니다.
-  let galagaPlaying = false;
-  let seotdaPlaying = false;
-  let yutPlaying = false;
-  function syncGalagaFocus() {
-    document.body.classList.toggle('galaga-focus', galagaPlaying && window.innerWidth <= 850);
-    document.body.classList.toggle('seotda-focus', seotdaPlaying && window.innerWidth <= 850);
-    document.body.classList.toggle('yut-focus', yutPlaying && window.innerWidth <= 850);
-  }
-  window.addEventListener('message', event => {
-    if (event.source !== frame.contentWindow || event.origin !== window.location.origin) return;
-    const data = event.data;
-    if (!data || data.type !== 'game-focus' || !['bbiyak-galaga','bbiyak-seotda','bbiyak-yut'].includes(data.source)) return;
-    if(data.source === 'bbiyak-seotda') seotdaPlaying=Boolean(data.active);
-    else if(data.source === 'bbiyak-yut') yutPlaying=Boolean(data.active);
-    else galagaPlaying = Boolean(data.active);
-    syncGalagaFocus();
-    if ((galagaPlaying||seotdaPlaying||yutPlaying) && window.innerWidth <= 850) window.scrollTo(0, 0);
-  });
-  frame.addEventListener('load', () => {
-    galagaPlaying = false;seotdaPlaying=false;yutPlaying=false;
-    syncGalagaFocus();
-  });
-  window.addEventListener('resize', syncGalagaFocus, {passive:true});
-
-  function closeMenus(except = null) {
-    for (const menu of menus) {
-      if (menu === except) continue;
-      const button = menu.querySelector('.menu-toggle');
-      const options = menu.querySelector('.menu-options');
-      button.setAttribute('aria-expanded', 'false');
-      options.classList.remove('open');
-      options.style.left = '';
-      options.style.right = '';
-    }
-  }
-
-  for (const menu of menus) {
-    const button = menu.querySelector('.menu-toggle');
-    const options = menu.querySelector('.menu-options');
-    button.addEventListener('click', () => {
-      const open = button.getAttribute('aria-expanded') !== 'true';
-      closeMenus();
-      if (!open) return;
-      button.setAttribute('aria-expanded', 'true');
-      options.classList.add('open');
-      // 화면 바깥으로 튀어나가지 않도록 모바일/PC 모두 자동 위치 보정
-      const box = options.getBoundingClientRect();
-      if (box.right > window.innerWidth - 12) {
-        options.style.left = 'auto';
-        options.style.right = '0';
-      }
-      const adjusted = options.getBoundingClientRect();
-      if (adjusted.left < 12) {
-        options.style.right = 'auto';
-        options.style.left = `${12 - menu.getBoundingClientRect().left}px`;
-      }
-    });
-  }
-
-  document.addEventListener('click', event => {
-    if (!event.target.closest('.menu-group')) closeMenus();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      const opened = menus.find(menu => menu.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true');
-      closeMenus();
-      if (opened) opened.querySelector('.menu-toggle').focus();
-    }
-  });
-
-  for (const link of links) {
-    link.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const previous = document.querySelector('nav a[aria-current="true"]');
-      if (previous) previous.removeAttribute('aria-current');
-      for (const menu of menus) menu.querySelector('.menu-toggle').removeAttribute('aria-current');
-      link.setAttribute('aria-current', 'true');
-      const parent = link.closest('.menu-group');
-      if (parent) parent.querySelector('.menu-toggle').setAttribute('aria-current', 'true');
-      frame.title = link.textContent.trim();
-      closeMenus();
-    });
-  }
+"use strict";
+const menus={"rank":{"label":"에타 랭킹","items":[{"label":"에타 랭킹","file":"INFO_ETA_RANKING.html"}]},"db":{"label":"DB","items":[{"label":"장비","file":"INFO_EQUIPMENT.html"},{"label":"어빌리티","file":"INFO_ABILITY.html"},{"label":"부가옵션","file":"INFO_BONUS.html"},{"label":"스킬","file":"INFO_SKILL.html"},{"label":"에타","file":"INFO_ETA.html"},{"label":"소울링크","file":"INFO_SOUL.html"},{"label":"전투 버프 한도","file":"INFO_COMBAT.html"}]},"calc":{"label":"계산기","items":[{"label":"계수/대미지","file":"CALC_DAMAGE.html"},{"label":"명중률","file":"CALC_HIT.html"},{"label":"크리티컬","file":"CALC_CRITICAL.html"},{"label":"인크립트 최적화","file":"CALC_ENCRYPT.html"},{"label":"상속서 개수","file":"CALC_INHERIT.html"},{"label":"사냥터 1킬","file":"CALC_ONEKILL.html"},{"label":"무기 강화 대미지","file":"CALC_WEAPON_DAMAGE.html"},{"label":"에타 소요일","file":"CALC_ETA.html"},{"label":"경험치 버프","file":"CALC_EXP.html"},{"label":"레어 버프","file":"CALC_RARE.html"}]},"links":{"label":"링크모음","items":[{"label":"링크모음","file":"INFO_LINKS.html"}]},"games":{"label":"미니게임","items":[{"label":"갤러그","file":"GAME_GALAGA.html"},{"label":"스도쿠","file":"GAME_SUDOKU.html"},{"label":"지뢰찾기","file":"GAME_MINESWEEPER.html"},{"label":"오목","file":"GAME_OMOK.html"},{"label":"알까기","file":"GAME_ALKKAGI.html"},{"label":"장기","file":"GAME_JANGGI.html"},{"label":"체스","file":"GAME_CHESS.html"},{"label":"섯다","file":"GAME_SEOTDA.html"},{"label":"윷놀이","file":"GAME_YUT.html"},{"label":"미니게임 랭킹","file":"GAME_RANKING.html"}]},"party":{"label":"숙제모집","items":[{"label":"주간숙제","file":"PARTY_RECRUIT.html"},{"label":"주화단","file":"PARTY_COIN_SCHEDULER.html"}]}};
+const pageMap=new Map(Object.entries(menus).flatMap(([group,menu])=>menu.items.map(item=>[item.file,{...item,group}])));
+const firstPage="INFO_ETA_RANKING.html";
+const frame=document.getElementById("clubFrame");
+const desktop=document.querySelector(".desktop-nav");
+const subnav=document.getElementById("mobile-subnav");
+const media=window.matchMedia("(max-width:800px)");
+let currentPage=firstPage,selectedGroup="rank";
+function setGroup(group){
+ if(!Object.hasOwn(menus,group))return;
+ selectedGroup=group;
+ document.querySelectorAll("[data-mobile-group]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mobileGroup===group)));
+ document.querySelectorAll("[data-subgroup]").forEach(row=>{const show=row.dataset.subgroup===group;row.hidden=!show;});
+ const row=subnav.querySelector('[data-subgroup="'+group+'"]');
+ if(row)row.scrollLeft=0;
+}
+function markCurrent(){
+ document.querySelectorAll("[data-page]").forEach(a=>{
+  const active=a.dataset.page===currentPage;
+  a.classList.toggle("current",active);
+  if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+ });
+ document.querySelectorAll("[data-menu]").forEach(node=>node.classList.toggle("group-current",node.dataset.menu===pageMap.get(currentPage).group));
+}
+function setMega(open){
+ desktop.classList.toggle("is-open",open);
+ desktop.querySelectorAll("[data-dropdown]").forEach(button=>button.setAttribute("aria-expanded",String(open)));
+}
+function closeDropdowns(){setMega(false);}
+function openPage(file,writeHash=true){
+ const item=pageMap.get(file);
+ if(!item)return;
+ const changed=file!==currentPage||frame.getAttribute("src")!==file;
+ currentPage=file;setGroup(item.group);markCurrent();
+ if(changed)frame.setAttribute("src",file);
+ frame.title="삐약 클럽 · "+item.label;
+ if(writeHash&&location.hash!=="#"+file)location.hash=file;
+ closeDropdowns(true);
+ if(media.matches){
+   const active=subnav.querySelector('[data-page="'+file+'"]');
+   if(active)active.scrollIntoView({block:"nearest",inline:"nearest"});
+ }
+}
+function loadHash(){
+ let file;
+ try{file=decodeURIComponent(location.hash.slice(1));}catch{file="";}
+ openPage(pageMap.has(file)?file:firstPage,false);
+}
+document.addEventListener("click",event=>{
+ const link=event.target.closest("[data-page]");
+ if(link&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+   event.preventDefault();openPage(link.dataset.page);return;
+ }
+ const mobileButton=event.target.closest("[data-mobile-group]");
+ if(mobileButton){
+  const group=mobileButton.dataset.mobileGroup;
+  openPage(menus[group].items[0].file);
+  return;
+ }
+ const button=event.target.closest("[data-dropdown]");
+ if(button){const group=button.dataset.dropdown;openPage(menus[group].items[0].file);return;}
+ if(!desktop.contains(event.target))closeDropdowns();
+});
+desktop.addEventListener("pointerenter",()=>setMega(true));
+desktop.addEventListener("pointerleave",()=>setMega(false));
+desktop.querySelectorAll(".nav-item").forEach(item=>item.addEventListener("pointerenter",()=>setMega(true)));
+desktop.addEventListener("focusin",event=>{
+ if(event.target.closest(".nav-trigger"))setMega(true);
+});
+desktop.addEventListener("focusout",event=>{if(!desktop.contains(event.relatedTarget))setMega(false)});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&desktop.classList.contains("is-open")){
+  const active=document.activeElement;
+  if(active?.closest(".mega-menu"))desktop.querySelector(".nav-trigger").focus();
+  setMega(false);
+ }
+});
+window.addEventListener("hashchange",()=>{if(location.hash.slice(1)!==currentPage)loadHash()});
+if(media.addEventListener)media.addEventListener("change",()=>{closeDropdowns();setGroup(pageMap.get(currentPage).group);markCurrent()});
+loadHash();
 </script>
-</body>
-</html>
+</body></html>

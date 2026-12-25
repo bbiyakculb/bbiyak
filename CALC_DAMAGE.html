@@ -2,122 +2,37 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>계수 계산기 · 삐약</title><meta property="og:title" content="계수 계산기 · 삐약"><meta property="og:description" content="장비와 스킬에 따른 계수와 예상 대미지를 비교하세요.">
 <style>
-:root{color-scheme:dark;--line:#493958;--muted:#c1b4d1;--gold:#f6d68b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,#302145,transparent 50%),#14101e;color:#f4eff9;font:15px/1.55 system-ui,'Malgun Gothic',sans-serif;font-variant-numeric:tabular-nums}
-header,main,footer{max-width:1200px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:28px}header p{margin:0;color:#e2c5ff;font-size:16px}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:#f8efff;line-height:1.35}
-section,aside,details{background:#231b30;border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0;margin-bottom:14px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px;align-items:start}main>div{min-width:0}aside{position:sticky;top:14px;background:linear-gradient(150deg,#382749,#1d1729 62%)}
-button,input,select{font:inherit;color:inherit;border:1px solid #57446b;border-radius:9px;background:#191324;padding:9px;min-width:0;max-width:100%}input[type=number]{width:76px;text-align:right}select,button,summary,label{cursor:pointer}select{width:100%}button{background:#413155;font-size:14px}button:hover{border-color:#d6baff}input[type=checkbox]{accent-color:#ceaaff;width:17px;height:17px;vertical-align:middle;margin:0 4px 0 0}h2,summary{font-weight:750;font-size:19px;margin:0}p{margin:8px 0}small,footer,.muted{font-size:13px;color:var(--muted)}strong{color:var(--gold)}.line,.choice,.slot,.extras,.buff{display:flex;gap:8px;align-items:center}.line,.extras{flex-wrap:wrap}.line{justify-content:space-between}.choice{margin:12px 0}.choice select,.slot select{flex:1}.choice img,img{object-fit:contain;width:32px;height:32px;image-rendering:pixelated}.choice input{font-size:16px}.slot{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}.slot label{width:83px}.slot strong{text-align:right;min-width:45px}.slot input[type=number]{width:68px}.extras{margin:6px 0 0 91px;color:var(--muted);font-size:13px}.extras select{width:124px}.extras input[type=number],.buff input[type=number]{width:59px;padding:6px;color:white}.extras label{display:flex;gap:4px;align-items:center}.extras button{background:transparent;font-size:12px;padding:4px 6px}.dim{opacity:.55}.buffs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.buff{background:#191423;border:1px solid #453953;border-radius:10px;padding:8px;font-size:13px}.buff span{flex:1}.buff:has(:checked){background:#403053;border-color:#b692e3}.buff:has(:disabled){opacity:.5}.buff img{width:26px;height:26px}.buff b{font-size:12px;color:#dbc5ff}.score{font-size:43px;display:block;line-height:1.25}.meter{margin:14px 0;padding:13px;background:#171221;border-radius:10px}progress{width:100%;accent-color:#bb91f7;height:10px}.bad{color:#ffafc3}.ok{color:#91ebcb}aside select{margin-top:10px}.tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}.tools select{width:auto;flex:1}.tools button{flex:1;white-space:nowrap}.wide{width:100%;margin-top:9px}footer{padding-block:10px 35px}#mini{display:none}#db{overflow-wrap:anywhere}summary span{color:var(--gold);font-size:15px;float:right}
+:root{color-scheme:dark;--line:var(--bbv2-border-493958,#493958);--muted:var(--bbv2-fg-c1b4d1,#c1b4d1);--gold:var(--bbv2-fg-f6d68b,#f6d68b)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0,var(--bbv2-bg-302145,#302145),transparent 50%),var(--bbv2-bg-14101e,#14101e);color:var(--bbv2-fg-f4eff9,#f4eff9);font:15px/1.55 system-ui,'Malgun Gothic',sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1200px;margin:auto;padding-left:24px;padding-right:24px}header{padding-top:28px}header p{margin:0;color:var(--bbv2-fg-e2c5ff,#e2c5ff);font-size:16px}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:var(--bbv2-fg-f8efff,#f8efff);line-height:1.35}
+section,aside,details{background:var(--bbv2-bg-231b30,#231b30);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0;margin-bottom:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px;align-items:start}main>div{min-width:0}aside{position:sticky;top:14px;background:linear-gradient(150deg,var(--bbv2-bg-382749,#382749),var(--bbv2-bg-1d1729,#1d1729) 62%)}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--bbv2-border-57446b,#57446b);border-radius:9px;background:var(--bbv2-bg-191324,#191324);padding:9px;min-width:0;max-width:100%}input[type=number]{width:76px;text-align:right}select,button,summary,label{cursor:pointer}select{width:100%}button{background:var(--bbv2-bg-413155,#413155);font-size:14px}button:hover{border-color:var(--bbv2-border-d6baff,#d6baff)}input[type=checkbox]{accent-color:var(--bbv2-border-ceaaff,#ceaaff);width:17px;height:17px;vertical-align:middle;margin:0 4px 0 0}h2,summary{font-weight:750;font-size:19px;margin:0}p{margin:8px 0}small,footer,.muted{font-size:13px;color:var(--muted)}strong{color:var(--gold)}.line,.choice,.slot,.extras,.buff{display:flex;gap:8px;align-items:center}.line,.extras{flex-wrap:wrap}.line{justify-content:space-between}.choice{margin:12px 0}.choice select,.slot select{flex:1}.choice img,img{object-fit:contain;width:32px;height:32px;image-rendering:pixelated}.choice input{font-size:16px}.slot{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}.slot label{width:83px}.slot strong{text-align:right;min-width:45px}.slot input[type=number]{width:68px}.extras{margin:6px 0 0 91px;color:var(--muted);font-size:13px}.extras select{width:124px}.extras input[type=number],.buff input[type=number]{width:59px;padding:6px;color:var(--bbv2-fg-white,white)}.extras label{display:flex;gap:4px;align-items:center}.extras button{background:transparent;font-size:12px;padding:4px 6px}.dim{opacity:.55}.buffs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.buff{background:var(--bbv2-bg-191423,#191423);border:1px solid var(--bbv2-border-453953,#453953);border-radius:10px;padding:8px;font-size:13px}.buff span{flex:1}.buff:has(:checked){background:var(--bbv2-bg-403053,#403053);border-color:var(--bbv2-border-b692e3,#b692e3)}.buff:has(:disabled){opacity:.5}.buff img{width:26px;height:26px}.buff b{font-size:12px;color:var(--bbv2-fg-dbc5ff,#dbc5ff)}.score{font-size:43px;display:block;line-height:1.25}.meter{margin:14px 0;padding:13px;background:var(--bbv2-bg-171221,#171221);border-radius:10px}progress{width:100%;accent-color:var(--bbv2-border-bb91f7,#bb91f7);height:10px}.bad{color:var(--bbv2-fg-ffafc3,#ffafc3)}.ok{color:var(--bbv2-fg-91ebcb,#91ebcb)}aside select{margin-top:10px}.tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}.tools select{width:auto;flex:1}.tools button{flex:1;white-space:nowrap}.wide{width:100%;margin-top:9px}footer{padding-block:10px 35px}#mini{display:none}#db{overflow-wrap:anywhere}summary span{color:var(--gold);font-size:15px;float:right}
 .grid,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
-.grid label,.row label{font-size:13px;color:#d5c7e4;min-width:0}
-.grid input[type=number],.row input[type=number],select{width:100%;color:#fff;font-size:15px;display:block;margin-top:4px}
+.grid label,.row label{font-size:13px;color:var(--bbv2-fg-d5c7e4,#d5c7e4);min-width:0}
+.grid input[type=number],.row input[type=number],select{width:100%;color:var(--bbv2-fg-fff,#fff);font-size:15px;display:block;margin-top:4px}
 .row{display:grid;grid-template-columns:minmax(180px,2fr) repeat(4,1fr);align-items:end;gap:8px;border-top:1px solid var(--line);padding:13px 0}
 .row>div{min-width:0}.row img{vertical-align:middle;width:25px;height:25px}.row select{font-size:13px;padding:10px 5px}
 summary{cursor:pointer}button.active,.primary{background:#efcf8b;color:#281e32;font-weight:750}
-.cards{grid-template-columns:1fr 1fr}.cards label{font-size:14px;background:#191423;padding:8px;border-radius:9px;display:flex;align-items:center;gap:5px}.cards img{width:24px;height:24px}.cards input[type=number]{margin-left:auto;width:60px;padding:4px}
+.cards{grid-template-columns:1fr 1fr}.cards label{font-size:14px;background:var(--bbv2-bg-191423,#191423);padding:8px;border-radius:9px;display:flex;align-items:center;gap:5px}.cards img{width:24px;height:24px}.cards input[type=number]{margin-left:auto;width:60px;padding:4px}
 input[type=checkbox]{flex-shrink:0}.line{margin:5px 0}.big{font-size:30px;color:var(--gold);font-weight:800;overflow-wrap:anywhere}
 aside hr{border:0;border-top:1px solid var(--line);margin:14px 0}aside details{margin:10px 0 0;padding:10px}aside summary{font-size:15px}aside{max-height:calc(100vh - 28px);overflow:auto}#bar{display:none}
-#face{height:42px;width:42px}b{color:#dec2ff}h3{font-size:15px;margin:15px 0 4px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
-@media(max-width:1030px){main{display:block}aside{position:static;max-height:none}#bar{display:flex;position:sticky;bottom:0;z-index:3;justify-content:space-between;gap:6px;font-size:14px;background:#38294ef7;padding:14px;color:white;text-decoration:none;border-top:1px solid #70528b}input[type=number],select{font-size:16px!important}}
+#face{height:42px;width:42px}b{color:var(--bbv2-fg-dec2ff,#dec2ff)}h3{font-size:15px;margin:15px 0 4px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+@media(max-width:1030px){main{display:block}aside{position:static;max-height:none}#bar{display:flex;position:sticky;bottom:0;z-index:3;justify-content:space-between;gap:6px;font-size:14px;background:var(--bbv2-bg-38294ef7,#38294ef7);padding:14px;color:var(--bbv2-fg-white,white);text-decoration:none;border-top:1px solid var(--bbv2-border-70528b,#70528b)}input[type=number],select{font-size:16px!important}}
 @media(max-width:700px){header,main,footer{padding-inline:12px}section,details,aside{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.row>div{grid-column:1/-1}.row label{font-size:12px}.row input{padding:7px 3px}.cards{grid-template-columns:1fr}.cards label{min-height:42px}.line{gap:5px}button{padding:8px}.row select{padding:7px}.big{font-size:27px}}
-.row input[type=number]:disabled{background:#392f47;color:#a59aad;opacity:.62;border-color:#574a67;cursor:not-allowed}
-.row label:has(:disabled){cursor:not-allowed;color:#a59aad}
-#process{font-size:14px}#result h3{color:#dec2ff}#skillSource{color:var(--muted);font-size:13px}
+.row input[type=number]:disabled{background:var(--bbv2-bg-392f47,#392f47);color:var(--bbv2-fg-a59aad,#a59aad);opacity:.62;border-color:var(--bbv2-border-574a67,#574a67);cursor:not-allowed}
+.row label:has(:disabled){cursor:not-allowed;color:var(--bbv2-fg-a59aad,#a59aad)}
+#process{font-size:14px}#result h3{color:var(--bbv2-fg-dec2ff,#dec2ff)}#skillSource{color:var(--muted);font-size:13px}
 .extras{margin-left:0;flex-wrap:wrap}
-
-/* 저장/불러오기와 대상, 캐릭터/스킬과 능력치를 각각 한 줄에 배치 */
-.calc-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-#panel{display:contents}
-.calc-inputs>.save-panel,#panel>section,#panel>details{margin-bottom:0;min-width:0;grid-column:1/-1}
-.calc-inputs>.save-panel{grid-column:1;grid-row:1}
-#panel>.target-panel{grid-column:2;grid-row:1}
-#panel>.character-panel{grid-column:1;grid-row:2}
-#panel>.stats-panel{grid-column:2;grid-row:2}
-.save-panel,#panel>.target-panel,#panel>.character-panel,#panel>.stats-panel{height:100%}
-.save-panel .line{justify-content:flex-start}
-.save-panel #tabs{gap:5px}
-.save-panel>div:first-child{justify-content:space-between}
-.save-panel button{white-space:normal;padding:7px 8px}
-.target-panel .grid,.character-panel .grid,.stats-panel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.character-panel .grid>label:nth-child(3){grid-column:1/-1}
-.target-panel details,.stats-panel details{margin:10px 0 0;padding:10px}
-.target-panel summary,.stats-panel summary{font-size:16px}
-summary .fold-hint{float:right;font-size:11px;font-weight:400;color:var(--muted);margin:2px 0 0 5px;white-space:nowrap}
-.stats-panel .cards{grid-template-columns:1fr;gap:5px}
-.stats-panel .cards label{min-width:0;overflow-wrap:anywhere}
-#closeResult,#resultBackdrop{display:none}
-#bar{display:none}
-@media(max-width:1030px){
- body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
- .calc-inputs{margin-bottom:14px}
- #bar{display:flex;position:fixed;inset:auto 0 0;z-index:12;align-items:center;justify-content:space-between;gap:8px;min-height:55px;width:100%;max-width:none;border:0;border-top:1px solid #70528b;border-radius:0;background:#38294e;box-shadow:0 -4px 20px #0005;padding:12px max(14px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));font-size:16px;text-align:left;color:white}
- #bar strong{font-size:22px;margin-left:5px}
- #bar::after{content:'▴';color:#e2ccff;font-size:20px}
- #bar[aria-expanded="true"]::after{content:'▾'}
- #result{display:none}
- body.mobile-results-open #result{display:block;position:fixed;left:12px;right:12px;bottom:calc(65px + env(safe-area-inset-bottom,0px));max-height:73vh;max-height:min(73dvh,calc(100dvh - 88px - env(safe-area-inset-bottom,0px)));margin:0;z-index:11;overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 35px #0008}
- body.mobile-results-open #resultBackdrop{display:block;position:fixed;inset:0;z-index:10;background:#0007}
- #closeResult{display:block;padding:5px 10px;font-size:14px}
-}
-@media(max-width:700px){
- .calc-inputs{gap:8px}
- .save-panel,#panel>.target-panel,#panel>.character-panel,#panel>.stats-panel{padding:9px}
- .save-panel h2,.target-panel h2,.character-panel h2,.stats-panel h2{font-size:16px;line-height:1.3;word-break:keep-all}
- .save-panel .line{gap:4px}
- .save-panel button{font-size:12px;padding:5px 6px}
- .save-panel small,.target-panel p,.character-panel #skillSource,.stats-panel p{font-size:11px}
- .target-panel .grid,.character-panel .grid,.stats-panel .grid{gap:6px;margin:8px 0}
- .character-panel .grid>label:nth-child(-n+3){grid-column:1/-1}
- .target-panel .grid,.stats-panel .grid{grid-template-columns:1fr}
- .target-panel details,.stats-panel details{padding:7px}
- .target-panel summary,.stats-panel summary{font-size:13px;overflow-wrap:anywhere}
- .stats-panel .cards label{padding:5px;gap:3px;font-size:11px;flex-wrap:wrap}
- .stats-panel .cards img{width:18px;height:18px}
- .stats-panel .cards input[type=number]{width:48px}
- .character-panel .grid label,.target-panel .grid label,.stats-panel .grid label{font-size:11px;overflow-wrap:anywhere}
- .character-panel input,.character-panel select,.target-panel input,.target-panel select,.stats-panel input,.stats-panel select{padding:6px 4px}
- .character-panel input[type=number],.stats-panel input[type=number],.target-panel input[type=number]{min-width:0}
- .character-panel #face{width:28px;height:28px}
- .character-panel .extras label{font-size:12px}
- .character-panel #skillReset{font-size:11px;padding:6px}
- summary .fold-hint{font-size:10px}
-}
-@media(max-width:360px){
- .calc-inputs{gap:6px}
- .save-panel,#panel>.target-panel,#panel>.character-panel,#panel>.stats-panel{padding:7px}
- .character-panel .grid{grid-template-columns:1fr}
- .character-panel .grid>label:nth-child(-n+3){grid-column:auto}
- .stats-panel summary .fold-hint{float:none;display:block;margin-left:12px}
-}
-</style></head><body><header><p>삐약 · 테일즈위버</p><h1>계수 계산기</h1></header>
-<main><div class="calc-inputs">
-<section class="save-panel"><div class="line"><h2>내 계산 · 저장 / 불러오기</h2><div><button id="save">저장</button> <button id="load">불러오기</button><input type="file" id="file" hidden accept=".json"></div></div>
+</style>
+<!-- BBIYAK seasonal theme v2 -->
+<script src="bbiyak-theme.js?v=2"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=2">
+</head><body><header><p>삐약 · 테일즈위버</p><h1>계수 계산기</h1></header>
+<main><div>
+<section><div class="line"><h2>내 계산 · 저장 / 불러오기</h2><div><button id="save">저장</button> <button id="load">불러오기</button><input type="file" id="file" hidden accept=".json"></div></div>
 <div class="line" id="tabs"></div><small id="msg" role="status">프리셋 3개를 하나의 JSON 파일로 저장합니다.</small></section>
 <div id="panel"></div></div>
-<aside id="result" aria-labelledby="resultHeading"><div class="line"><h2 id="resultHeading">계산 결과</h2><button type="button" id="closeResult">닫기</button></div><div id="out" aria-live="polite"></div><hr><h3>대미지 계산 과정</h3><div id="process"></div><p><small>원본의 표시값을 바탕으로 추정합니다. 최종 계수 반올림, 몬스터 속성, 특수 효과에 따라 실제 결과와 차이가 날 수 있습니다.</small></p></aside></main>
+<aside id="result"><h2>계산 결과</h2><div id="out" aria-live="polite"></div><hr><h3>대미지 계산 과정</h3><div id="process"></div><p><small>원본의 표시값을 바탕으로 추정합니다. 최종 계수 반올림, 몬스터 속성, 특수 효과에 따라 실제 결과와 차이가 날 수 있습니다.</small></p></aside></main>
 <footer>계산 참고 · 테일즈DB　|　이미지 저작권은 '(주)넥슨코리아'에 있으며, 요청시 즉시 삭제</footer>
-<div id="resultBackdrop" aria-hidden="true"></div><button type="button" id="bar" aria-expanded="false" aria-controls="result" aria-label="계수 상세 결과 열기"></button><script src="equipment-data.js"></script><script src="skill-data.js"></script><script src="damage-data.js"></script><script src="damage-app.js"></script>
-<script>
-/* 모바일 전용 상세 결과 패널. PC에서는 기존과 동일하게 항상 표시. */
-(function(){
-  const bar=document.getElementById('bar'),result=document.getElementById('result');
-  const close=document.getElementById('closeResult'),backdrop=document.getElementById('resultBackdrop');
-  const mobile=window.matchMedia('(max-width:1030px)');
-  function show(open,focus){
-    open=mobile.matches&&open;
-    document.body.classList.toggle('mobile-results-open',open);
-    bar.setAttribute('aria-expanded',String(open));
-    bar.setAttribute('aria-label',open?'계수 상세 결과 닫기':'계수 상세 결과 열기');
-    if(open){result.setAttribute('role','dialog');if(focus)close.focus();}
-    else{result.removeAttribute('role');if(focus&&mobile.matches)bar.focus();}
-  }
-  bar.addEventListener('click',()=>show(bar.getAttribute('aria-expanded')!=='true',true));
-  close.addEventListener('click',()=>show(false,true));
-  backdrop.addEventListener('click',()=>show(false,true));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.getAttribute('aria-expanded')==='true')show(false,true);});
-  if(mobile.addEventListener)mobile.addEventListener('change',()=>show(false,false));
-  else mobile.addListener(()=>show(false,false));
-  show(false,false);
-})();
-</script>
-</body></html>
+<a id="bar" href="#result"></a><script src="equipment-data.js"></script><script src="skill-data.js"></script><script src="damage-data.js"></script><script src="damage-app.js"></script></body></html>

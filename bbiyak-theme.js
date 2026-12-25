@@ -1,0 +1,49 @@
+/* 삐약 클럽 공통 계절 테마 — 개인 브라우저에만 저장됩니다. */
+(function () {
+  "use strict";
+  const KEY = "bbiyak-season-theme";
+  const modes = ["auto","spring","summer","autumn","winter"];
+  const root = document.documentElement;
+  let selected = "auto";
+  function readMode() {
+    try {
+      const mode = localStorage.getItem(KEY);
+      return modes.includes(mode) ? mode : "auto";
+    } catch (_) { return selected; }
+  }
+  function seasonAt(date) {
+    let month;
+    try {
+      month = Number(new Intl.DateTimeFormat("en-US", {month:"numeric",timeZone:"Asia/Seoul"}).format(date));
+    } catch (_) { month = date.getMonth()+1; }
+    return month >= 3 && month <= 5 ? "spring" : month >= 6 && month <= 8 ? "summer" : month >= 9 && month <= 11 ? "autumn" : "winter";
+  }
+  function render(mode) {
+    selected = modes.includes(mode) ? mode : "auto";
+    const active = selected === "auto" ? seasonAt(new Date()) : selected;
+    root.dataset.bbiyakTheme = active;
+    root.dataset.bbiyakThemeMode = selected;
+    document.querySelectorAll("[data-bbiyak-theme-control]").forEach(function (select) {
+      if (select.value !== selected) select.value = selected;
+    });
+  }
+  function update(mode) {
+    if (!modes.includes(mode)) return;
+    try { localStorage.setItem(KEY, mode); } catch (_) {}
+    render(mode);
+  }
+  render(readMode());
+  document.addEventListener("change", function (event) {
+    const control = event.target;
+    if (control && control.matches && control.matches("[data-bbiyak-theme-control]")) update(control.value);
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key === KEY || event.key === null) render(readMode());
+  });
+  window.addEventListener("pageshow", function () { render(readMode()); });
+  document.addEventListener("DOMContentLoaded", function () { render(readMode()); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) render(readMode());
+  });
+  window.setInterval(function () { if (selected === "auto") render(selected); },60000);
+})();

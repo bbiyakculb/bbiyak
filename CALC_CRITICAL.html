@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>크리티컬 계산기 · 삐약</title>
 <style>
-:root{color-scheme:dark;--ink:#f3f1ff;--muted:#c0b9d6;--line:#383049;--accent:#d6baff;--panel:#201b2d}
+:root{color-scheme:dark;--ink:var(--bbv2-fg-f3f1ff,#f3f1ff);--muted:var(--bbv2-fg-c0b9d6,#c0b9d6);--line:var(--bbv2-border-383049,#383049);--accent:var(--bbv2-fg-d6baff,#d6baff);--panel:var(--bbv2-bg-201b2d,#201b2d)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 80% 0,#302145,transparent 50%),#14101e;color:var(--ink);font:16px system-ui,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 80% 0,var(--bbv2-bg-302145,#302145),transparent 50%),var(--bbv2-bg-14101e,#14101e);color:var(--ink);font:16px system-ui,sans-serif}
 header,main,footer{max-width:1100px;margin:auto;padding:0 24px}
 header,footer{padding-top:25px;padding-bottom:25px;color:var(--muted)}
 header strong{color:var(--accent)}
-header p{margin:0;color:#e2c5ff;font:16px/1.5 system-ui,sans-serif}
-h1{margin:5px 0 22px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:#f8efff;line-height:1.5}
+header p{margin:0;color:var(--bbv2-fg-e2c5ff,#e2c5ff);font:16px/1.5 system-ui,sans-serif}
+h1{margin:5px 0 22px;font-size:clamp(29px,5vw,52px);letter-spacing:-.05em;color:var(--bbv2-fg-f8efff,#f8efff);line-height:1.5}
 h2{margin:0 0 20px;font-size:23px}
 h3{font-size:17px;margin:24px 0 12px}
 button,input,select{font:inherit}
 .layout{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
 .card{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:24px;min-width:0}
-.results{background:linear-gradient(145deg,#35234d,#211a30)}
+.results{background:linear-gradient(145deg,var(--bbv2-bg-35234d,#35234d),var(--bbv2-bg-211a30,#211a30))}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label{display:grid;gap:6px;color:var(--muted);font-size:14px}
-input:not([type=checkbox]),select{width:100%;border:1px solid var(--line);border-radius:8px;background:#171222;color:var(--ink);padding:10px;min-width:0}
+input:not([type=checkbox]),select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bbv2-bg-171222,#171222);color:var(--ink);padding:10px;min-width:0}
 .subtle-field{opacity:.2;transition:opacity .15s ease}
 .subtle-field:focus-within,.subtle-field:hover{opacity:1}
 .result-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0;border-top:1px solid var(--line);color:var(--ink);font-size:17px;font-weight:600}
@@ -34,24 +34,28 @@ summary{cursor:pointer}details{margin-top:16px}a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
-th{color:#e2d3f5;font-weight:600}
+th{color:var(--bbv2-fg-e2d3f5,#e2d3f5);font-weight:600}
 .table-wrap{width:100%;overflow-x:auto}
 .table-wrap table{min-width:600px}
 .full{grid-column:1/-1}
 .pill{display:inline-block;font-size:12px;white-space:nowrap;border-radius:100px;padding:3px 9px;font-weight:700}
-.ok{color:#9df0c2;background:rgba(68,193,125,.14)}
-.no{color:#f5b1b8;background:rgba(237,99,111,.12)}
+.ok{color:var(--bbv2-fg-9df0c2,#9df0c2);background:rgba(68,193,125,.14)}
+.no{color:var(--bbv2-fg-f5b1b8,#f5b1b8);background:rgba(237,99,111,.12)}
 .small{font-size:13px;color:var(--muted)}
 .note{font-size:13px;color:var(--muted);margin:10px 0 0}
 .controls{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
 .check{display:flex;align-items:center;gap:8px}
-.check input{accent-color:#cfb4ff;width:17px;height:17px}
-.btn{border:1px solid var(--line);border-radius:9px;background:#35264d;color:#f3eaff;padding:9px 13px;cursor:pointer}
-.btn:hover{background:#483260}
+.check input{accent-color:var(--bbv2-border-cfb4ff,#cfb4ff);width:17px;height:17px}
+.btn{border:1px solid var(--line);border-radius:9px;background:var(--bbv2-bg-35264d,#35264d);color:var(--bbv2-fg-f3eaff,#f3eaff);padding:9px 13px;cursor:pointer}
+.btn:hover{background:var(--bbv2-bg-483260,#483260)}
 .right{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:720px){.layout{grid-template-columns:1fr}.card{padding:18px}header,main,footer{padding-left:16px;padding-right:16px}}
 @media(max-width:360px){.fields{grid-template-columns:1fr}}
 </style>
+
+<!-- BBIYAK seasonal theme v2 -->
+<script src="bbiyak-theme.js?v=2"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=2">
 </head>
 <body>
 <main>

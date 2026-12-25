@@ -146,30 +146,30 @@ const check=(k,l)=>'<label><input type="checkbox" data-k="'+k+'" '+(s[k]?'checke
 function select(k,l,list){
  return '<label>'+l+'<select data-k="'+k+'">'+list.map((v,i)=>{let [a,b]=Array.isArray(v)?v:[i,v];return '<option value="'+esc(a)+'" '+(String(s[k]??0)===String(a)?'selected':'')+'>'+esc(b)+'</option>'}).join('')+'</select></label>'
 }
-const grid=(...l)=>'<div class="grid">'+l.join('')+'</div>',cards=l=>'<div class="cards">'+l.join('')+'</div>',fold=(title,body)=>{const hint=['능력치 버프','패시브 · 캐릭터 버프','도핑 및 시너지'].includes(title);return '<details data-fold="'+title+'"'+(title==='어빌리티 · 연마제 · 시에나'?' open':'')+'><summary>'+title+(hint?'<span class="fold-hint">선택하여 입력</span>':'')+'</summary>'+body+'</details>'},line=(k,v)=>'<div class="line"><span>'+k+'</span><strong>'+v+'</strong></div>';
+const grid=(...l)=>'<div class="grid">'+l.join('')+'</div>',cards=l=>'<div class="cards">'+l.join('')+'</div>',fold=(title,body)=>'<details><summary>'+title+'</summary>'+body+'</details>',line=(k,v)=>'<div class="line"><span>'+k+'</span><strong>'+v+'</strong></div>';
 function gear(i){
  const w=weights[s.type],items=[...db.values()].filter(e=>e.slot===i);
  const list=items.filter(e=>s.all||fits(e,s.char,s.type)||e.id===s['g'+i]);
  return '<div class="row"><div>'+check('use'+i,slots[i])+' <img hidden id="pic'+i+'" alt=""> <small id="part'+i+'"></small>'+(i<10?select('g'+i,'',[[0,'직접 입력'],...list.map(e=>[e.id,e.name+' · '+e.type])]):'')+'</div>'+cols.map(j=>inp(key(i,j),j%2?'인챈트':w[6+j/2])).join('')+'</div>'
 }
 function render(){
- const expanded=new Map(Array.from($('panel').querySelectorAll('details'),d=>[d.dataset.fold,d.open]));
+ const expanded=Array.from($('panel').querySelectorAll('details'),d=>d.open);
  const w=weights[s.type],pairs=o=>Object.keys(o).map(k=>[k,k]),lv=(k,l,n)=>select(k,l,range(n+1).map(i=>'LV '+i));
  $('tabs').innerHTML=presets.map((_,i)=>'<button class="'+(i===index?'active':'')+'" data-tab="'+i+'">세팅 '+(i+1)+'</button>').join('')+'<button id="copy">다음 칸에 복사</button><button id="demo">아페 어려움 예시</button><button id="reset">초기화</button>';
- $('panel').innerHTML='<section class="target-panel"><h2>대상 선택</h2>'+select('field','',D.fields.map(fieldName))+'<p class="muted">'+D.fields[s.field][2]+'</p>'+
- fold('속성 및 최종 계수 보정',grid(inp('enemy','적 속성 추정값'),inp('attrManual','속성 배율 (0 자동)',10,0,.01),inp('offset','최종 계수 가감',1e6,-1e6))+'<small>최종 계수는 기본 계수의 약 1.2배로 계산합니다. 원본과 차이가 있으면 가감값으로 조정하세요.</small>')+'</section>'+
- '<section class="character-panel"><div class="line"><h2>캐릭터와 스킬</h2><img id="face" src="images/'+s.char+'.png" alt=""></div>'+
+ $('panel').innerHTML='<section><div class="line"><h2>캐릭터와 스킬</h2><img id="face" src="images/'+s.char+'.png" alt=""></div>'+
  grid(select('char','캐릭터',pairs(D.skills)),select('type','공격 타입',pairs(D.skills[s.char])),select('skill','스킬 프리셋',sk(s).skills.map(a=>a[0])),inp('rate','스킬 배율 (%)',100000,0,.01),inp('crit','크리 배율 (%)',9999,0,.01),inp('hits','타수',1000,1),inp('extra','무기 추가 대미지',1e10),inp('eta','에타 레벨',100,1),inp('attr','속성 값'))+
  '<div class="line"><span id="skillSource"></span><button type="button" id="skillReset">스킬 기본값 적용</button></div><div class="extras">'+check('combo','콤보')+check('noCrit','비치명타')+'</div></section>'+
- '<section class="stats-panel"><h2>능력치</h2>'+grid(inp('main',w[8]),inp('sub',w[9]),inp('dex','DEX'))+'<p id="stats"></p>'+
- fold('능력치 버프','<small>주·보조 스탯과 DEX에 공통 적용</small>'+cards(HIT.buffs.map(([l,p],i)=>[9,10,12,24,25,27].includes(i)?'':check('b'+i,'<img alt="" src="images/'+p+'">'+l.replace('DEX','스탯')+(config[i]?'':' '+labels[i])).replace('</label>',(config[i]?'<input type="number" data-k="bv'+i+'" min="0" max="'+config[i][1]+'" value="'+(s['bv'+i]??config[i][0])+'">':'')+'</label>')))+grid(...[w[8],w[9],'DEX'].map((l,i)=>inp('plus'+i,l+' 추가'))))+'</section>'+
+ '<section><h2>대상 선택</h2>'+select('field','',D.fields.map(fieldName))+'<p class="muted">'+D.fields[s.field][2]+'</p>'+
+ fold('속성 및 최종 계수 보정',grid(inp('enemy','적 속성 추정값'),inp('attrManual','속성 배율 (0 자동)',10,0,.01),inp('offset','최종 계수 가감',1e6,-1e6))+'<small>최종 계수는 기본 계수의 약 1.2배로 계산합니다. 원본과 차이가 있으면 가감값으로 조정하세요.</small>')+'</section>'+
+ '<section><h2>능력치</h2>'+grid(inp('main',w[8]),inp('sub',w[9]),inp('dex','DEX'))+'<p id="stats"></p>'+
+ fold('능력치 버프','<small>선택하여 입력 · 주·보조 스탯과 DEX에 공통 적용</small>'+cards(HIT.buffs.map(([l,p],i)=>[9,10,12,24,25,27].includes(i)?'':check('b'+i,'<img alt="" src="images/'+p+'">'+l.replace('DEX','스탯')+(config[i]?'':' '+labels[i])).replace('</label>',(config[i]?'<input type="number" data-k="bv'+i+'" min="0" max="'+config[i][1]+'" value="'+(s['bv'+i]??config[i][0])+'">':'')+'</label>')))+grid(...[w[8],w[9],'DEX'].map((l,i)=>inp('plus'+i,l+' 추가'))))+'</section>'+
  fold('패시브 · 캐릭터 버프',cards([check('weak','약점 간파'),check('fever','피버'),check('club','클럽 공격력 증가'),...sk(s).ch.map((v,i)=>check('ch'+i,v+(!D.effects[v]?.some(Boolean)?' · 수동 보정':'')))])+grid(lv('sniper','저격 연마',10),lv('rune','심화 룬',3),lv('justice','정의의 심판',40),lv('corridor','회랑 최종 대미지',5),lv('linkCrit','소울링크 치명타',20),lv('linkEnd','소울링크 최종',5)))+
  fold('도핑 및 시너지','<h3>이자벨 계열 · 최대 50%</h3>'+cards(drugs.slice(0,5).map((l,i)=>check('drug'+i,l+(i?' +10%':' +20%'))))+'<h3>일반 · 최대 30%</h3>'+cards(drugs.slice(5).map((l,i)=>check('drug'+(i+5),l+(i<4?' +5%':' +10%'))))+'<small>시너지 효과는 아래 배율 보정에 더하세요. 능력치 효과는 능력치 버프에서 선택합니다.</small>')+
  '<section><div class="line"><h2>장비</h2><small id="db">장비 DB '+db.size+'개 연결</small></div><div class="line">'+check('all','모든 장비 표시')+select('mode','',['기본 최대값','기본 최소값','한계치까지 인챈트'])+'</div><p class="muted">장비를 선택할 때 위 기준을 적용합니다. 체크를 해제하면 해당 부위를 제외합니다.</p>'+rows.map(gear).join('')+
  grid(inp('common','공통 장비 보정 (양쪽)'),inp('series','기본 계열 공격력 (%)'),inp('coreEnd','코어 최종 대미지 (%)',100,0,.1))+
  fold('어빌리티 · 연마제 · 시에나',grid(...[0,6,10].map(i=>inp('ability'+i,slots[i]+' 주 공격력 추가')),inp('helm','투구 스킬 배율 가산 (%)'),...[0,1,2,3,4,5,6,7].map(i=>inp('si'+i,slots[i]+' 시에나 (%)',100,0,.5))))+'</section>'+
  '<section><h2>배율 합계</h2><div id="muls"></div>'+fold('배율 보정 · 직접 입력 (%)',grid(...names8.map((l,i)=>inp('m'+i,l,9999,-100,.01))))+'</section>';
- $('panel').querySelectorAll('details').forEach(d=>{if(expanded.has(d.dataset.fold))d.open=expanded.get(d.dataset.fold)});
+ $('panel').querySelectorAll('details').forEach((d,i)=>d.open=!!expanded[i]);
  for(let i=0;i<10;i++)photo(i,db.get(s['g'+i])?.image);
  update()
 }
@@ -182,7 +182,7 @@ function update(){
  $('out').innerHTML='<small>'+s.char+' · '+s.type+' · '+sk(s).skills[s.skill][0]+'</small><div class="big">'+fmt(r.coef)+'</div>'+[0,2].map(j=>line(w[6+j/2]+' (인챈트)',fmt(r.a[j])+' (+'+fmt(r.a[j+1])+')')).join('')+line('예상 최종 계수',fmt(r.final))+(s.offset?'<small>계수 보정 '+fmt(s.offset)+' 적용 중 · 대상 선택에서 변경</small>':'')+'<hr><b>'+fieldName(f)+'</b>'+line('1타 상한',fmt(r.cap))+line('예상 1타',fmt(r.hit))+'<small>예상 총 대미지 · '+s.hits+'타</small><div class="big">'+fmt(r.total)+'</div>'+(r.pierce<=0?'<p>몬스터 방어를 관통하지 못합니다.</p>':r.total?line('처치 예상',fmt(Math.ceil(r.hp/r.total))+'회'):'')+
  line('방어 15% 무시 · 1타',fmt(compute(s,s.field,15).hit))+line('방어 50% 무시 · 1타',fmt(compute(s,s.field,50).hit))+'<hr><b>같은 대상 비교 · 총 대미지</b>'+presets.map((p,i)=>line('세팅 '+(i+1)+' · '+p.char,fmt(compute({...p,enemy:s.enemy},s.field).total))).join('');
  $('process').innerHTML=r.steps.map(([k,v])=>line(k,fmt(v))).join('')+line('무기 추가',fmt(s.extra||0))+line('추가 피해량',fmt(r.m[2])+'%')+'<small>장비 기본 / 인챈트 가중치<br>'+w[6]+' × '+w[0]+' / '+w[1]+'<br>'+w[7]+' × '+w[2]+' / '+w[3]+'<br>'+w[8]+' × '+w[4]+' + '+w[9]+' × '+w[5]+'</small>';
- $('bar').innerHTML='<span>계수 <strong>'+fmt(r.coef)+'</strong></span>'
+ $('bar').innerHTML='<span>계수 <strong>'+fmt(r.coef)+'</strong></span><span>총 '+fmt(r.total)+' ↑</span>'
 }
 function equip(p,i){
  const e=db.get(p['g'+i]),w=weights[p.type];
