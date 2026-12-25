@@ -139,7 +139,7 @@ body.tw-overlay #overlayCredit{
   <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">새 창에서 열기 ↗</button>
   <button id="change" hidden>폴더 변경</button>
   <div id="status" role="status"></div>
-  <p id="overlayWarning"><strong>경고</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석하여 오버레이합니다.</p>
+  <p id="overlayWarning"><strong>경고 :</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석하여 오버레이합니다.</p>
 </div>
 <div id="start">
   <h2>로그 원본 및 복사 폴더 설정</h2>
@@ -380,14 +380,16 @@ async function scan(){
  sources.sort((x,y)=>dateOf(y.name).localeCompare(dateOf(x.name)));
  todayFound=sources.some(h=>dateOf(h.name)===today);
  if(initial&&!sources.length)throw Error('원본 폴더에 TWChatLog 파일이 없습니다.');
- const kept=new Map(initial?[]:files.map(h=>[h.name,h]));let copied=0;
+ const kept=new Map(initial?[]:files.map(h=>[h.name,h]));let copied=0,skipped=0;
+ if(initial)$('status').textContent=`로그 확인 0/${sources.length} · 복사 0개 · 건너뜀 0개`;
  for(let i=0;i<sources.length;i++){
    const result=await syncOne(sources[i],initial);
    kept.set(result.h.name,result.h);
-   if(result.changed){
-    copied++;
-    $('status').textContent="복사 완료 "+(i+1)+"/"+sources.length+" · "+sources[i].name;
-   }
+   if(result.changed)copied++;else skipped++;
+   $('status').textContent=initial
+    ?`로그 확인 ${i+1}/${sources.length} · 복사 ${copied}개 · 건너뜀 ${skipped}개`
+    :`오늘 로그 복사 ${i+1}/${sources.length} 완료`;
+   if(initial&&(i+1)%8===0)await new Promise(r=>setTimeout(r,0));
    if(result.rebuilt)pendingRebuild.add(result.h.name);
    if(initial){
     const d=dateOf(result.h.name);
@@ -409,19 +411,21 @@ async function scan(){
  $('day').value=V.name;
  pendingRebuild.clear();
  firstScan=false;
- return copied;
+ return {initial,checked:sources.length,copied,skipped};
 }
 // 지난 날짜는 새 복사본이 있거나 요약이 없을 때만 분석
 async function index(){
-  if(indexing||!dir)return;indexing=true;const me=session;let n=0,dirty=false;
-  try{for(const h of files.slice(1)){
+  if(indexing||!dir)return true;indexing=true;const me=session;let n=0,dirty=false;
+  const pending=files.slice(1).filter(h=>days[dateOf(h.name)]?.v!==VER);
+  try{for(const h of pending){
     if(me!==session)return;
     const d=dateOf(h.name);
     if(days[d]?.v===VER)continue;
-    $('idx').textContent=`지난 로그 읽는 중… ${d}`;
+    const msg=`지난 로그 분석 중 ${n+1}/${pending.length} · ${d}`;
+    $('idx').textContent=msg;$('status').textContent=msg;
     const P=mk(h);await read(P);if(me!==session)return;
     days[d]=summary(P);n++;dirty=true;if(n%5===0){saveDays();if(view!=='live')renderAll()}
-  }}catch(e){console.warn(e)}
+  }return true}catch(e){console.warn(e);return false}
   finally{indexing=false;$('idx').textContent='';if(dirty){saveDays();renderAll()}}
 }
 async function tick(force=false){
@@ -432,12 +436,16 @@ async function tick(force=false){
   busy=true;lastReadAt=Date.now();
   try{
     $('status').className='';$('status').textContent=firstScan?'최초 로그 용량 비교 및 복사 중…':'오늘 로그 복사 중…';
-    const copied=await scan();
+    const {initial,checked,copied,skipped}=await scan();
+    const scanned=initial?`로그 확인 ${checked}/${checked} 완료 · 복사 ${copied}개 · 건너뜀 ${skipped}개`:`복사 ${copied}개 완료`;
+    $('status').textContent=`${scanned} · 최신 로그 분석 중…`;
     const g=await read(L),v=V!==L&&await read(V);fails=0;
     if((g||copied||!days[L.date])&&L.date){days[L.date]=summary(L);if(!tick.s||Date.now()-tick.s>30000){tick.s=Date.now();saveDays()}}
     if(g||v||copied||!drawn)renderAll();
-    await index();
-    const s=$('status');s.className='live';s.textContent=`${todayFound?'복사본 읽기':'오늘 로그 없음 (생성 대기)'} · ${copied}개 갱신 · 마지막 확인 ${new Date().toLocaleTimeString('ko-KR',{hour12:false})} · 마지막 로그 ${hms(L.lastT)}`;clock();
+    const historyOK=await index();
+    const s=$('status');s.className=historyOK?'live':'err';
+    const result=initial?scanned:(todayFound?`복사본 읽기 · ${copied}개 갱신`:'오늘 로그 없음 (생성 대기)');
+    s.textContent=`${result}${initial&&!todayFound?' · 오늘 로그 생성 대기':''}${historyOK?'':' · 지난 로그 일부 분석 실패 (다음 주기 재시도)'} · 마지막 확인 ${new Date().toLocaleTimeString('ko-KR',{hour12:false})} · 마지막 로그 ${hms(L.lastT)}`;clock();
   }catch(e){
     // 게임이 쓰는 순간과 겹치면 한두 번 실패할 수 있어 다음 차례에 다시 읽음
     ++fails;$('status').className='err';$('status').textContent='복사 또는 읽기 실패 (지금 읽기로 재시도): '+e.message;
