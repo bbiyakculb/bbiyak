@@ -141,7 +141,8 @@ body.pattern-guide #toggleIndexMenu[hidden]{display:none!important}
 }
 
 /* Horizontal grab lines stay absolutely positioned in existing grid gaps. */
-body.pattern-guide .layout.personal-layout > .maps{position:relative}
+body.pattern-guide .layout.personal-layout > .maps,
+body.pattern-guide .layout.personal-layout > .panel{position:relative}
 body.pattern-guide .map-row-divider{
   position:absolute;left:0;right:0;height:14px;transform:translateY(-50%);
   display:block;z-index:5;cursor:row-resize;touch-action:none;user-select:none;
@@ -160,7 +161,7 @@ body.pattern-guide .map-row-divider:focus-visible{outline:1px solid var(--bbiyak
 </style>
 <script src="bbiyak-theme.js?v=5"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=6">
-</head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><div class="personal-heading-actions"><button type="button" id="openMapLayout">지도 설정</button><button type="button" id="toggleIndexMenu" aria-pressed="false" hidden>메뉴숨기기</button><button id="admin">관리자 모드</button></div></header><div class="layout personal-layout" id="personalMapLayout"><section class="maps map-private" id="maps"></section><div id="mapSplitter" role="separator" tabindex="0" aria-label="지도 영역 너비 조절" aria-orientation="vertical" aria-controls="maps" title="드래그하여 지도 너비 조절 · 방향키 사용 가능 · 두 번 클릭하면 기본 너비"></div><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section></aside></div></main><dialog id="modal"></dialog><dialog id="personalMapDialog" aria-labelledby="personalMapTitle">
+</head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><div class="personal-heading-actions"><button type="button" id="openMapLayout">지도 설정</button><button type="button" id="toggleIndexMenu" aria-pressed="false" hidden>메뉴숨기기</button><button id="admin">관리자 모드</button></div></header><div class="layout personal-layout" id="personalMapLayout"><section class="maps map-private" id="maps"></section><div id="mapSplitter" role="separator" tabindex="0" aria-label="지도 영역 너비 조절" aria-orientation="vertical" aria-controls="maps" title="드래그하여 지도 너비 조절 · 방향키 사용 가능 · 두 번 클릭하면 기본 너비"></div><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area" id="guideNotesArea"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section><div id="notesSplitter" class="map-row-divider" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="패턴 및 참고사항 높이 조절" aria-controls="guideNotesArea" title="위아래로 드래그하여 참고사항 높이 조절 · 두 번 클릭하면 기본 높이"></div></aside></div></main><dialog id="modal"></dialog><dialog id="personalMapDialog" aria-labelledby="personalMapTitle">
 <h2 id="personalMapTitle">개인 지도 설정</h2><p class="map-pref-hint">보고 싶은 지도를 선택하고 각 지도의 상대 크기를 조절하세요. 지도 사이의 얇은 선을 드래그해도 크기를 바꿀 수 있습니다. 다른 사람의 화면에는 영향을 주지 않습니다.</p>
 <div id="personalMapRows"></div><div id="mapPrefStatus" role="status" aria-live="polite"></div>
 <div class="map-pref-actions"><button type="button" id="showAllMaps">전체 표시</button><button type="button" id="resetMapLayout">기본값</button><button type="button" id="closeMapLayout" class="primary">완료</button></div>
@@ -229,10 +230,11 @@ const count=5, layout=document.getElementById("personalMapLayout"), maps=documen
  rows=document.getElementById("personalMapRows"), status=document.getElementById("mapPrefStatus"),
  opener=document.getElementById("openMapLayout");
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const defaults=()=>({split:null,visible:Array(count).fill(true),weights:Array(count).fill(1)});
+const defaults=()=>({split:null,notesSplit:null,recordsNotesSplit:null,visible:Array(count).fill(true),weights:Array(count).fill(1)});
 function normalizePrefs(value){
  const d=defaults();if(!value||typeof value!=="object")return d;
  if(typeof value.split==="number"&&Number.isFinite(value.split))d.split=clamp(value.split,0,100);
+ for(const key of ["notesSplit","recordsNotesSplit"])if(typeof value[key]==="number"&&Number.isFinite(value[key]))d[key]=clamp(value[key],0,100);
  if(Array.isArray(value.visible))d.visible=d.visible.map((v,i)=>typeof value.visible[i]==="boolean"?value.visible[i]:v);
  if(Array.isArray(value.weights))d.weights=d.weights.map((v,i)=>typeof value.weights[i]==="number"&&Number.isFinite(value.weights[i])?clamp(value.weights[i],.5,3):v);
  return d;
@@ -318,6 +320,74 @@ for(let k=0;k<count-1;k++){
  rowHandles.push(handle);maps.append(handle);
 }
 
+// The notes divider shares the map separator styling but has its own local height.
+const notesSplitter=document.getElementById("notesSplitter"),panel=notesSplitter.parentElement,
+ patternArea=panel.querySelector(".pattern-area"),notesArea=document.getElementById("guideNotesArea"),
+ main=layout.closest("main");
+let notesDrag=null,notesFrame=0;
+function notesKey(){return main.classList.contains("records-view")?"recordsNotesSplit":"notesSplit";}
+function notesAvailable(){return Math.max(0,panel.clientHeight-(parseFloat(getComputedStyle(panel).rowGap)||0));}
+function notesLimits(){
+ const h=notesAvailable();
+ if(!h)return {min:12,max:88};
+ return {min:clamp(Math.min(145,h*.45)/h*100,12,45),max:clamp((h-Math.min(85,h*.35))/h*100,65,88)};
+}
+function currentNotesPercent(){
+ const h=notesAvailable();
+ return h?patternArea.getBoundingClientRect().height/h*100:60;
+}
+function positionNotesDivider(){
+ const box=panel.getBoundingClientRect(),first=patternArea.getBoundingClientRect(),second=notesArea.getBoundingClientRect();
+ if(box.height<=0||box.width<=0){notesSplitter.hidden=true;return;}
+ notesSplitter.hidden=false;
+ notesSplitter.style.top=((first.bottom+second.top)/2-box.top)+"px";
+ const {min,max}=notesLimits(),value=Math.round(currentNotesPercent());
+ notesSplitter.setAttribute("aria-valuemin",Math.round(min));
+ notesSplitter.setAttribute("aria-valuemax",Math.round(max));
+ notesSplitter.setAttribute("aria-valuenow",value);
+ notesSplitter.setAttribute("aria-valuetext","참고사항 높이 "+(100-value)+"%");
+}
+function scheduleNotesDivider(){
+ if(notesFrame)return;
+ notesFrame=raf(()=>{notesFrame=0;positionNotesDivider();});
+}
+function applyNotesLayout(){
+ const saved=prefs[notesKey()],{min,max}=notesLimits();
+ if(saved===null){panel.style.removeProperty("grid-template-rows");}
+ else{
+  const value=clamp(saved,min,max);
+  const tracks="minmax(0,"+value.toFixed(3)+"fr) minmax(0,"+(100-value).toFixed(3)+"fr)";
+  if(panel.style.gridTemplateRows!==tracks)panel.style.gridTemplateRows=tracks;
+ }
+ scheduleNotesDivider();
+}
+notesSplitter.addEventListener("pointerdown",e=>{
+ if(e.button!==0||notesDrag)return;
+ const height=notesAvailable();if(!height)return;
+ notesDrag={id:e.pointerId,y:e.clientY,height,initial:currentNotesPercent(),key:notesKey()};
+ notesSplitter.classList.add("dragging");
+ try{notesSplitter.setPointerCapture(e.pointerId);}catch(_){}
+ e.preventDefault();
+});
+notesSplitter.addEventListener("pointermove",e=>{
+ if(!notesDrag||e.pointerId!==notesDrag.id||notesDrag.key!==notesKey())return;
+ const d=notesDrag,{min,max}=notesLimits();
+ prefs[d.key]=clamp(d.initial+(e.clientY-d.y)/d.height*100,min,max);
+ applyNotesLayout();
+});
+function finishNotesDrag(e){
+ if(!notesDrag||e.pointerId!==notesDrag.id)return;
+ notesDrag=null;notesSplitter.classList.remove("dragging");save();scheduleNotesDivider();
+}
+for(const event of ["pointerup","pointercancel","lostpointercapture"])notesSplitter.addEventListener(event,finishNotesDrag);
+notesSplitter.addEventListener("keydown",e=>{
+ const {min,max}=notesLimits();let value=currentNotesPercent();
+ if(e.key==="ArrowUp")value-=2;else if(e.key==="ArrowDown")value+=2;
+ else if(e.key==="Home")value=min;else if(e.key==="End")value=max;else return;
+ e.preventDefault();prefs[notesKey()]=clamp(value,min,max);applyNotesLayout();save();
+});
+notesSplitter.addEventListener("dblclick",()=>{prefs[notesKey()]=null;applyNotesLayout();save();});
+
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(prefs));storageAvailable=true;}
  catch(_){storageAvailable=false;}
@@ -355,6 +425,7 @@ function applyMaps(){
  maps.style.gridTemplateRows=tracks.length?tracks.join(" "):"none";
  layout.classList.toggle("no-personal-maps",!tracks.length);
  applySplit();
+ applyNotesLayout();
  for(let i=0;i<controls.length;i++){
    const {check,range,out}=controls[i];check.checked=prefs.visible[i];range.value=prefs.weights[i];
    range.disabled=!prefs.visible[i];out.textContent=prefs.weights[i].toFixed(1)+"배";
@@ -408,12 +479,12 @@ splitter.addEventListener("keydown",e=>{
  e.preventDefault();prefs.split=clamp(next,min,max);applySplit();save();
 });
 splitter.addEventListener("dblclick",()=>{prefs.split=null;applySplit();save();});
-window.addEventListener("resize",applySplit,{passive:true});
-if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(()=>{applySplit();scheduleRowHandles();});ro.observe(layout);ro.observe(maps);}
+window.addEventListener("resize",()=>{applySplit();applyNotesLayout();},{passive:true});
+if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(()=>{applySplit();scheduleRowHandles();applyNotesLayout();});ro.observe(layout);ro.observe(maps);ro.observe(panel);}
 // Original polling updates public/private classes, but our preferences are separate.
 if(typeof MutationObserver==="function"){
  const mo=new MutationObserver(applyMaps);mo.observe(maps,{childList:true});
- const viewObserver=new MutationObserver(scheduleRowHandles);viewObserver.observe(layout.closest("main"),{attributes:true,attributeFilter:["class"]});
+ const viewObserver=new MutationObserver(()=>{scheduleRowHandles();applyNotesLayout();});viewObserver.observe(layout.closest("main"),{attributes:true,attributeFilter:["class"]});
 }
 window.addEventListener("storage",e=>{if(e.key===KEY){try{prefs=normalizePrefs(JSON.parse(e.newValue||"null"));applyMaps();}catch(_){}}});
 applyMaps();
