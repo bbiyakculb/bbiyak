@@ -54,6 +54,16 @@ body.pattern-guide button:focus-visible,body.pattern-guide input:focus-visible,b
 body.pattern-guide .maps{max-height:100%}
 
 /* Personal map layout. This affects only local presentation, never server state. */
+body.pattern-guide{
+  --personal-divider-color:var(--bbiyak-theme-accent,#9a85b8);
+  --personal-divider-active:var(--bbiyak-theme-accent,#d6bfff);
+}
+@supports(color:color-mix(in srgb,white,black)){
+ body.pattern-guide{
+   --personal-divider-color:color-mix(in srgb,var(--bbiyak-theme-accent,#9a85b8) 38%,var(--bbiyak-theme-border,#51435f) 62%);
+ }
+}
+
 body.pattern-guide .personal-heading-actions{
   grid-area:admin;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;align-items:start;min-width:0;
 }
@@ -74,15 +84,15 @@ body.pattern-guide #mapSplitter{
 }
 body.pattern-guide #mapSplitter::before{
   content:"";position:absolute;top:2px;bottom:2px;left:50%;transform:translateX(-50%);
-  width:2px;border-radius:2px;background:var(--bbiyak-theme-border,#51435f);
+  width:2px;border-radius:2px;background:var(--personal-divider-color);
 }
 body.pattern-guide #mapSplitter::after{
   content:"↔";position:relative;z-index:1;display:grid;place-items:center;font-size:11px;font-weight:800;
-  width:15px;height:38px;border:1px solid var(--bbiyak-theme-border,#51435f);border-radius:7px;
+  width:15px;height:38px;border:1px solid var(--personal-divider-color);border-radius:7px;
   color:var(--bbiyak-theme-accent,#d6bfff);background:var(--bbiyak-theme-surface,#241c30);
 }
 body.pattern-guide #mapSplitter:is(:hover,:focus-visible,.dragging)::before{
-  background:var(--bbiyak-theme-accent,#d6bfff);width:3px;
+  background:var(--personal-divider-active);width:3px;
 }
 body.pattern-guide #mapSplitter:focus-visible{outline:2px solid var(--bbiyak-theme-accent,#d6bfff);outline-offset:1px}
 body.pattern-guide .layout.personal-layout.no-personal-maps{grid-template-columns:minmax(0,1fr)!important}
@@ -140,10 +150,10 @@ body.pattern-guide .map-row-divider{
 body.pattern-guide .map-row-divider[hidden]{display:none!important}
 body.pattern-guide .map-row-divider::before{
   content:"";position:absolute;left:0;right:0;top:50%;
-  height:1px;transform:translateY(-50%);background:var(--bbiyak-theme-border,#51435f);
+  height:2px;transform:translateY(-50%);background:var(--personal-divider-color);
 }
 body.pattern-guide .map-row-divider:is(:hover,:focus-visible,.dragging)::before{
-  height:2px;background:var(--bbiyak-theme-accent,#d6bfff);
+  height:3px;background:var(--personal-divider-active);
 }
 body.pattern-guide .map-row-divider:focus-visible{outline:1px solid var(--bbiyak-theme-accent,#d6bfff);outline-offset:-2px}
 @media(pointer:coarse){body.pattern-guide .map-row-divider{height:18px}}
