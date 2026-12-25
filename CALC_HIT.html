@@ -21,17 +21,101 @@ summary small{display:block;margin-top:3px;font-weight:400;font-size:12px}.perso
 <!-- BBIYAK seasonal theme v2 -->
 <script src="bbiyak-theme.js?v=2"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=2">
+
+<style>
+/* 계산기 전용 밀집형 배열: 계절 테마의 색상과 앱 계산 로직 유지 */
+body{line-height:1.35}
+header,main,footer{padding-inline:18px}
+header{padding-top:20px}
+header p{font-size:15px;line-height:1.3}
+h1{margin:4px 0 12px;line-height:1.2}
+main{gap:10px}
+section,aside,details{padding:11px;border-radius:12px;margin-bottom:9px}
+h2,summary{font-size:17px;line-height:1.3}
+p{margin:5px 0}
+small,.muted,footer{font-size:12px;line-height:1.35}
+button,input,select{padding:5px 7px;border-radius:7px;line-height:1.3}
+button{font-size:13px}
+.line,.choice,.slot,.extras,.buff{gap:5px}
+.line{margin:3px 0}
+.hit-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;margin-bottom:9px;align-items:stretch}
+.hit-top>section{margin:0;padding:9px;min-width:0}
+.hit-top h2{font-size:16px}
+.hit-character .choice{display:flex;align-items:center;flex-wrap:wrap;margin:5px 0;gap:4px;font-size:13px}
+.hit-character .choice img{width:24px;height:24px;flex:0 0 24px}
+.hit-character .choice select{flex:1 1 89px;min-width:80px;width:0;padding:4px 5px;font-size:13px}
+.hit-character .choice label{display:flex;align-items:center;gap:4px;flex:0 0 auto;width:auto;white-space:nowrap;font-size:12px}
+.hit-character .choice input[type=number]{width:53px;padding:4px;font-size:13px;margin:0}
+.hit-character #reset{padding:4px 7px;font-size:12px}
+.hit-character #db{display:block;font-size:11px}
+.personal .tools{gap:5px;margin:6px 0 0}
+.personal .tools button{padding:5px 6px;font-size:12px}
+.personal small:not(:empty){margin-top:5px}
+.buffs{gap:4px}
+.buff{padding:5px 6px;font-size:12px;gap:4px}
+.buff img{width:23px;height:23px}
+.buff input[type=number]{padding:3px 4px;width:52px}
+summary small{margin-top:2px}
+.wide{margin-top:5px}
+#search{margin-bottom:3px}
+#slots{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:3px}
+#slots:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+#slots::-webkit-scrollbar{height:6px}
+#slots::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.slot-scroll-hint{display:block;text-align:right;font-size:11px;color:var(--muted);margin:2px 0}
+.slot-scroll-hint[hidden]{display:none}
+#slots>div{display:flex;align-items:center;flex-wrap:nowrap;gap:4px;min-width:760px;border-top:1px solid var(--line);padding:5px 0}
+#slots>div>.slot,#slots>div>.extras{display:contents}
+#slots .slot>label:first-child{order:1;flex:0 0 61px;width:61px;white-space:nowrap;font-size:12px}
+#slots .slot>img{order:2;flex:0 0 21px;width:21px;height:21px}
+#slots .slot>img[hidden]{display:none}
+#slots .slot>select,#slots .slot>span{order:3;flex:1 1 110px!important;width:0;min-width:105px;font-size:12px;white-space:nowrap}
+#slots .slot>select{padding:4px 5px}
+#slots .slot>input[type=number],#slots .slot>.hit-direct{order:4}
+#slots .hit-direct{display:flex;align-items:center;gap:3px;flex:0 0 auto;width:auto;font-size:11px;white-space:nowrap;margin:0}
+#slots .slot>input[type=number],#slots .hit-direct input[type=number]{width:49px;padding:3px 3px;margin:0;font-size:13px}
+#slots .extras>select{order:5;flex:0 1 94px;width:94px;min-width:82px;padding:4px 4px;font-size:11px}
+#slots .extras>label{order:6;display:flex;align-items:center;gap:3px;flex:0 0 auto;margin:0;white-space:nowrap;font-size:11px}
+#slots .extras>label>input[type=number]{width:42px;padding:3px 3px;margin:0;font-size:13px}
+#slots .extras>span[id^="range"]{order:7;flex:0 0 auto;font-size:10px;white-space:nowrap;color:var(--muted)}
+#slots .extras>span[id^="range"]:empty{display:none}
+#slots .slot>strong{order:8;flex:0 0 35px;min-width:35px;text-align:right;font-size:12px;margin-left:1px}
+#slots input[type=number]{appearance:textfield;-moz-appearance:textfield}
+#slots input[type=number]::-webkit-inner-spin-button,#slots input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.score{font-size:35px}
+.meter{margin:8px 0;padding:8px}
+aside p{margin:4px 0}
+aside select{margin-top:6px}
+aside{top:10px}
+.tools{margin-top:7px;gap:5px}
+footer{padding-block:8px 24px}
+@media(max-width:1000px){#mini{padding:7px 12px;margin-bottom:8px}}
+@media(max-width:660px){
+ header,main,footer{padding-inline:10px}
+ header{padding-top:14px}
+ section,aside,details{padding:9px}
+ .hit-top{gap:6px}
+ .hit-top>section{padding:8px}
+ .hit-top h2{font-size:15px}
+ .hit-character .choice select,.hit-character .choice input[type=number]{font-size:16px}
+ .personal .tools button{flex-basis:100%}
+ #slots input[type=number]{font-size:16px}
+ #slots>div{min-width:790px}
+ #slots .slot>select,#slots .extras>select{font-size:13px}
+}
+@media(max-width:480px){.hit-top{grid-template-columns:1fr}.personal .tools button{flex-basis:0}}
+</style>
 </head><body><header><p>삐약 · 테일즈위버</p><h1>명중 계산기</h1></header>
 <a id="mini" href="#result"><strong id="mobile"></strong><span id="miniStatus">사냥터 비교 ↓</span></a>
 <main><div>
-<section><div class="line"><h2>캐릭터 · 능력치</h2><button id="reset">초기화</button></div>
+<div class="hit-top"><section class="hit-character"><div class="line"><h2>캐릭터 · 능력치</h2><button id="reset">초기화</button></div>
 <div class="choice"><img id="face" alt=""><select id="char" aria-label="캐릭터"></select><select id="type" aria-label="계산 타입"></select><label>기본 DEX <input type="number" min="0" max="9999" id="dex" value="310"></label></div>
 <small id="db"></small></section>
-<section class="personal"><h2>내 계산 · 저장 / 불러오기</h2><div class="tools"><button id="download">파일 저장</button><button id="upload">파일 불러오기</button></div><small id="fileMsg" role="status"></small></section><input type="file" id="calcFile" accept=".json,application/json" hidden>
+<section class="personal"><h2>내 계산 · 저장 / 불러오기</h2><div class="tools"><button id="download">파일 저장</button><button id="upload">파일 불러오기</button></div><small id="fileMsg" role="status"></small></section></div><input type="file" id="calcFile" accept=".json,application/json" hidden>
 <details><summary>능력치 버프 <span id="final"></span><small>선택하여 입력</small></summary><p class="muted">동시에 사용할 수 없는 버프는 하나만 선택할 수 있어요. 숫자는 적용 수치 또는 스킬 레벨입니다.</p><div class="buffs" id="buffs"></div></details>
 <section><div class="line"><h2>장비 명중</h2><label><input id="all" type="checkbox">전체 장비 보기</label></div>
 <p class="muted">장비를 고르면 기본 최대 명중이 입력됩니다. 실제 수치로 수정하거나 체크를 해제해 해당 부위를 제외하세요.</p>
-<input class="wide" type="search" id="search" placeholder="장비명 또는 종류 검색" aria-label="장비 검색"><div id="slots"></div></section></div>
+<input class="wide" type="search" id="search" placeholder="장비명 또는 종류 검색" aria-label="장비 검색"><small id="slotScrollHint" class="slot-scroll-hint" hidden>← 좌우로 밀어서 전체 입력란 보기 →</small><div id="slots" role="region" aria-label="장비 명중 입력란" tabindex="0"></div></section></div>
 <aside id="result"><div class="line"><h2>내 명중</h2><strong class="score" id="score" aria-live="polite"></strong></div>
 <div class="meter" id="work"></div><div class="line"><h2>사냥터 비교</h2><button type="button" id="refOpen" aria-haspopup="dialog" aria-controls="hitRef">참고자료</button></div><select id="field" aria-label="사냥터"></select><div id="compare" class="meter"></div><small>요구 명중은 캐릭터에 따라 실제와 다를 수 있습니다.</small>
 <p class="muted">브라우저 프리셋</p><div class="tools"><select id="preset" aria-label="프리셋"><option>프리셋 1</option><option>프리셋 2</option><option>프리셋 3</option></select><button id="save">저장</button><button id="load">불러오기</button></div><small id="msg" role="status"></small></aside></main>
@@ -45,4 +129,28 @@ hitRef.addEventListener('click',event=>{
  const r=hitRef.getBoundingClientRect();
  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)hitRef.close();
 });</script><footer>출처 : 이미지 저작권은 '(주)넥슨코리아'에 있으며, 요청시 즉시 삭제</footer>
-<script src="equipment-data.js"></script><script src="hit-data.js"></script><script src="hit-app.js"></script></body></html>
+<script src="equipment-data.js"></script><script src="hit-data.js"></script><script src="hit-app.js"></script>
+<script>
+(function(){
+ const slots=document.getElementById('slots'),hint=document.getElementById('slotScrollHint');
+ if(!slots||!hint)return;
+ let timer=0;
+ function arrange(){
+   // Move the existing input, not a clone, so IDs, values and listeners remain unchanged.
+   slots.querySelectorAll('.slot > input[type="number"]').forEach(input=>{
+     const label=document.createElement('label');
+     label.className='hit-direct';
+     label.append('직접 ');
+     input.before(label);
+     label.append(input);
+   });
+   hint.hidden=slots.scrollWidth<=slots.clientWidth+1;
+ }
+ function schedule(){if(!timer)timer=requestAnimationFrame(()=>{timer=0;arrange();});}
+ new MutationObserver(schedule).observe(slots,{childList:true,subtree:true,characterData:true});
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(schedule).observe(slots);
+ window.addEventListener('resize',schedule);
+ arrange();
+})();
+</script>
+</body></html>
