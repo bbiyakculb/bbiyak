@@ -16,9 +16,9 @@ main>.card:nth-of-type(-n+2) .field input,main>.card:nth-of-type(-n+2) .field se
 @media(max-width:700px){main{grid-template-columns:minmax(0,1fr)}main>.card .eta-grid{grid-template-columns:1fr}}
 @media(max-width:480px){main>.card:nth-of-type(-n+2) .grid,main>.card:nth-of-type(-n+2) .eta-grid{grid-template-columns:1fr}}
 </style>
-<!-- BBIYAK seasonal theme v5 -->
+<!-- BBIYAK seasonal theme v6 -->
 <script src="bbiyak-theme.js?v=5"></script>
-<link rel="stylesheet" href="bbiyak-theme.css?v=5">
+<link rel="stylesheet" href="bbiyak-theme.css?v=6">
 </head><body>
 <header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>인크립트 최적화</h1></header><main><p class="intro">장비와 주문서 가격을 입력하면 목표 수치까지 가장 저렴한 조합을 계산합니다.</p>
 <section class="card"><h2 class="section-title"><span class="num">1</span>아이템</h2><div class="grid"><label class="field searchwrap"><span>장비 검색 또는 직접 입력</span><input id="itemSearch" type="search" placeholder="장비명을 입력하세요" autocomplete="off"><div id="suggestions" class="suggestions"></div></label><label class="field"><span>현재 인챈트</span><input id="current" type="number" min="0" value="0" inputmode="numeric"></label><label class="field"><span>인챈트 한계치</span><input id="limit" type="number" min="0" value="0" inputmode="numeric"></label></div><div id="statPicks" class="stat-picks"></div><div class="progress"><span id="progressText">+0 / +0</span><span>남은 수치 <b id="remainingText">0</b></span></div></section>

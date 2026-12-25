@@ -2661,3 +2661,37 @@ header[data-bbiyak-page-title] .party-heading-top {
 :root:has(body:not(.bb-game-focused):not(.mobile-playing):not(.seotda-mobile-focus) header[data-bbiyak-page-title]) {
   scrollbar-gutter:stable;
 }
+
+/* V6 — fixed upper-right artwork, matched to the existing five-chick
+   lower-right backdrop. No changes to the original character image. */
+body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {
+  content:"";
+  position:fixed;
+  z-index:-1;
+  pointer-events:none;
+  top:-12px;
+  right:-14px;
+  width:clamp(245px,36vw,540px);
+  aspect-ratio:912/842;
+  background:url("bbiyak-top-chicks.webp") center/contain no-repeat;
+  opacity:var(--bbiyak-photo-opacity,.22);
+  -webkit-mask-image:radial-gradient(ellipse at 56% 46%,#000 22%,#000 44%,transparent 76%);
+  mask-image:radial-gradient(ellipse at 56% 46%,#000 22%,#000 44%,transparent 76%);
+}
+@media(max-width:650px) {
+  body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {
+    top:-7px;
+    right:-8px;
+    width:min(62vw,320px);
+    opacity:calc(var(--bbiyak-photo-opacity,.22) * .72);
+  }
+}
+/* Keep the actual playing area clear when mobile game focus is on. */
+body.bb-game-focused::after,
+body.seotda-mobile-focus::after,
+body.mobile-playing:not(.bb-game-menu-open)::after {
+  display:none!important;
+}
+@media print {
+  body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after{display:none!important}
+}
