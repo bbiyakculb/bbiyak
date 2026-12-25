@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>테일즈위버 로그</title>
+<style>
+:root{--bg:#15171c;--panel:#1d2027;--line:#2e323c;--text:#e6e8ec;--dim:#9aa1ae;--ess:#f2c14e;--item:#7cc7f2;--exp:#8fd694;--spend:#f08a7a;--etc:#c3a6f0;--use:#f3a56b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;height:100vh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 11px}
+button{cursor:pointer}button:hover{border-color:#5a6272}
+:focus-visible{outline:2px solid var(--ess);outline-offset:1px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0 8px 0 0}
+#status{color:var(--dim);margin-left:auto;font-size:13px}
+#status.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--exp);margin-right:7px}
+#status.err{color:var(--spend)}
+#start{margin:auto;max-width:560px;padding:24px}
+#start h2{font-size:21px;margin:0 0 10px}#start p{color:var(--dim);margin:0 0 14px}
+#start .row{display:flex;gap:8px;flex-wrap:wrap}
+.main{background:var(--ess);color:#231a02;border-color:var(--ess);font-weight:700}
+#app{flex:1;min-height:0;display:flex;flex-direction:column}
+#stats{display:flex;flex-wrap:wrap;gap:8px 34px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.x_ div span{display:block;color:var(--dim);font-size:12px}
+.x_ b{font-size:19px;font-variant-numeric:tabular-nums}
+.x_ div:first-child b{color:var(--ess)}
+#cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 390px}
+section{min-height:0;display:flex;flex-direction:column}
+section+section{border-left:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;align-items:center}
+.chip{border-radius:20px;padding:3px 11px;font-size:13px;color:var(--dim)}
+.chip[aria-pressed=true]{color:var(--text);background:#333947;border-color:#5a6272}
+.scroll{overflow:auto;flex:1;min-height:0}
+.ev{display:grid;grid-template-columns:72px 1fr auto;gap:10px;padding:5px 16px;border-bottom:1px solid #22252d}
+.ev time{color:var(--dim);font-variant-numeric:tabular-nums}
+.ev span{overflow-wrap:anywhere}
+.ev b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ess{background:#2a2517}.ess span,.ess b{color:var(--ess)}
+.use b{color:var(--use)}.item b{color:var(--item)}.exp b,.hunt b{color:var(--exp)}.spend b{color:var(--spend)}.etc b,.elso b{color:var(--etc)}
+.new{animation:n 1.6s ease-out}@keyframes n{from{background:#4a4a35}}
+@media(prefers-reduced-motion:reduce){.new{animation:none}}
+.empty{padding:24px 16px;color:var(--dim)}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--bg);text-align:right;font-weight:400;font-size:12px;color:var(--dim);padding:4px 8px;white-space:nowrap}
+td{padding:4px 8px;border-bottom:1px solid #22252d;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:16px;white-space:normal}
+td button{padding:0 7px;font-size:12px;color:var(--dim)}
+td .nm{border:0;background:none;padding:2px 0;color:var(--text);font-size:14px;text-align:left}td .nm:hover{text-decoration:underline}
+tr.sel .nm{color:var(--ess)}tr.off{opacity:.45}
+@media(max-width:820px){body{height:auto}#cols{grid-template-columns:1fr}section+section{border-left:0;border-top:1px solid var(--line)}.scroll{max-height:65vh}#status{margin-left:0;width:100%}}
+
+nav{display:flex;gap:2px}nav button{border:0;background:none;color:var(--dim);border-radius:6px}nav button[aria-current=true]{background:#333947;color:var(--text);font-weight:700}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.sub{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0;align-items:center}
+.stats{display:flex;flex-wrap:wrap;gap:8px 34px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.stats div span{display:block;color:var(--dim);font-size:12px}.stats b{font-size:19px;font-variant-numeric:tabular-nums}.stats div:first-child b{color:var(--ess)}
+#calcols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 390px}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px 16px 16px;align-content:start}
+.dow{color:var(--dim);font-size:12px;text-align:center}
+.day{min-height:104px;padding:6px 8px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:1px;font-size:12px;overflow:hidden;border-radius:6px}
+.day.none{color:#666d7a;background:none}.day.on{border-color:var(--ess)}.day .d{display:flex;justify-content:space-between;color:var(--dim)}.day.today .d{color:var(--text);font-weight:700}
+.day strong{color:var(--ess);font-size:18px;line-height:1.3}.day .l{display:flex;gap:4px;justify-content:space-between}.day .l i{font-style:normal;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.day .l b{font-weight:400;white-space:nowrap}
+.pad{padding:14px 16px}.pad h2,.detail h2{font-size:15px;margin:0 0 8px}.dim{color:var(--dim)}.small{font-size:13px}
+.detail{padding:12px 16px}.detail label{display:block;font-size:13px;color:var(--dim);margin-top:10px}.detail input,.detail textarea{width:100%;color:var(--text);margin-top:3px}
+textarea{font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;resize:vertical}
+.star{border:0!important;background:none!important;font-size:15px!important;color:#666d7a!important}.star[aria-pressed=true]{color:var(--ess)!important}
+.sn{display:flex;align-items:center;gap:6px}.sn .star{padding:0}
+.prog{height:12px;background:#2b2f39;border-radius:6px;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--ess)}
+.warn{color:var(--spend);font-weight:700}
+#hours{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:150px;align-items:end;max-width:900px}
+#hours div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11px;color:var(--dim)}#hours i{background:var(--ess);border-radius:3px 3px 0 0;min-height:1px}#hours b{color:var(--text);font-weight:400}
+#timers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.tm{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px}.tm .n{display:flex;justify-content:space-between;gap:8px}.tm b{font-size:22px;font-variant-numeric:tabular-nums}.tm .prog{height:5px;margin:4px 0 0}.tm .prog i{background:var(--item)}
+.tm.soon{border-color:var(--spend)}.tm.soon b{color:var(--spend)}.tm.soon .prog i{background:var(--spend)}.tm.done{opacity:.6}
+#buffset{max-width:760px}#leads label{font-size:13px;display:flex;gap:5px;align-items:center}
+#buffset input[type=number]{width:62px;padding:2px 6px;text-align:right}
+@media(max-width:820px){#calcols{grid-template-columns:1fr}.day{min-height:78px;padding:4px}.day .l i{display:none}#calcols section+section{border-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>TW 로그</h1>
+  <nav id="nav" hidden><button data-v="live">실시간</button><button data-v="calv">달력</button><button data-v="essv">정수</button><button data-v="buffv">버프</button></nav>
+  <button id="pip" hidden title="작은 창을 항상 위에 띄웁니다">작은 창 띄우기</button>
+  <button id="change" hidden>폴더 변경</button>
+  <div id="status" role="status"></div>
+</header>
+<div id="start">
+  <h2>채팅로그 폴더를 선택하세요</h2>
+  <p>폴더 위치: <code style="color:var(--text);user-select:all">C:\Nexon\TalesWeaver\ChatLog</code><br>선택 창 위쪽 주소줄에 붙여넣으면 바로 이동합니다.</p>
+  <p>오늘 로그는 1초마다 읽고, 지난 로그는 달력에 모읍니다. 파일은 읽기만 하고 외부로 보내지 않습니다.</p>
+  <div class="row"><button id="resume" class="main" hidden></button><button id="pickDir" class="main">폴더 선택</button><button id="pickFile">파일 하나만 열기</button></div>
+  <p id="unsup" style="margin-top:14px;color:var(--spend)" hidden>이 브라우저는 실시간 읽기를 지원하지 않습니다. PC용 크롬이나 엣지로 열어 주세요.</p>
+</div>
+<main id="live" hidden>
+  <div class="sub"><select id="day" aria-label="날짜"></select>
+    <select id="range" aria-label="집계 구간"><option value="all">하루 전체</option><option value="hour">최근 1시간</option><option value="mark">지정 시점부터</option></select>
+    <button id="mark" title="지금까지의 기록을 빼고 새로 집계합니다">지금부터 집계</button></div>
+  <div id="stats" class="stats"></div>
+  <div id="cols">
+    <section><div class="bar" id="chips"></div><div class="scroll" id="feed"></div></section>
+    <section><div class="bar"><button class="chip" data-tab="get">획득</button><button class="chip" data-tab="use">사용</button><input id="q" type="search" placeholder="아이템 이름 검색" style="flex:1;min-width:0"></div>
+      <label class="bar" id="whoBox" style="padding-top:0;color:var(--dim);font-size:13px" hidden>내 캐릭터 <select id="who" style="flex:1;min-width:0"></select></label>
+      <div class="scroll"><table><thead><tr><th>아이템</th><th>수량</th><th>횟수</th><th>마지막</th><th></th></tr></thead><tbody id="items"></tbody></table></div></section>
+  </div>
+</main>
+<main id="calv" hidden>
+  <div class="sub"><button id="prev" aria-label="이전 달">‹</button><b id="ym" style="font-size:16px;min-width:104px;text-align:center"></b><button id="next" aria-label="다음 달">›</button>
+    <span id="idx" class="dim small"></span><span style="flex:1"></span><button id="exp">백업 저장</button><button id="imp">백업 불러오기</button><input id="impf" type="file" accept=".json" hidden></div>
+  <div id="mstats" class="stats"></div>
+  <div id="calcols"><div class="scroll"><div id="cal"></div></div><section class="scroll" id="detail"></section></div>
+</main>
+<main id="essv" class="scroll" hidden><div class="pad" id="essnow"></div><div class="pad"><h2 id="hh"></h2><div id="hours"></div></div>
+  <div class="pad"><h2 id="eh"></h2><table style="max-width:900px"><thead><tr><th>날짜</th><th>얻은 경험치</th><th>교환한 경험치</th><th>차이</th><th>교환</th><th>정수 합계</th></tr></thead><tbody id="esst"></tbody></table></div></main>
+<main id="buffv" class="scroll" hidden>
+  <div class="pad"><div class="bar" style="padding:0 0 4px"><button id="snd" class="chip">소리 알림</button><span id="leads" class="bar" style="padding:0;gap:4px 14px"></span></div>
+    <div class="bar" style="padding:0 0 12px"><label class="small dim">음량 <input id="vol" type="range" min="5" max="100" style="padding:0;vertical-align:middle;width:120px"></label><button id="t1">예고음 듣기</button><button id="t2">종료음 듣기</button></div>
+    <div id="timers"></div></div>
+  <div class="pad" id="buffset"><h2>버프 추가</h2>
+    <form id="addf"><div class="bar" style="padding:0"><input id="an" list="anl" placeholder="버프 이름" aria-label="버프 이름" required maxlength="40" style="flex:1;min-width:150px"><datalist id="anl"></datalist>
+      <input id="am" type="number" min="0" max="1440" placeholder="0" aria-label="분">분 <input id="as" type="number" min="0" max="59" placeholder="0" aria-label="초">초</div>
+      <div class="bar" style="padding:8px 0 0"><input id="ap" placeholder="시작할 때 로그에 찍히는 문구 (선택)" aria-label="시작 문구" maxlength="80" style="flex:1;min-width:150px"><button class="main">추가</button></div></form>
+    <p class="dim small" style="margin:8px 0 20px">이름이 로그의 아이템 이름과 같으면 쓸 때 자동으로 시작합니다. 아이템이 아닌 버프는 시작 문구를 적으면 그 문구가 찍힐 때 시작합니다. 둘 다 아니면 '시작'을 눌러 쓰면 됩니다.</p>
+    <div class="bar" style="padding:0 0 4px"><h2 style="margin:0">버프 목록</h2><button id="undel" hidden></button></div>
+    <p class="dim small" style="margin:0 0 8px">시간이 0이면 타이머를 돌리지 않습니다. '추정'은 다시 쓴 간격으로 짐작한 값이니 게임 안 시간과 맞춰 보세요.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>버프</th><th>시간</th><th>근거</th><th>표시</th><th>소리</th><th></th></tr></thead><tbody id="bset"></tbody></table></div></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ESS='경험의 정수', MAX=300, VER=1, UNIT=1e10;
+const KINDS={ess:'경험의 정수',item:'아이템',use:'사용',exp:'경험치 지급',spend:'차감·삭제',etc:'기타 획득',hunt:'사냥 경험치',elso:'엘소 포인트'};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('twlog.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('twlog.'+k,JSON.stringify(v))}catch{}}};
+let on={ess:1,item:1,use:1,exp:1,spend:1,etc:1,hunt:0,elso:0,...store.get('on',{})}, hidden=new Set(store.get('hidden',[]));
+let marks=store.get('mark',{}), sel=null, tab='get', who=store.get('who',''); // who: ''=자동, '*'=모두
+let pins=store.get('pins',['시오칸하임 코어 상자','장비 강화석']), notes=store.get('notes',{}), view=store.get('view','live');
+const pinned=n=>n===ESS||pins.includes(n);
+function star(n){const b=el('button','star','★');b.setAttribute('aria-pressed',pinned(n));b.title=b.ariaLabel='달력에 표시: '+n;b.disabled=n===ESS;
+  b.onclick=()=>{pins=pins.includes(n)?pins.filter(x=>x!==n):[...pins,n];store.set('pins',pins);renderAll()};return b}
+
+/* ---------- 해석 ---------- */
+// "1억 773만 7961", "50억", "1,000" → 숫자
+function num(s){s=s.replace(/,/g,'');if(!/[조억만]/.test(s))return +s.replace(/\s/g,'');
+  let n=0;for(const m of s.matchAll(/(\d+)\s*([조억만]?)/g))n+=+m[1]*({'조':1e12,'억':1e8,'만':1e4}[m[2]]||1);return n}
+const fmt=n=>{if(n<1e4)return n.toLocaleString();const u=[[1e12,'조'],[1e8,'억'],[1e4,'만']],o=[];for(const[v,k]of u){const q=Math.floor(n/v);if(q){o.push(q.toLocaleString()+k);n%=v}}return o.slice(0,2).join(' ')};
+const N='([\\d,]+(?:\\.\\d+)?(?:[조억만][\\d,조억만 ]*)?)';
+const R={
+  hunt:/^경험치가 (\d+) 올랐습니다/, ess:new RegExp('^경험치 '+N+'이 차감되고, 경험의 정수 ([\\d,]+)개'),
+  down:/^경험치가 ([\d,]+) 감소했습니다/, elso:/^\[엘소 ([\d,]+)포인트\]\S* \[?([\d,]+)\]?개 획득/,
+  elsoUse:new RegExp('^(.+?)을\\(를\\) ([\\d,]+)개를 사용하여 '+N+'\\s*Elso 포인트를 획득'),
+  use1:/^(?:\[([^\]]+)\]님이 )?\[(.+)\] 아이템을 사용하셨습니다/, use2:/^(\S+) 님이 (.+?)[을를] 사용하셨습니다/,
+  use3:/^(.+?)[을를] (?:\[[\d,]+\]회 )?사용하였습니다/, use4:/^(.+?)[을를] ([\d,]+)개 사용하여 /,
+  out:/^(.+?)[이가]\s+\[\s*([\d,]+)\s*\] ?개 나왔습니다/,
+  exp1:new RegExp('경험치가 \\['+N+'\\] 올랐습니다'), exp2:new RegExp('경험치 \\[?'+N+'\\]?\\s*(?:이\\(가\\)|가|이) 지급'),
+  item:/^(?:.*보상으로 )?\[(.+?)\]\s*(?:을\(를\)|아이템을|아이템이)?\s*(?:\[?([\d,]+)\]?개를?)?\s*(?:획득|습득|지급|얻)/,
+  plain:/^([^\[\]:]+?)(?:을\(를\)|을|를)?\s+\[?([\d,]+)\]?개를?\s*(?:획득|습득|얻었)/,
+  pet:/^펫이 \[(.+?)\]\S* 주웠/,
+  spend:/차감 되었습니다|삭제 되었습니다|을\(를\) 삭제했습니다/,
+  skip:/^누군가|감정에 성공하여|없습니다|이벤트가|버프를|수 있|획득[률량]|획득 (?:확률|한도)/
+};
+function parse(color,s){
+  if(color==='#c8ffc8'){const m=/^\[([^\]]+)\] ([\d,]+)개 획득$/.exec(s);return m&&{k:'item',name:m[1],n:num(m[2]),s}}
+  if(color!=='#ff64ff')return null;
+  let m;
+  if(m=R.hunt.exec(s))return{k:'hunt',n:+m[1],s:'사냥 경험치'};
+  if(m=R.elso.exec(s))return{k:'elso',n:num(m[1])*num(m[2]),s:'엘소 포인트'};
+  if(m=R.ess.exec(s))return{k:'ess',name:ESS,n:num(m[2]),cost:num(m[1]),s};
+  if(m=R.down.exec(s))return{k:'spend',n:num(m[1]),cost:num(m[1]),s};
+  if(R.spend.test(s))return{k:'spend',s};
+  if(m=R.pet.exec(s))return{k:'item',name:m[1],n:1,s};
+  if(m=R.elsoUse.exec(s))return{k:'use',name:m[1],n:num(m[2]),elso:num(m[3]),s};
+  if(m=R.use1.exec(s)||R.use2.exec(s))return{k:'use',name:m[2],n:1,by:m[1]||'',s};
+  if(m=R.use3.exec(s)|| /* [N]회는 누적 횟수라 1로 셈 */R.use4.exec(s))return{k:'use',name:m[1].replace(/^\[(.+)\]$/,'$1'),n:m[2]?num(m[2]):1,s};
+  if(m=R.out.exec(s))return{k:'item',name:m[1],n:num(m[2]),s};
+  if(!/획득|습득|지급|얻었|올랐/.test(s)||R.skip.test(s))return null;
+  if(m=R.exp1.exec(s)||R.exp2.exec(s))return{k:'exp',n:num(m[1]),s};
+  if(m=R.item.exec(s)||R.plain.exec(s)){const name=m[1].trim();return{k:name===ESS?'ess':'item',name,n:m[2]?num(m[2]):1,s}}
+  return /획득|습득|얻었/.test(s)?{k:'etc',s}:null;
+}
+
+/* ---------- 버프 규칙 ---------- */
+// 분, 근거(1=로그의 종료 문구로 확인, 0=재사용 간격으로 추정)
+const BUFF={'경험의 심장':[20,1],'경험의 군고구마':[30,1],'축제의 군고구마':[30,1],'비아누의 숨결':[30,1],'공격 피해량(이자벨)':[30,1],'경험치 획득량 +100%':[60,1],'괴력의 햄':[1,1],'질풍의 약초':[1,1],
+  '전설의 군고구마':[30,0],'최상급 에오스의 파편':[30,0],'얼리버드 경험치 부스터':[30,0],'냥타의 특제 쿠키':[60,0],'정제된 라피스 레즐리 앰플':[60,0],
+  '고급 스승 증표':[null,0],'일루미네이션 축제 음료':[null,0],'룬 크리스탈 - 경험치':[null,0]};
+const FOOD=['경험의 심장','경험의 군고구마','축제의 군고구마'], COOL='군고구마 재사용 대기';
+let bcfg=store.get('bcfg',{}), custom=store.get('custom',[]), manual=store.get('manual',{});
+const durOf=n=>{const c=bcfg[n]&&bcfg[n].m;if(c!==undefined)return c;const u=custom.find(k=>k.n===n);return u?u.m:BUFF[n]?BUFF[n][0]:null};
+const START=[[/상태이상 \[비아누의 숨결\]/,'비아누의 숨결'],[/^공격 피해량\(이자벨\)이 상승/,'공격 피해량(이자벨)'],[/^공격 피해량\(일반\) \+.*경험치 획득량 \+100%/,'경험치 획득량 +100%'],[/^\[(.+?)\] 효과(?:가 발동됩니다|를 받았습니다)/,null]];
+const END=[[/^능력치가 원래 상태로/,['비아누의 숨결']],[/^공격 피해량\(이자벨\)이 원래/,['공격 피해량(이자벨)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/^군고구마가 .*소화/,FOOD],[/^고속상태가 풀렸/,['질풍의 약초']],[/^공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
+function buffStart(P,n,t,by,again){
+  const o=P.b[n],d=durOf(n);
+  // 접속·이동 때 걸려 있는 버프 문구가 다시 찍히므로, 유지 중이면 시작 시각을 바꾸지 않음
+  if(again&&o&&!o.x&&(d==null||t-o.t<d*60+(END.some(x=>x[1].includes(n))?90:0)))return;
+  P.b[n]={t,by};
+  if(FOOD.includes(n))for(const f of FOOD)if(f!==n&&P.b[f]&&!P.b[f].x){P.b[f].x=t;P.b[f].r=1}
+}
+function buffLine(P,t,s,e){
+  for(const c of custom)if(c.ph&&s.includes(c.ph))return buffStart(P,c.n,t,'',true);
+  if(e&&e.k==='use'){if(/아이템을 사용하셨|^경험의 심장/.test(s))buffStart(P,e.name,t,e.by||'');return}
+  let m;
+  for(const[r,n]of START)if(m=r.exec(s))return buffStart(P,n||m[1],t,'',true);
+  for(const[r,a]of END)if(r.test(s)){for(const n of a){P.end[n]=t;if(P.b[n]&&!P.b[n].x)P.b[n].x=t}return}
+  if(m=/군고구마의 여운.*잔여 시간 : (?:(\d+)분 )?(?:(\d+)초)?/.exec(s))P.b[COOL]={t,by:'',until:t+(m[1]||0)*60+ +(m[2]||0)};
+  else if(m=/^경험의 정수 자동 전환 버프가 (비?)활성화/.exec(s))P.auto={on:!m[1],t};
+}
+
+/* ---------- 줄 읽기 ---------- */
+const LINE=/\[\s*(\d+)시\s*(\d+)분\s*(\d+)초\]\s*<\/font>\s*<font[^>]*color="([^"]+)">(.*)<\/font>/;
+const ENT={amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' '};
+const dateOf=n=>(/TWChatLog_(\d{4})_(\d\d)_(\d\d)\.html$/i.exec(n)||[]).slice(1).join('-');
+const mk=h=>({h,name:h.name,date:dateOf(h.name),ev:[],seq:0,held:null,lastT:0,pos:0,rest:new Uint8Array(0),b:{},end:{},auto:null,since:0,conv:false});
+function feedLine(P,l){
+  const m=LINE.exec(l);if(!m)return;
+  const t=m[1]*3600+m[2]*60+ +m[3], color=m[4].toLowerCase();
+  let s=m[5].replace(/<[^>]+>/g,'').replace(/&(amp|lt|gt|quot|nbsp);/g,(_,e)=>ENT[e]).trimStart();
+  // 게임은 긴 문장을 80바이트쯤에서 여러 줄로 자름. 다음 줄이 올 때까지 들고 있다가 이어 붙임
+  const raw=s;s=s.trim();
+  const long=raw.replace(/[^\x00-\x7f]/g,'**').length>=76&&!/[.!?]$/.test(s);
+  if(P.held){const h=P.held;P.held=null;if(h.t===t&&h.color===color)s=h.s+raw.replace(/[\r\n]/g,'');else add(P,h.t,h.color,h.s.trim())}
+  P.lastT=t;
+  if(long&&color==='#ff64ff'){P.held={t,color,s:s.length>raw.length?s:raw.replace(/[\r\n]/g,'')};return}
+  add(P,t,color,s.trim());
+}
+function add(P,t,color,s){
+  P.lastT=t;
+  const e=parse(color,s);
+  if(color==='#ff64ff'&&!(e&&(e.k==='hunt'||e.k==='elso')))buffLine(P,t,s,e);
+  if(!e)return;
+  // 정수 교환은 "감소" 줄과 "차감되고" 줄이 연달아 찍히므로 하나로 합침
+  const ev=P.ev,p=ev[ev.length-1];
+  if(e.k==='ess'&&e.cost&&p&&p.k==='spend'&&p.cost===e.cost&&t-p.t<=1)ev.pop();
+  if(e.k==='hunt'||e.k==='exp')P.since+=e.n;
+  else if(e.k==='ess'&&e.cost){P.since=0;P.conv=true}
+  else if(e.k==='spend'&&e.cost&&e.cost!==UNIT)P.since=Math.max(0,P.since-e.cost);
+  e.t=t;e.id=++P.seq;ev.push(e);
+}
+const names=ev=>{const c=new Map();for(const e of ev)if(e.by)c.set(e.by,(c.get(e.by)||0)+1);return[...c].sort((a,b)=>b[1]-a[1]).map(a=>a[0])};
+const mine=(by,top)=>!by||who==='*'||by===(who||top[0]);
+// 하루 요약. 달력과 정수 탭이 씀
+function summary(P){
+  const S={v:VER,size:P.pos,date:P.date,xp:0,cost:0,conv:0,ess:0,elso:0,items:{},use:{},h:Array(24).fill(0),top:names(P.ev).slice(0,20),b:P.b,auto:P.auto,since:P.since,convd:P.conv,lastT:P.lastT};
+  for(const e of P.ev){
+    if(e.k==='hunt'||e.k==='exp')S.xp+=e.n;
+    if(e.cost){S.cost+=e.cost;if(e.k==='ess')S.conv+=e.n}
+    if(e.k==='elso')S.elso+=e.n;if(e.elso)S.elso+=e.elso;
+    if(!e.name)continue;
+    if(e.k==='use'){const k=(e.by||'')+'\t'+e.name;S.use[k]=(S.use[k]||0)+e.n;continue}
+    if(e.name===ESS){S.ess+=e.n;S.h[e.t/3600|0]+=e.n}
+    S.items[e.name]=(S.items[e.name]||0)+e.n;
+  }
+  return S;
+}
+
+/* ---------- 파일 추적 ---------- */
+let dir=null, L=null, V=null, files=[], busy=false, scanAt=0, fails=0, timer=0, days={}, indexing=false, session=0; // L=오늘(최신), V=보고 있는 날짜
+function db(mode,fn){return new Promise((ok,no)=>{const r=indexedDB.open('twlog',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>no(r.error);
+  r.onsuccess=()=>{try{const q=fn(r.result.transaction('h',mode).objectStore('h'));q.onsuccess=()=>{ok(q.result);r.result.close()};q.onerror=()=>no(q.error)}catch(e){no(e)}}})}
+const saveDays=()=>db('readwrite',s=>s.put(days,'days')).catch(()=>{});
+async function read(P){
+  const f=await P.h.getFile();
+  if(f.size<P.pos)Object.assign(P,mk(P.h));
+  let got=false;
+  while(P.pos<f.size){
+    const b=new Uint8Array(await f.slice(P.pos,P.pos+2097152).arrayBuffer());if(!b.length)break;
+    P.pos+=b.length;got=true;
+    const j=new Uint8Array(P.rest.length+b.length);j.set(P.rest);j.set(b,P.rest.length);
+    const cut=j.lastIndexOf(10)+1;P.rest=j.slice(cut);
+    if(cut)for(const l of new TextDecoder('euc-kr').decode(j.subarray(0,cut)).split('\n'))feedLine(P,l);
+    await new Promise(r=>setTimeout(r));
+  }
+  return got;
+}
+async function scan(){
+  const a=[];for await(const h of dir.values())if(h.kind==='file'&&dateOf(h.name))a.push(h);
+  a.sort((x,y)=>dateOf(y.name).localeCompare(dateOf(x.name)));scanAt=Date.now();
+  if(!a.length)throw Error('이 폴더에 TWChatLog 파일이 없습니다');
+  const changed=a.map(h=>h.name).join()!==files.map(h=>h.name).join();files=a;
+  if(!L||L.name!==a[0].name){const f=!V||V===L;L=mk(a[0]);if(f){V=L;resetView()}}
+  if(changed)$('day').replaceChildren(...a.map((h,i)=>new Option(dateOf(h.name)+(i?'':' (최신)'),h.name)));
+  $('day').value=V.name;
+}
+// 지난 날짜 요약. 크기가 그대로면 저장해 둔 결과를 씀
+async function index(){
+  if(indexing||!dir)return;indexing=true;const me=session;let n=0,dirty=false;
+  try{for(const h of files.slice(1)){
+    if(me!==session)return;
+    const d=dateOf(h.name),f=await h.getFile(),c=days[d];
+    if(c&&c.v===VER&&c.size===f.size)continue;
+    $('idx').textContent=`지난 로그 읽는 중… ${d}`;
+    const P=mk(h);await read(P);if(me!==session)return;
+    days[d]=summary(P);n++;dirty=true;if(n%5===0){saveDays();if(view!=='live')renderAll()}
+  }}catch(e){console.warn(e)}
+  finally{indexing=false;$('idx').textContent='';if(dirty){saveDays();renderAll()}}
+}
+async function tick(){
+  clock();
+  if(busy||!L&&!dir)return;busy=true;
+  try{
+    if(dir&&Date.now()-scanAt>10000){await scan();index()}
+    const l0=L,g=await read(L),v=V!==L&&await read(V);fails=0;
+    if(g&&L.date){days[L.date]=summary(L);if(!tick.s||Date.now()-tick.s>30000){tick.s=Date.now();saveDays()}}
+    if(g||v||!drawn)renderAll();
+    const s=$('status');s.className='live';s.textContent=`${L.name} · 마지막 로그 ${hms(L.lastT)}`;clock();
+  }catch(e){
+    // 게임이 쓰는 순간과 겹치면 한두 번 실패할 수 있어 다음 차례에 다시 읽음
+    if(++fails>3||!L){$('status').className='err';$('status').textContent='읽기 실패: '+e.message}
+  }finally{busy=false}
+}
+async function begin(){
+  session++;$('start').hidden=true;$('nav').hidden=$('change').hidden=false;$('pip').hidden=!window.documentPictureInPicture;$('day').hidden=!dir;
+  $('status').className='';$('status').textContent='읽는 중…';
+  try{days=await db('readonly',s=>s.get('days'))||{}}catch{}
+  show(view);
+  if(!timer){timer=1;
+    // 창이 가려져도 느려지지 않도록 별도 스레드에서 1초마다 신호를 보냄
+    try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)'])));w.onmessage=tick;w.onerror=()=>setInterval(tick,1000);window._w=w}catch{setInterval(tick,1000)}}
+  tick();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+async function pickDir(){
+  try{const d=await showDirectoryPicker({id:'twlog',mode:'read'});dir=d;L=V=null;files=[];scanAt=0;
+    db('readwrite',s=>s.put(d,'dir')).catch(()=>{});begin()}catch(e){if(e.name!=='AbortError')alert('폴더를 열 수 없습니다: '+e.message)}}
+async function pickFile(){
+  try{const[h]=await showOpenFilePicker({types:[{description:'채팅로그',accept:{'text/html':['.html']}}]});dir=null;files=[];L=V=mk(h);resetView();begin()}catch(e){if(e.name!=='AbortError')alert('파일을 열 수 없습니다: '+e.message)}}
+$('pickDir').onclick=$('change').onclick=pickDir;$('pickFile').onclick=pickFile;
+function openDay(name){const h=files.find(h=>h.name===name);if(!h)return;V=h.name===L.name?L:mk(h);$('day').value=name;resetView();if(V===L)renderAll();else tick()}
+$('day').onchange=e=>openDay(e.target.value);
+(async()=>{
+  if(!window.showDirectoryPicker){$('unsup').hidden=false;$('pickDir').disabled=$('pickFile').disabled=true;return}
+  try{const d=await db('readonly',s=>s.get('dir'));if(!d)return;
+    if(await d.queryPermission({mode:'read'})==='granted'){dir=d;return begin()}
+    const b=$('resume');b.textContent=`'${d.name}' 폴더 이어서 보기`;b.hidden=false;$('pickDir').className='';
+    b.onclick=async()=>{if(await d.requestPermission({mode:'read'})==='granted'){dir=d;begin()}}}catch{}
+})();
+
+/* ---------- 공통 화면 ---------- */
+let drawn=0;
+const p2=n=>String(n).padStart(2,'0'),hms=t=>`${p2(t/3600|0)}:${p2(t/60%60|0)}:${p2(t%60)}`;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const stat=a=>a.map(([k,v])=>{const d=el('div');d.append(el('span','',k),el('b','',v));return d});
+const signed=n=>(n<0?'-':'')+fmt(Math.abs(n));
+const row=(...c)=>{const r=el('tr');for(const x of c)r.append(x instanceof Node?x:el('td','',x));return r};
+const cell=x=>{const t=el('td');t.append(x);return t};
+const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+function resetView(){sel=null;drawn=0}
+function show(v){view=v;store.set('view',v);for(const b of $('nav').children){b.setAttribute('aria-current',b.dataset.v===v);$(b.dataset.v).hidden=b.dataset.v!==v}renderAll()}
+for(const b of $('nav').children)b.onclick=()=>show(b.dataset.v);
+function renderAll(){if(!V)return;({live:render,calv:renderCal,essv:renderEss,buffv:renderBuff})[view]();clock()}
+
+/* ---------- 실시간 ---------- */
+const dayKey=()=>V.date||V.name;
+function render(){
+  const mode=$('range').value,mk0=marks[dayKey()]||0,lastT=V.lastT;
+  const from=mode==='hour'?lastT-3600:mode==='mark'?mk0:-1;
+  // 옆 사람이 쓴 것도 로그에 찍히므로 내 캐릭터 것만 남김. 자동이면 가장 많이 나온 이름
+  const top=names(V.ev);drawWho(top);
+  const E=V.ev.filter(e=>(mode==='mark'?e.id>from:e.t>=from)&&mine(e.by,top)),q=$('q').value.trim();
+  let ess=0,h1=0,xp=0,cost=0,elso=0,uses=0;const it=new Map(),us=new Map();
+  for(const e of E){
+    if(e.k==='hunt'||e.k==='exp')xp+=e.n;if(e.cost)cost+=e.cost;
+    if(e.k==='elso')elso+=e.n;if(e.elso)elso+=e.elso;
+    if(e.name){if(e.k==='use')uses++;else if(e.name===ESS){ess+=e.n;if(e.t>=lastT-3600)h1+=e.n}
+      const M=e.k==='use'?us:it,r=M.get(e.name)||{n:0,c:0,t:0};r.n+=e.n;r.c++;r.t=e.t;M.set(e.name,r)}
+  }
+  $('stats').replaceChildren(...stat([['경험의 정수',ess.toLocaleString()+'개'],['정수, 최근 1시간',h1.toLocaleString()+'개'],['얻은 경험치',fmt(xp)],['차감된 경험치',fmt(cost)],['엘소 포인트',elso.toLocaleString()],['아이템 사용',uses.toLocaleString()+'회']]));
+  const out=[];
+  for(let i=E.length-1;i>=0&&out.length<MAX;i--){const e=E[i];
+    if(sel?e.name!==sel:!on[e.k]||hidden.has(e.name))continue;
+    const r=el('div','ev '+e.k+(drawn&&e.id>drawn?' new':''));
+    const v=e.k==='use'?'-'+e.n.toLocaleString()+'개':e.k==='spend'?(e.n?'-'+fmt(e.n):''):e.k==='etc'?(e.n?'+'+fmt(e.n):''):e.name?'+'+e.n.toLocaleString()+'개':'+'+fmt(e.n);
+    r.append(el('time','',hms(e.t)),el('span','',e.s),el('b','',v));out.push(r)}
+  if(!out.length)out.push(el('div','empty','이 조건에 맞는 기록이 아직 없습니다.'));
+  else if(out.length===MAX)out.push(el('div','empty',`최근 ${MAX}건까지만 표시합니다. 집계에는 전체가 들어갑니다.`));
+  $('feed').replaceChildren(...out);drawn=V.seq||0;
+  $('items').replaceChildren(...[...(tab==='use'?us:it)].filter(([n])=>!q||n.includes(q)).sort((a,b)=>(b[0]===ESS)-(a[0]===ESS)||hidden.has(a[0])-hidden.has(b[0])||b[1].t-a[1].t).map(([n,r])=>{
+    const tr=el('tr',(sel===n?'sel ':'')+(hidden.has(n)?'off':'')),a=el('td'),b=el('button','nm',n),z=el('td'),h=el('button','',hidden.has(n)?'표시':'숨김');
+    b.title='이 아이템 기록만 보기';b.onclick=()=>{sel=sel===n?null:n;render()};
+    h.onclick=()=>{hidden.has(n)?hidden.delete(n):hidden.add(n);store.set('hidden',[...hidden]);render()};
+    if(tab==='get'){const w=el('div','sn');w.append(star(n),b);a.append(w)}else a.append(b);z.append(h);tr.append(a,el('td','',r.n.toLocaleString()),el('td','',r.c.toLocaleString()),el('td','',hms(r.t)),z);return tr}));
+  if(!$('items').children.length){const c=el('td','',tab==='use'?'사용 기록이 없습니다.':'획득 기록이 없습니다.');c.colSpan=5;$('items').append(row(c))}
+  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab);
+  chips();
+}
+let whoKey=null;
+function drawWho(top){
+  $('whoBox').hidden=tab!=='use';
+  const k=top.join('|')+'#'+who;if(k===whoKey)return;whoKey=k;
+  const A=who&&who!=='*'&&!top.includes(who)?[who,...top]:top;
+  $('who').replaceChildren(new Option('자동'+(top[0]?` (${top[0]})`:''),''),...A.map(n=>new Option(n,n)),new Option('모든 사람','*'));$('who').value=who;
+}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{tab=b.dataset.tab;render()};
+$('who').onchange=e=>{who=e.target.value;store.set('who',who);render()};
+function chips(){
+  if(sel){const b=el('button','chip',sel+' 기록만 보는 중. 전체 보기');b.setAttribute('aria-pressed','true');b.onclick=()=>{sel=null;render()};return $('chips').replaceChildren(b)}
+  $('chips').replaceChildren(...Object.entries(KINDS).map(([k,n])=>{const b=el('button','chip',n);b.setAttribute('aria-pressed',!!on[k]);b.onclick=()=>{on[k]=on[k]?0:1;store.set('on',on);render()};return b}));
+}
+$('range').onchange=render;$('q').oninput=render;
+$('mark').onclick=()=>{marks={[dayKey()]:V.seq};store.set('mark',marks);$('range').value='mark';render()};
+
+/* ---------- 달력 ---------- */
+let month=null, day=null;
+const monthDays=()=>Object.values(days).filter(s=>s.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
+const seedOf=d=>notes[d]&&notes[d].seed?num(notes[d].seed):0;
+function initMonth(){if(!month){day=L.date||iso(new Date());month=day.slice(0,7)}}
+function shift(n){const[y,m]=month.split('-').map(Number);month=iso(new Date(y,m-1+n,1)).slice(0,7);day=null;renderAll()}
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+function renderCal(){
+  initMonth();const[y,m]=month.split('-').map(Number);$('ym').textContent=`${y}년 ${m}월`;
+  const D=monthDays(),sum=f=>D.reduce((a,s)=>a+f(s),0);
+  let seed=0;for(const d in notes)if(d.startsWith(month))seed+=seedOf(d);
+  $('mstats').replaceChildren(...stat([['이달 경험의 정수',sum(s=>s.ess).toLocaleString()+'개'],['얻은 경험치',fmt(sum(s=>s.xp))],['엘소 포인트',sum(s=>s.elso).toLocaleString()],...pins.map(p=>[p,sum(s=>s.items[p]||0).toLocaleString()]),...(seed?[['시드 (직접 입력)',signed(seed)]]:[])]));
+  const c=[...'일월화수목금토'].map(d=>el('div','dow',d));
+  for(let i=new Date(y,m-1,1).getDay();i>0;i--)c.push(el('div'));
+  for(let i=1;i<=new Date(y,m,0).getDate();i++){
+    const d=`${month}-${p2(i)}`,s=days[d],nt=notes[d],b=el('button','day'+(s?'':' none')+(d===day?' on':'')+(d===iso(new Date())?' today':''));
+    const h=el('span','d',i);if(nt&&nt.memo)h.append(el('span','','메모'));b.append(h);
+    const l=(k,v)=>{const r=el('span','l');r.append(el('i','',k),el('b','',v));b.append(r)};
+    if(s){b.append(el('strong','','정수 '+s.ess));l('경험치',fmt(s.xp).split(' ')[0]);l('엘소',s.elso.toLocaleString());for(const p of pins)if(s.items[p])l(p,s.items[p].toLocaleString())}
+    if(seedOf(d))l('시드',signed(seedOf(d)));
+    b.onclick=()=>{day=d;renderCal()};c.push(b)}
+  $('cal').replaceChildren(...c);
+  if(!keep&&(!$('detail').contains(document.activeElement)||document.activeElement.tagName==='BUTTON'||detailDay!==day))drawDetail();
+}
+let detailDay=null, keep=false; // keep: 입력칸을 쓰는 중에는 다시 그리지 않음
+function drawDetail(){
+  detailDay=day;const box=$('detail');if(!day){box.replaceChildren(el('div','empty','날짜를 누르면 그날 기록이 나옵니다.'));return}
+  const s=days[day],nt=notes[day]||{},t=el('div','detail'),out=[t];
+  t.append(el('h2','',day));
+  const f=files.find(h=>dateOf(h.name)===day);
+  if(s&&f){const b=el('button','','이날 상세 로그 보기');b.onclick=()=>{openDay(f.name);show('live')};t.append(b)}
+  if(!s)t.append(el('p','dim','이날 로그 파일이 없습니다.'));
+  const save=(k,v)=>{const n={...notes[day],[k]:v.trim()};if(!n.seed&&!n.memo)delete notes[day];else notes[day]=n;store.set('notes',notes);keep=true;renderCal();keep=false};
+  const l1=el('label','','시드 수입 (예: 3억 5000만, 지출은 -5000만)'),i1=el('input');i1.value=nt.seed||'';
+  i1.onchange=()=>{const v=i1.value.trim(),bad=v&&!/^-?\s*[\d,]+(\.\d+)?\s*([조억만]\s*([\d,]+\s*[억만]?\s*)*)?$/.test(v);i1.setCustomValidity(bad?'숫자나 3억 5000만 형태로 적어 주세요':'');if(bad)i1.reportValidity();else save('seed',v)};l1.append(i1);
+  const l2=el('label','','메모'),i2=el('textarea');i2.rows=2;i2.value=nt.memo||'';i2.onchange=()=>save('memo',i2.value);l2.append(i2);t.append(l1,l2);
+  if(s){
+    const tb=(h,rows)=>{const x=el('table'),b=el('tbody');const th=el('tr');th.append(el('th','',h),el('th','','수량'));const H=el('thead');H.append(th);b.append(...rows);x.append(H,b);return x};
+    out.push(tb('획득',[row('얻은 경험치',fmt(s.xp)),row('엘소 포인트',s.elso.toLocaleString()),...Object.entries(s.items).sort((a,b)=>pinned(b[0])-pinned(a[0])||b[1]-a[1]).map(([n,c])=>{const a=el('div','sn');a.append(star(n),el('span','',n));return row(cell(a),c.toLocaleString())})]));
+    const u=Object.entries(s.use).map(([k,c])=>[...k.split('\t'),c]).filter(a=>mine(a[0],s.top)).sort((a,b)=>b[2]-a[2]);
+    if(u.length)out.push(tb('사용',u.map(a=>row(a[1],a[2].toLocaleString()))));
+  }
+  box.replaceChildren(...out);
+}
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({days,notes,pins,bcfg,custom})],{type:'application/json'}));a.download='TW_로그_백업.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('imp').onclick=()=>$('impf').click();
+$('impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.days||!j.notes)throw 0;
+  days={...j.days,...days};notes={...j.notes,...notes};pins=j.pins||pins;bcfg={...j.bcfg,...bcfg};if(!custom.length)custom=j.custom||[];
+  store.set('notes',notes);store.set('pins',pins);store.set('bcfg',bcfg);store.set('custom',custom);saveDays();renderAll()}catch{alert('이 프로그램에서 저장한 백업 파일이 아닙니다.')}e.target.value=''};
+
+/* ---------- 정수 ---------- */
+const before=()=>{const d=new Date((L.date||iso(new Date()))+'T00:00');d.setDate(d.getDate()-1);return days[iso(d)]};
+function essState(){
+  const p=before(),since=L.since+(!L.conv&&p?p.since||0:0);
+  let auto=L.auto;if(!auto&&p&&p.auto)auto={...p.auto,old:1};
+  return{since,auto,warn:since>1.3*UNIT};
+}
+function renderEss(){
+  initMonth();const e=essState(),C=L.ev.filter(x=>x.k==='ess'&&x.cost).slice(-11),box=$('essnow');
+  box.replaceChildren(el('h2','','다음 정수까지'),essBar(e));
+  const g=C.length>1?(C[C.length-1].t-C[0].t)/(C.length-1):0,s=days[L.date]||summary(L);
+  const st=el('div','stats');st.style.padding='12px 0';
+  st.append(...stat([['최신 로그의 정수',s.ess+'개'],['마지막 교환',C.length?hms(C[C.length-1].t):'없음'],['최근 10개 평균 간격',g?`${g/60|0}분 ${Math.round(g%60)}초`:'-'],['자동 전환 버프',e.auto?(e.auto.on?'켜짐':'꺼짐')+` (${e.auto.old?'전날 ':''}${hms(e.auto.t)})`:'기록 없음']]));
+  box.append(st);
+  if(e.warn)box.append(el('p','warn','마지막 교환 뒤로 130억 넘게 쌓였는데 교환 기록이 없습니다. 자동 전환이 꺼졌는지 확인하세요.'));
+  const hd=days[day]||s,mx=Math.max(1,...hd.h);$('hh').textContent=`시간대별 정수 (${hd.date||L.name})`;
+  $('hours').replaceChildren(...hd.h.map((n,i)=>{const d=el('div'),b=el('i');b.style.height=n/mx*105+'px';if(!n)b.style.background='var(--line)';d.append(el('b','',n||''),b,el('span','',i));d.title=`${i}시 ${n}개`;return d}));
+  const D=monthDays();$('eh').textContent=month.replace('-','년 ')+'월 교환 내역';
+  $('esst').replaceChildren(...D.map(s=>{const b=el('button','nm',s.date);b.onclick=()=>{day=s.date;renderEss()};const r=row(cell(b),fmt(s.xp),fmt(s.cost),signed(s.xp-s.cost),s.conv.toLocaleString(),s.ess.toLocaleString());if(s===hd)r.className='sel';return r}));
+}
+function essBar(e){const w=el('div'),p=el('div','prog'),i=el('i');i.style.width=Math.min(100,e.since/UNIT*100)+'%';p.append(i);
+  w.append(el('b','',e.since>=UNIT?`${fmt(e.since)} 쌓임`:`${fmt(e.since)} / 100억`),p);w.style.maxWidth='520px';return w}
+
+/* ---------- 버프 ---------- */
+const base=d=>new Date((d||iso(new Date()))+'T00:00').getTime();
+const cfg=n=>bcfg[n]||{}, visible=n=>!cfg(n).off&&!cfg(n).del;
+let gone=store.get('gone',{}); // '끄기'로 닫은 타이머: 이름 → 시작 시각
+function active(){
+  const now=Date.now(),out=[],p=before(),top=names(L.ev),seen=new Set();
+  const push=(n,st,end)=>{if(end>now-120000&&gone[n]!==st)out.push({n,st,end})};
+  const put=(n,o,b0,t2)=>{
+    if(!visible(n)||!mine(o.by,t2)||seen.has(n))return;
+    const d=n===COOL?null:durOf(n),st=b0+o.t*1000;if(n!==COOL&&!d||manual[n]>st)return;seen.add(n);
+    if(o.r)return; // 다른 음식으로 바꿔 먹은 경우
+    const due=n===COOL?b0+o.until*1000:st+d*60000;push(n,st,o.x==null?due:Math.min(due,b0+o.x*1000))};
+  for(const n in L.b)put(n,L.b[n],base(L.date),top);
+  // 자정 전에 켠 버프. 오늘 로그에 종료 문구가 있으면 뺌
+  if(p&&p.b)for(const n in p.b)if(!(n in L.end)&&!(FOOD.includes(n)&&FOOD.some(f=>f in L.b)))put(n,p.b[n],base(p.date),p.top||[]);
+  for(const n in manual)if(!seen.has(n)&&visible(n)&&durOf(n))push(n,manual[n],manual[n]+durOf(n)*60000);
+  return out.sort((a,b)=>a.end-b.end);
+}
+const left=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?hms(s):`${s/60|0}:${p2(s%60)}`};
+const LEADS=[[180,'3분 전'],[60,'1분 전'],[30,'30초 전'],[10,'10초 전'],[0,'종료']];
+let snd=store.get('snd',1),leads=store.get('leads',[10,0]),vol=store.get('vol',50),ctx=null,fired=new Set(),essFired=false;
+// 예고는 짧게 두 번, 종료는 올라가는 네 음
+function beep(end){try{ctx=ctx||new AudioContext();ctx.resume();const v=vol/100*.6;
+  (end?[[0,660,.18],[.2,880,.18],[.4,1100,.18],[.6,1320,.45]]:[[0,880,.1],[.16,880,.1]]).forEach(([d,f,l])=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+l)})}catch{}}
+addEventListener('pointerdown',()=>{try{ctx=ctx||new AudioContext();ctx.resume()}catch{}},{once:true});
+function timerCards(A){
+  const now=Date.now();if(!A.length)return[el('div','dim','지금 돌아가는 버프가 없습니다. 게임에서 버프를 쓰면 자동으로 나타납니다.')];
+  return A.map(b=>{const r=b.end-now,c=el('div','tm'+(r<=0?' done':r<=60000?' soon':'')),h=el('div','n'),p=el('div','prog'),i=el('i');
+    const x=el('button','','끄기');x.style.padding='0 8px';x.ariaLabel=b.n+' 타이머 끄기';x.onclick=()=>{gone[b.n]=b.st;store.set('gone',gone);renderAll()};h.append(el('span','',b.n),x);
+    i.style.width=Math.max(0,Math.min(100,r/(b.end-b.st)*100))+'%';p.append(i);c.append(h,el('b','',r<=0?'끝남':left(r)),p);return c});
+}
+// 1초마다: 남은 시간 갱신과 알림
+function clock(){
+  if(!L)return;const now=Date.now(),A=active();let ring=0;
+  for(const b of A)for(const sec of leads){
+    const k=b.n+'|'+b.st+'|'+sec,at=b.end-sec*1000;
+    if(now<at||at<=b.st||fired.has(k))continue;
+    fired.add(k);if(now-at<8000&&!cfg(b.n).mute)ring=Math.max(ring,sec?1:2)}
+  const e=essState();if(e.warn&&!essFired&&L.date===iso(new Date()))ring=Math.max(ring,1);essFired=e.warn;
+  if(ring&&snd)beep(ring===2);
+  const nx=A.find(b=>b.end>now);document.title=nx?`${left(nx.end-now)} ${nx.n}`:'테일즈위버 로그';
+  if(view==='buffv')$('timers').replaceChildren(...timerCards(A));
+  if(pipW)drawPip(A,e);
+}
+function dropBuff(n){const had=custom.some(c=>c.n===n&&c.ph);custom=custom.filter(c=>c.n!==n);delete manual[n];bcfg[n]={del:true};saveBuff();if(had)reparse()}
+function saveBuff(){store.set('custom',custom);store.set('manual',manual);store.set('bcfg',bcfg);renderAll()}
+// 시작 문구가 바뀌면 오늘 로그를 처음부터 다시 읽어 이미 켜 둔 버프도 찾음
+function reparse(){const same=V===L;L=mk(L.h);if(same){V=L;resetView()}tick()}
+function renderBuff(){
+  $('snd').setAttribute('aria-pressed',!!snd);$('vol').value=vol;
+  if(!$('leads').children.length)$('leads').append(...LEADS.map(([s,t])=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=leads.includes(s);
+    c.onchange=()=>{leads=c.checked?[...leads,s]:leads.filter(x=>x!==s);store.set('leads',leads)};l.append(c,t);return l}));
+  const ae=document.activeElement;if($('bset').contains(ae)&&ae.type==='number')return;
+  const top=names(L.ev),used=new Set();for(const d of Object.values(days))for(const k in d.use){const[by,n]=k.split('\t');if(mine(by,d.top))used.add(n)}
+  const all=[...new Set([...custom.map(c=>c.n),...Object.keys(BUFF),...Object.keys(L.b).filter(n=>mine(L.b[n].by,top)),...Object.keys(bcfg),COOL])].filter(n=>!cfg(n).del);
+  $('anl').replaceChildren(...[...used].filter(n=>!all.includes(n)).map(n=>new Option(n)));
+  const dead=Object.keys(bcfg).filter(n=>bcfg[n].del);$('undel').hidden=!dead.length;$('undel').textContent=`지운 버프 되돌리기 (${dead.length})`;$('undel').title=dead.join(', ');
+  const chk=(n,key,label)=>{const c=el('input');c.type='checkbox';c.checked=!cfg(n)[key];c.ariaLabel=`${n} ${label}`;c.onchange=()=>{bcfg[n]={...cfg(n),[key]:!c.checked};saveBuff()};return cell(c)};
+  $('bset').replaceChildren(...all.map(n=>{
+    const cu=custom.find(c=>c.n===n),why=el('td'),act=el('td'),tm=el('td'),name=el('td','',n);
+    if(cu&&cu.ph)name.append(el('div','dim small','문구: '+cu.ph));
+    const setWhy=()=>why.textContent=n===COOL?'로그의 잔여 시간':!durOf(n)?'시간 없음':cu?'직접 추가':cfg(n).m!==undefined?'직접 설정':BUFF[n]&&BUFF[n][1]?'로그로 확인':'추정';setWhy();
+    if(n===COOL)tm.textContent='자동';
+    else{const sec=Math.round((durOf(n)||0)*60),mk1=(v,l,max)=>{const i=el('input');i.type='number';i.min=0;i.max=max;i.step=1;i.value=v;i.ariaLabel=`${n} ${l}`;return i};
+      const a=mk1(sec/60|0,'분',1440),b=mk1(sec%60,'초',59);
+      a.onchange=b.onchange=()=>{const t=Math.max(0,+a.value||0)*60+Math.max(0,+b.value||0);bcfg[n]={...cfg(n),m:t?t/60:null};store.set('bcfg',bcfg);setWhy();go.disabled=!t;clock()};
+      tm.append(a,'분 ',b,'초')}
+    const go=el('button','','시작'),del=el('button','','삭제');go.disabled=!durOf(n);go.title='지금부터 타이머를 돌립니다';del.ariaLabel=n+' 삭제';
+    go.onclick=()=>{manual[n]=Date.now();saveBuff()};del.onclick=()=>dropBuff(n);
+    if(n!==COOL)act.append(go,' ');act.append(del);
+    return row(name,tm,why,chk(n,'off','표시'),chk(n,'mute','소리'),act)}));
+}
+$('undel').onclick=()=>{for(const n in bcfg)if(bcfg[n].del)delete bcfg[n];saveBuff()};
+$('snd').onclick=()=>{snd=snd?0:1;store.set('snd',snd);renderBuff()};$('t1').onclick=()=>beep(false);$('t2').onclick=()=>beep(true);
+$('vol').oninput=e=>{vol=+e.target.value;store.set('vol',vol)};
+$('addf').onsubmit=e=>{e.preventDefault();const n=$('an').value.trim(),m=(+$('am').value||0)+(+$('as').value||0)/60,ph=$('ap').value.trim();if(!n)return;
+  $('am').setCustomValidity(m?'':'시간을 입력해 주세요');if(!m){$('am').reportValidity();return}
+  custom=[...custom.filter(c=>c.n!==n),{n,m,ph}];bcfg[n]={m};e.target.reset();saveBuff();if(ph)reparse()};
+$('am').oninput=$('as').oninput=()=>$('am').setCustomValidity('');
+
+/* ---------- 항상 위 작은 창 ---------- */
+let pipW=null;
+$('pip').onclick=async()=>{if(pipW){pipW.close();return}
+  try{const w=await documentPictureInPicture.requestWindow({width:300,height:360});w.document.head.append(document.querySelector('style').cloneNode(true));w.document.body.style.cssText='height:auto;padding:10px;display:block';
+    pipW=w;w.addEventListener('pagehide',()=>pipW=null);clock()}catch(e){alert('작은 창을 열 수 없습니다: '+e.message)}};
+function drawPip(A,e){const d=el('div'),s=days[L.date]||{ess:0};d.style.cssText='display:grid;gap:6px';
+  const h=el('div');h.append(el('span','dim small',`오늘 정수 ${s.ess}개`),essBar(e));if(e.warn)h.append(el('div','warn small','자동 전환 확인'));
+  d.append(h,...timerCards(A));pipW.document.body.replaceChildren(d)}
+</script>
+</body>
+</html>
