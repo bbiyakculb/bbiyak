@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString('ko-KR'),num=x=>Math.max(0,Number(x)||0);
 const val=id=>Math.min(num($(id)?.value),Number($(id)?.max||99999));
 const opt=(text,v)=>new Option(text,String(v));
-const slots=['무기','갑옷','손목','투구','머리','몸','손','다리','효과','아티팩트','렐릭','칭호','아바타','코어','소울링크'];
+const slots=['무기','갑옷','손목','투구','머리','몸','손','다리','효과','아티팩트','렐릭','칭호','아바타','코어','소울링크','커프'];
 const base=typeof EQUIPMENT==='undefined'?[]:EQUIPMENT;
 const manifest=typeof IMAGE_MANIFEST==='undefined'?[]:IMAGE_MANIFEST;
 const config={11:[34,34],16:[0,300],17:[0,400],18:[0,70],19:[0,70],20:[10,10],21:[7,7],23:[20,20],24:[20,20],25:[0,999],26:[0,999]};
@@ -59,8 +59,10 @@ const weights={
 const names8=['공격 피해량','계열 공격력','추가 피해량','시에나 공격력','치명타 배율','최종 대미지','적이 받는 피해 증가','적 능력치 감소'];
 const drugs=['눈사람 특제 포션','일루미네이션 축제 음료','이자벨 대미지','특선 대미지','전투의 묘약','改-각성','클럽 Type-P','탐험 공격력','테일즈위버의 기운','괴력의 햄','이벤트'];
 const levels=[0,5,10,15,20,25,28,31,34,37,40],range=n=>Array.from({length:n},(_,i)=>i);
-const rows=range(15),cols=range(4),key=(i,j)=>'v'+i+'_'+j,sk=s=>D.skills[s.char][s.type];
-const locked=new Set(['v10_1','v10_3','v11_1','v11_3','v13_0','v13_2','v14_1','v14_3']);
+const rows=range(slots.length),cols=range(4),key=(i,j)=>'v'+i+'_'+j,sk=s=>D.skills[s.char][s.type];
+// Keep all existing numeric slot IDs for saved presets; display cuff after artifact.
+const gearOrder=[...rows.slice(0,10),15,...rows.slice(10,15)];
+const locked=new Set(['v15_1','v15_3','v10_1','v10_3','v11_1','v11_3','v13_0','v13_2','v14_1','v14_3']);
 const skillKeys=['rate','crit','hits'];
 // Keep the original preset order for v1 save files. Skip descriptions and patch history.
 function lookupSkill(char,type,name){
@@ -165,7 +167,7 @@ function render(){
  fold('능력치 버프','<small>선택하여 입력 · 주·보조 스탯과 DEX에 공통 적용</small>'+cards(HIT.buffs.map(([l,p],i)=>[9,10,12,24,25,27].includes(i)?'':check('b'+i,'<img alt="" src="images/'+p+'">'+l.replace('DEX','스탯')+(config[i]?'':' '+labels[i])).replace('</label>',(config[i]?'<input type="number" data-k="bv'+i+'" min="0" max="'+config[i][1]+'" value="'+(s['bv'+i]??config[i][0])+'">':'')+'</label>')))+grid(...[w[8],w[9],'DEX'].map((l,i)=>inp('plus'+i,l+' 추가'))))+'</section>'+
  fold('패시브 · 캐릭터 버프',cards([check('weak','약점 간파'),check('fever','피버'),check('club','클럽 공격력 증가'),...sk(s).ch.map((v,i)=>check('ch'+i,v+(!D.effects[v]?.some(Boolean)?' · 수동 보정':'')))])+grid(lv('sniper','저격 연마',10),lv('rune','심화 룬',3),lv('justice','정의의 심판',40),lv('corridor','회랑 최종 대미지',5),lv('linkCrit','소울링크 치명타',20),lv('linkEnd','소울링크 최종',5)))+
  fold('도핑 및 시너지','<h3>이자벨 계열 · 최대 50%</h3>'+cards(drugs.slice(0,5).map((l,i)=>check('drug'+i,l+(i?' +10%':' +20%'))))+'<h3>일반 · 최대 30%</h3>'+cards(drugs.slice(5).map((l,i)=>check('drug'+(i+5),l+(i<4?' +5%':' +10%'))))+'<small>시너지 효과는 아래 배율 보정에 더하세요. 능력치 효과는 능력치 버프에서 선택합니다.</small>')+
- '<section><div class="line"><h2>장비</h2><small id="db">장비 DB '+db.size+'개 연결</small></div><div class="line">'+check('all','모든 장비 표시')+select('mode','',['기본 최대값','기본 최소값','한계치까지 인챈트'])+'</div><p class="muted">장비를 선택할 때 위 기준을 적용합니다. 체크를 해제하면 해당 부위를 제외합니다.</p>'+rows.map(gear).join('')+
+ '<section><div class="line"><h2>장비</h2><small id="db">장비 DB '+db.size+'개 연결</small></div><div class="line">'+check('all','모든 장비 표시')+select('mode','',['기본 최대값','기본 최소값','한계치까지 인챈트'])+'</div><p class="muted">장비를 선택할 때 위 기준을 적용합니다. 체크를 해제하면 해당 부위를 제외합니다.</p>'+gearOrder.map(gear).join('')+
  grid(inp('common','공통 장비 보정 (양쪽)'),inp('series','기본 계열 공격력 (%)'),inp('coreEnd','코어 최종 대미지 (%)',100,0,.1))+
  fold('어빌리티 · 연마제 · 시에나',grid(...[0,6,10].map(i=>inp('ability'+i,slots[i]+' 주 공격력 추가')),inp('helm','투구 스킬 배율 가산 (%)'),...[0,1,2,3,4,5,6,7].map(i=>inp('si'+i,slots[i]+' 시에나 (%)',100,0,.5))))+'</section>'+
  '<section><h2>배율 합계</h2><div id="muls"></div>'+fold('배율 보정 · 직접 입력 (%)',grid(...names8.map((l,i)=>inp('m'+i,l,9999,-100,.01))))+'</section>';
