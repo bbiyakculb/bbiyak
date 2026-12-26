@@ -15,6 +15,15 @@ dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:
 </style>
 <script src="bbiyak-theme.js?v=5"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=6">
+<style>
+body.bb-home-popup::before,body.bb-home-popup::after,body.bb-home-popup>.bbiyak-season-particles{display:none!important}
+body.bb-home-popup>header,body.bb-home-popup>main{display:none!important}
+body.bb-home-popup #detail[open]{position:relative;inset:auto;width:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:14px!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:visible}
+body.bb-home-popup #popupState{padding:12px 14px}
+body.bb-home-popup #popupState[hidden]{display:none!important}
+body.bb-home-popup #detail .dialog-head{align-items:center}
+body.bb-home-popup #detail .detail-head-actions{display:flex;gap:6px;flex-shrink:0}
+</style>
 </head>
 <body>
 <header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>오류&amp;건의사항</h1></header>
@@ -36,8 +45,9 @@ dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:
  <div class="dialog-head"><h2 id="noticeTitle">공지사항 작성</h2><button type="button" data-close="noticeCompose">닫기</button></div>
  <form id="noticeForm"><div class="fields"><label>관리자 코드<input id="noticeCode" type="password" autocomplete="off" maxlength="128" required placeholder="관리자 코드 입력"></label><label>제목<input id="noticeSubject" maxlength="100" required placeholder="공지 제목"></label><label>내용<textarea id="noticeBody" maxlength="2000" required rows="6" placeholder="공지 내용을 입력하세요."></textarea></label></div><p id="noticeStatus" class="status" role="status"></p><div class="actions"><button type="button" data-close="noticeCompose">취소</button><button class="primary" type="submit" id="submitNotice">공지 등록</button></div></form>
 </dialog>
+<section id="popupState" hidden><p id="popupStatus" class="status" role="status">게시글을 불러오는 중…</p><button id="popupRetry" type="button">다시 불러오기</button></section>
 <dialog id="detail" aria-labelledby="detailTitle">
-  <div class="dialog-head"><h2 id="detailTitle"></h2><button type="button" data-close="detail">닫기</button></div>
+  <div class="dialog-head"><h2 id="detailTitle"></h2><div class="detail-head-actions"><button type="button" id="popupReload" hidden>새로고침</button><button type="button" data-close="detail" id="detailClose">닫기</button></div></div>
   <div class="detail-meta" id="detailMeta"></div><div id="detailBody" class="post-body"></div>
   <section class="reply-list"><h3>관리자 답변</h3><div id="replies"></div></section>
   <section class="comment-list" aria-label="일반 댓글">
@@ -52,13 +62,22 @@ dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:
 const API='https://stable-jaime-91primula-ba73a0ee.apps.mistral.run/reports';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
+const popupParams=new URLSearchParams(location.search);
+const popupId=popupParams.get('homePopup')==='1'?popupParams.get('id'):null;
+const popupMode=typeof popupId==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(popupId);
+const framedPopup=popupMode&&window.parent!==window;
+function popupMessage(type,value){if(framedPopup)window.parent.postMessage({channel:'bbiyak-home-record-v1',type,value},location.origin)}
+if(popupMode){
+ document.body.classList.add('bb-home-popup');$('popupState').hidden=false;
+ $('popupReload').hidden=false;$('detailClose').hidden=framedPopup;
+}
 let posts=[],selected=null,ready=false,busy=false,postId=null,replyId=null,noticeId=null,commentId=null,noticeEdit=null;
 function message(id,text,error=false){const e=$(id);e.textContent=text;e.classList.toggle('error',error)}
 const dateText=t=>{const d=new Date(t);return Number.isFinite(+d)?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d):'–'};
 const isNotice=p=>p.notice===true;
 const commentsOf=p=>Array.isArray(p.comments)?p.comments:[];
 function badge(p){return isNotice(p)?el('span','badge pinned','공지'):el('span','badge'+(p.replies.length?' done':''),p.replies.length?'답변 완료':'답변 대기')}
-function lock(value){busy=value;for(const id of ['refresh','write','writeNotice','submitPost','submitNotice','submitReply','deletePost','submitComment','deleteComment','deleteReply','editNotice'])$(id).disabled=value||(!ready&&['write','writeNotice'].includes(id))}
+function lock(value){busy=value;for(const id of ['refresh','write','writeNotice','submitPost','submitNotice','submitReply','deletePost','submitComment','deleteComment','deleteReply','editNotice','popupRetry','popupReload'])$(id).disabled=value||(!ready&&['write','writeNotice'].includes(id))}
 function render(){
  const query=$('search').value.trim().toLowerCase(),filter=$('filter').value;
  const normal=posts.filter(p=>!isNotice(p)),notices=posts.filter(isNotice);
@@ -98,23 +117,42 @@ function showDetail(){
  if(comments.some(c=>c.id===previous))choice.value=previous;
  $('commentDeleteControls').hidden=!comments.length;
 }
-function openPost(id){if(busy)return;selected=id;replyId=null;commentId=null;$('replyForm').reset();$('commentForm').reset();try{$('commentNickname').value=localStorage.getItem('bbiyak-report-nickname')||''}catch{}$('adminPanel').open=false;message('replyStatus','');message('commentStatus','');showDetail();$('detail').showModal()}
+function openPost(id){if(busy)return;selected=id;replyId=null;commentId=null;$('replyForm').reset();$('commentForm').reset();try{$('commentNickname').value=localStorage.getItem('bbiyak-report-nickname')||''}catch{}$('adminPanel').open=false;message('replyStatus','');message('commentStatus','');showDetail();if(popupMode){$('popupState').hidden=true;if(!$('detail').open)$('detail').show()}else $('detail').showModal()}
 async function request(body){
- const r=await fetch(API,{method:body?'POST':'GET',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
+ if(body)popupMessage('saving',true);
+ try{const r=await fetch(API,{method:body?'POST':'GET',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
  let data;try{data=await r.json()}catch{throw Error('오류&건의사항 서버가 아직 연결되지 않았습니다.')}
  if(!r.ok)throw Error(data?.error||'요청에 실패했습니다.');
  if(!Array.isArray(data.posts))throw Error('게시글 형식을 확인할 수 없습니다.');
  return data.posts;
+ }finally{if(body)popupMessage('saving',false)}
 }
-async function refresh(){if(busy)return;lock(true);message('status','불러오는 중…');
- try{posts=await request();ready=true;render();if($('detail').open)showDetail();message('status','갱신 완료 · '+dateText(new Date()))}
- catch(e){if(!ready)render();message('status',e.message||'서버에 연결할 수 없습니다.',true)}finally{lock(false)}}
+async function refresh(){
+ if(busy)return;lock(true);message('status','불러오는 중…');
+ if(popupMode&&!$('detail').open){$('popupState').hidden=false;message('popupStatus','게시글을 불러오는 중…')}
+ let ok=false;
+ try{posts=await request();ready=true;ok=true;render();
+  if(!popupMode&&$('detail').open)showDetail();message('status','갱신 완료 · '+dateText(new Date()));
+ }catch(e){
+  if(!ready)render();message('status',e.message||'서버에 연결할 수 없습니다.',true);
+  if(popupMode){if($('detail').open)message('replyStatus',e.message||'서버 연결 실패',true);else message('popupStatus',e.message||'서버 연결 실패',true)}
+ }finally{lock(false)}
+ if(popupMode&&ok){
+  if(posts.some(p=>p.id===popupId)){
+   if($('detail').open&&selected===popupId)showDetail();else openPost(popupId);
+  }else{
+   if($('detail').open)$('detail').close();
+   $('popupState').hidden=false;message('popupStatus','삭제되었거나 존재하지 않는 게시글입니다.',true);
+  }
+ }
+}
 function rememberNickname(n){try{localStorage.setItem('bbiyak-report-nickname',n)}catch{}}
-$('search').oninput=render;$('filter').onchange=render;$('refresh').onclick=refresh;
+$('search').oninput=render;$('filter').onchange=render;$('refresh').onclick=refresh;$('popupRetry').onclick=refresh;$('popupReload').onclick=refresh;
 $('write').onclick=()=>{if(!ready||busy)return;$('writeForm').reset();try{$('nickname').value=localStorage.getItem('bbiyak-report-nickname')||''}catch{}postId=null;message('writeStatus','');$('compose').showModal()};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{if(!busy)$(b.dataset.close).close()};
 for(const d of [$('compose'),$('noticeCompose'),$('detail')])d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('detail').addEventListener('close',()=>{$('adminCode').value='';selected=null});
+if(popupMode&&!framedPopup)$('detailClose').onclick=()=>{if(!busy)location.href='./index.html#HOME.html'};
 $('noticeCompose').addEventListener('close',()=>{$('noticeCode').value=''});
 function openNoticeForm(post=null){
  $('noticeForm').reset();noticeId=null;noticeEdit=post?{id:post.id,revision:post.updatedAt||post.createdAt}:null;
@@ -182,7 +220,8 @@ $('deletePost').onclick=async()=>{if(busy||!selected)return;const adminCode=$('a
  if(!adminCode){message('replyStatus','관리자 코드를 입력하세요.',true);return}
  if(!confirm('이 게시글과 달린 답글 및 댓글을 삭제할까요?'))return;
  lock(true);message('replyStatus','삭제 중…');
- try{posts=await request({action:'delete',id:selected,adminCode});render();$('detail').close();message('status','게시글을 삭제했습니다.')}
+ try{posts=await request({action:'delete',id:selected,adminCode});render();$('detail').close();message('status','게시글을 삭제했습니다.');
+ if(popupMode){$('popupState').hidden=false;message('popupStatus','게시글을 삭제했습니다.');popupMessage('close')}}
  catch(err){message('replyStatus',err.message||'삭제에 실패했습니다.',true)}finally{$('adminCode').value='';lock(false)}};
 refresh();
 </script>

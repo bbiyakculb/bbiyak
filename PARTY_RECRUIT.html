@@ -172,6 +172,26 @@
 <!-- BBIYAK seasonal theme v6 -->
 <script src="bbiyak-theme.js?v=5"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=6">
+<style>
+body.bb-home-popup::before,body.bb-home-popup::after,body.bb-home-popup>.bbiyak-season-particles{display:none!important}
+body.bb-home-popup header[data-bbiyak-page-title],body.bb-home-popup #open-form{display:none!important}
+body.bb-home-popup main[data-bbiyak-title-parent]{width:100%!important;max-width:100%!important;padding:10px 12px 14px!important;margin:0!important}
+body.bb-home-popup #parties{grid-template-columns:minmax(0,1fr);margin-top:8px}
+body.bb-home-popup .shared-controls{margin:0;justify-content:flex-end}
+body.bb-home-popup .panel.departed{filter:none}
+body.bb-home-popup .panel.departed .status{color:var(--bbiyak-theme-text);font-weight:650}
+body.bb-home-popup .home-popup-back{display:inline-block;margin-right:auto}
+.home-popup-back[hidden]{display:none!important}
+@media(max-width:480px){
+ body.bb-home-popup main[data-bbiyak-title-parent]{padding:8px 5px!important}
+ body.bb-home-popup th:first-child{width:43%}
+ body.bb-home-popup th:last-child{width:72px}
+ body.bb-home-popup th,body.bb-home-popup td{padding:5px 3px;font-size:13px}
+ body.bb-home-popup input{font-size:16px}
+ body.bb-home-popup .seat-actions button{font-size:12px;padding:4px}
+ body.bb-home-popup .nickname-field{gap:2px}
+}
+</style>
 </head>
 <body>
 <main data-bbiyak-title-parent>
@@ -186,6 +206,7 @@
 
   <section aria-labelledby="recruit-title">
     <div class="shared-controls">
+      <a href="./index.html#HOME.html" id="popup-back" class="home-popup-back" hidden>홈으로 ↗</a>
       <button class="primary" id="open-form" type="button">숙제 추가</button>
       <button id="reload-parties" type="button">모집 새로고침</button>
     </div>
@@ -294,6 +315,15 @@ const editError = $('edit-error');
 const members = new Map();
 const memberDialog = $('member-dialog');
 const memberList = $('member-list');
+const popupParams=new URLSearchParams(location.search);
+const popupId=popupParams.get('homePopup')==='1'?popupParams.get('id'):null;
+const popupMode=typeof popupId==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(popupId);
+const framedPopup=popupMode&&window.parent!==window;
+function popupMessage(type,value){if(framedPopup)window.parent.postMessage({channel:'bbiyak-home-record-v1',type,value},location.origin)}
+if(popupMode){
+ document.body.classList.add('bb-home-popup');
+ $('popup-back').hidden=framedPopup;
+}
 
 const koreaClock = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Seoul',
@@ -319,6 +349,7 @@ async function requestParties(change) {
 
   const error = dialog.open ? editError : notice;
   busy = true;
+  if(change)popupMessage('saving',true);
   $('reload-parties').disabled = true;
   $('next').disabled = true;
   notice.textContent = change ? '저장 중…' : '모집을 불러오는 중…';
@@ -363,6 +394,7 @@ async function requestParties(change) {
     return false;
   } finally {
     busy = false;
+    if(change)popupMessage('saving',false);
     $('reload-parties').disabled = false;
     $('open-form').disabled = !loaded;
     $('next').disabled = false;
@@ -407,6 +439,13 @@ function updatePartyVisibility(now = Date.now()) {
     card.classList.toggle('departed', hasDeparted);
     card.querySelector('.ended').hidden = !hasDeparted;
     card.hidden = false;
+    if(popupMode){
+      const status=card.querySelector('.status');
+      const party=parties[Number(card.dataset.partyIndex)];
+      const full=party&&party.names.every(name=>name.trim());
+      status.textContent=hasDeparted?'종료':full?'모집완료':'모집중';
+      status.classList.toggle('full',!hasDeparted&&!!full);
+    }
 
     if (!card.hidden) hasVisibleParty = true;
   }
@@ -422,6 +461,7 @@ function render() {
   sortedParties.sort((a, b) => b.party.departure.localeCompare(a.party.departure));
 
   sortedParties.forEach(({ party, index }) => {
+    if(popupMode&&party.id!==popupId)return;
     const card = $('party-card').content.firstElementChild.cloneNode(true);
     card.dataset.partyIndex = index;
     card.querySelector('h3').textContent = party.content;
@@ -527,7 +567,7 @@ function render() {
 
   const empty = document.createElement('p');
   empty.className = 'empty';
-  empty.textContent = '표시할 숙제 모집이 없습니다.';
+  empty.textContent = popupMode?'해당 숙제 모집이 삭제되었거나 존재하지 않습니다.':'표시할 숙제 모집이 없습니다.';
   collection.append(empty);
 
   updatePartyVisibility();

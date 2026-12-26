@@ -108,6 +108,15 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
  .dashboard{grid-template-columns:minmax(0,1fr)}
  .shortcuts,.notice-panel,.party-panel,.report-panel{grid-column:1}
 }
+/* A single record opens in a modal, without leaving HOME. */
+#homeRecordDialog{box-sizing:border-box;width:min(760px,calc(100% - 24px));height:min(760px,calc(100vh - 24px));height:min(760px,calc(100dvh - 24px));position:fixed;inset:0;margin:auto;max-width:none;max-height:none;padding:0;border:1px solid var(--line);border-radius:15px;background:var(--surface)!important;color:var(--text);overflow:hidden}
+#homeRecordDialog[open]{display:flex;flex-direction:column}
+#homeRecordDialog::backdrop{background:rgba(10,12,18,.52);backdrop-filter:blur(2px)}
+.home-record-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line);flex-shrink:0}
+.home-record-head h2{font-size:16px;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-record-head button{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 13px;cursor:pointer;flex:none}
+#homeRecordFrame{display:block;width:100%;flex:1;min-height:0;border:0;background:var(--surface)}
+@media(max-width:600px){#homeRecordDialog{width:calc(100% - 12px);height:calc(100vh - 12px);height:calc(100dvh - 12px);border-radius:10px}}
 </style>
 </head>
 <body class="bb-home">
@@ -163,6 +172,10 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
  </div>
  <div class="refresh-line"><span id="lastRefresh" role="status"></span><button type="button" class="text-btn" id="refresh">새로고침 ↻</button></div>
 </main>
+<dialog id="homeRecordDialog" aria-labelledby="homeRecordTitle">
+ <div class="home-record-head"><h2 id="homeRecordTitle">상세 보기</h2><button id="homeRecordClose" type="button">닫기</button></div>
+ <iframe id="homeRecordFrame" title="선택한 게시물" src="about:blank"></iframe>
+</dialog>
 <script>
 "use strict";
 const API_BASE="https://stable-jaime-91primula-ba73a0ee.apps.mistral.run";
@@ -173,8 +186,13 @@ const koreaDate=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"num
 const dateTime=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 function formattedDate(value){const d=new Date(value);return Number.isFinite(+d)?dateTime.format(d):"–"}
 function empty(id,text){$(id).replaceChildren(node("li","empty",text))}
-function row(page,title,meta,tag,tagClass,preview){
+function row(page,title,meta,tag,tagClass,preview,id){
  const li=node("li"),link=node("a","feed-row");link.href="./index.html#"+page;link.target="_top";link.dataset.homePage=page;
+ if(typeof id==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)){
+  link.dataset.popupId=id;
+  link.href="./"+page+"?"+new URLSearchParams({homePopup:"1",id});
+  link.target="_blank";link.rel="noopener";
+ }
  const content=node("div","entry-main");
  content.append(node("span","entry-title",title),node("span","entry-meta",meta));
  if(preview)content.append(node("span","entry-preview",preview));
@@ -188,9 +206,9 @@ function postsForHome(posts){
 function renderReports(posts){
  const groups=postsForHome(posts);
  if(!groups.notices.length)empty("noticeList","등록된 공지사항이 없습니다.");
- else $("noticeList").replaceChildren(...groups.notices.map(p=>row("ERROR_REPORT.html",p.title,formattedDate(p.createdAt),"공지","pin",String(p.body||"").replace(/\s+/g," ").slice(0,100))));
+ else $("noticeList").replaceChildren(...groups.notices.map(p=>row("ERROR_REPORT.html",p.title,formattedDate(p.createdAt),"공지","pin",String(p.body||"").replace(/\s+/g," ").slice(0,100),p.id)));
  if(!groups.reports.length)empty("reportList","등록된 일반 게시글이 없습니다.");
- else $("reportList").replaceChildren(...groups.reports.map(p=>{const count=Array.isArray(p.comments)?p.comments.length:0;const done=Array.isArray(p.replies)&&p.replies.length>0;return row("ERROR_REPORT.html",p.title,(p.nickname||"–")+" · "+formattedDate(p.createdAt)+" · 댓글 "+count,done?"답변 완료":"답변 대기",done?"done":"")}));
+ else $("reportList").replaceChildren(...groups.reports.map(p=>{const count=Array.isArray(p.comments)?p.comments.length:0;const done=Array.isArray(p.replies)&&p.replies.length>0;return row("ERROR_REPORT.html",p.title,(p.nickname||"–")+" · "+formattedDate(p.createdAt)+" · 댓글 "+count,done?"답변 완료":"답변 대기",done?"done":"",null,p.id)}));
 }
 function rankSummary(data){
  if(!Array.isArray(data.Rankings))throw Error("Invalid ranks");
@@ -229,15 +247,15 @@ function renderParties(parties){
  if(!period.length){empty("partyList","오늘 기준 전후 2주 내 등록된 숙제모집이 없습니다.");return;}
  $("partyList").replaceChildren(...period.map(p=>{
   const n=p.names.filter(x=>String(x??"").trim()).length;const full=n>=p.names.length;
-  const departure=new Date(p.departure+"+09:00");const past=+departure<Date.now();
+  const departure=new Date(p.departure+"+09:00");const past=+departure<=Date.now();
   const date=p.departure.slice(0,10);
-  return row("PARTY_RECRUIT.html",p.content||"숙제모집",(date===day?"오늘 · ":"")+taskDay(date)+" "+p.departure.slice(11,16)+" · "+n+"/"+p.names.length+"명",past?"출발 시간 지남":full?"모집 완료":"모집 중",full?"done":"");
+  return row("PARTY_RECRUIT.html",p.content||"숙제모집",(date===day?"오늘 · ":"")+taskDay(date)+" "+p.departure.slice(11,16)+" · "+n+"/"+p.names.length+"명",past?"종료":full?"모집 완료":"모집 중",!past&&full?"done":"",null,p.id);
  }));
 }
 async function json(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);try{const r=await fetch(url,{cache:"no-store",credentials:"omit",signal:controller.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}}
-let busy=false,lastOk={eta:false,reports:false,parties:false};
+let busy=false,refreshQueued=false,lastOk={eta:false,reports:false,parties:false};
 async function refresh(){
- if(busy)return;busy=true;$("refresh").disabled=true;
+ if(busy||$("homeRecordDialog").open)return;busy=true;$("refresh").disabled=true;
  const jobs=[
  ["eta",async()=>renderEta(await json(ETA_URL)),()=>{$("etaStatus").textContent=lastOk.eta?"갱신 실패 · 이전 에타 정보":"에타 정보를 불러오지 못했습니다."}],
  ["reports",async()=>{const d=await json(API_BASE+"/reports");if(!Array.isArray(d.posts))throw Error("Invalid posts");renderReports(d.posts)},()=>{if(!lastOk.reports){empty("noticeList","공지사항을 불러오지 못했습니다.");empty("reportList","게시글을 불러오지 못했습니다.")}}],
@@ -245,10 +263,35 @@ async function refresh(){
  ];
  const result=await Promise.all(jobs.map(async([k,run,fail])=>{try{await run();lastOk[k]=true;return true}catch{fail();return false}}));
  $("lastRefresh").textContent=result.every(Boolean)?"갱신 "+formattedDate(Date.now()):"일부 데이터를 갱신하지 못했습니다.";
- busy=false;$("refresh").disabled=false;
+ busy=false;$("refresh").disabled=false;if(refreshQueued){refreshQueued=false;refresh()}
 }
+const recordDialog=$("homeRecordDialog"),recordFrame=$("homeRecordFrame"),recordClose=$("homeRecordClose");
+let recordSaving=false;
+function openRecord(a){
+ if(recordDialog.open)return;
+ const page=a.dataset.homePage,id=a.dataset.popupId;
+ if(!["PARTY_RECRUIT.html","ERROR_REPORT.html"].includes(page)||!id)return;
+ recordSaving=false;recordClose.disabled=false;
+ $("homeRecordTitle").textContent=page==="PARTY_RECRUIT.html"?"숙제 모집":"게시글 상세";
+ recordFrame.src="./"+page+"?"+new URLSearchParams({homePopup:"1",id});
+ recordDialog.showModal();
+}
+function closeRecord(){if(!recordSaving&&recordDialog.open)recordDialog.close()}
+recordClose.addEventListener("click",closeRecord);
+recordDialog.addEventListener("cancel",event=>{if(recordSaving)event.preventDefault()});
+recordDialog.addEventListener("close",()=>{
+ recordSaving=false;recordClose.disabled=false;recordFrame.src="about:blank";
+ if(busy)refreshQueued=true;else refresh();
+});
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==recordFrame.contentWindow||!recordDialog.open)return;
+ const d=event.data;if(!d||d.channel!=="bbiyak-home-record-v1")return;
+ if(d.type==="saving"){recordSaving=d.value===true;recordClose.disabled=recordSaving}
+ if(d.type==="close")closeRecord();
+});
 document.addEventListener("click",event=>{
  const a=event.target.closest("[data-home-page]");if(!a||event.button!==0||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey)return;
+ if(a.dataset.popupId){event.preventDefault();openRecord(a);return;}
  if(window.parent!==window&&location.origin!=="null"){try{
    if(window.parent.location.origin!==location.origin||!window.parent.document.getElementById("clubFrame"))return;
    event.preventDefault();window.parent.postMessage({channel:"bbiyak-home-nav-v1",file:a.dataset.homePage},location.origin);
