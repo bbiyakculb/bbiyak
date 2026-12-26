@@ -99,7 +99,7 @@
   }
 
   .panel { overflow: hidden; }
-  .panel.departed { filter: brightness(.25); }
+  .panel.departed { filter: none; }
   .card-heading { padding: 14px 16px; align-content: start; gap: 2px; }
   .departure { width: 100%; }
   .group { background: var(--bbv2-bg-302143,#302143); padding: 10px 16px; }
@@ -178,7 +178,28 @@ body.bb-home-popup header[data-bbiyak-page-title],body.bb-home-popup #open-form{
 body.bb-home-popup main[data-bbiyak-title-parent]{width:100%!important;max-width:100%!important;padding:10px 12px 14px!important;margin:0!important}
 body.bb-home-popup #parties{grid-template-columns:minmax(0,1fr);margin-top:8px}
 body.bb-home-popup .shared-controls{margin:0;justify-content:flex-end}
-body.bb-home-popup .panel.departed{filter:none}
+/* Ended recruitment: fade only surfaces, never text or controls. */
+:root{--party-ended-fill:rgba(33,25,46,.20)}
+:root[data-bbiyak-theme="spring"]{--party-ended-fill:rgba(255,247,250,.20)}
+:root[data-bbiyak-theme="summer"]{--party-ended-fill:rgba(248,252,255,.20)}
+:root[data-bbiyak-theme="autumn"]{--party-ended-fill:rgba(255,251,246,.20)}
+:root[data-bbiyak-theme="winter"]{--party-ended-fill:rgba(255,255,255,.20)}
+:root[data-bbiyak-theme="dark"]{--party-ended-fill:rgba(33,25,46,.20)}
+@supports (background:color-mix(in srgb,white 20%,transparent)){
+ :root[data-bbiyak-theme],:root{--party-ended-fill:color-mix(in srgb,var(--bbiyak-theme-surface,#21192e) 20%,transparent)}
+}
+body #parties > .panel.departed{
+ filter:none!important;
+ --bbiyak-panel-alpha:20%;
+ --bbiyak-panel-fallback:var(--party-ended-fill);
+ background:var(--party-ended-fill)!important;
+}
+body #parties > .panel.departed :is(.group,th,input,button){
+ background:var(--party-ended-fill)!important;
+}
+body #parties > .panel.departed button:not(:disabled):hover{
+ border-color:var(--bbiyak-theme-accent,#d9baff);
+}
 body.bb-home-popup .panel.departed .status{color:var(--bbiyak-theme-text);font-weight:650}
 body.bb-home-popup .home-popup-back{display:inline-block;margin-right:auto}
 .home-popup-back[hidden]{display:none!important}
