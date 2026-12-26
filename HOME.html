@@ -123,7 +123,7 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
   </section>
   <section class="panel party-panel">
    <div class="panel-heading"><h2>숙제 현황</h2><a data-home-page="PARTY_RECRUIT.html" href="./index.html#PARTY_RECRUIT.html" target="_top">전체보기 ›</a></div>
-   <p class="data-date" id="partyRange">오늘부터 14일간</p>
+   <p class="data-date" id="partyRange">오늘 기준 전후 14일</p>
    <ul class="feed" id="partyList"><li class="empty">숙제모집 불러오는 중…</li></ul>
   </section>
   <section class="panel report-panel">
@@ -171,19 +171,22 @@ function rankSummary(data){
  return {count:known.size,avg:levels.length?(levels.reduce((a,b)=>a+b,0)/levels.length).toFixed(1):"–",max:levels.length?Math.max(...levels):"–"};
 }
 function renderEta(data){const s=rankSummary(data);$("memberCount").textContent=s.count+"명";$("avgEta").textContent=s.avg;$("maxEta").textContent=s.max;$("etaStatus").textContent=(data.OfficialHaiacanDate||data.CollectDate?"데이터 기준 "+(data.OfficialHaiacanDate||data.CollectDate)+" · ":"")+"평균은 확인된 레벨 기준";}
-// Calendar dates in Korea; today plus the following 13 days, including every entry.
+// Korean calendar dates: today, 14 days before and 14 days after, inclusive.
 function dayOffset(day,offset){
  const d=new Date(day+"T00:00:00Z");
  d.setUTCDate(d.getUTCDate()+offset);
  return d.toISOString().slice(0,10);
 }
 function partiesForPeriod(parties,day,days=14){
- const until=dayOffset(day,days);
+ const since=dayOffset(day,-days),until=dayOffset(day,days);
  return parties.filter(p=>{
   if(!p||typeof p.departure!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.departure)||!Array.isArray(p.names))return false;
   const date=p.departure.slice(0,10);
-  return date>=day&&date<until&&Number.isFinite(Date.parse(p.departure+"+09:00"));
- }).slice().sort((a,b)=>b.departure.localeCompare(a.departure));
+  return date>=since&&date<=until&&Number.isFinite(Date.parse(p.departure+"+09:00"));
+ }).slice().sort((a,b)=>{
+  const aToday=a.departure.slice(0,10)===day,bToday=b.departure.slice(0,10)===day;
+  return Number(bToday)-Number(aToday)||b.departure.localeCompare(a.departure);
+ });
 }
 function taskDay(day){
  const d=new Date(day+"T00:00:00Z");
@@ -191,14 +194,14 @@ function taskDay(day){
  return day.slice(5).replace("-",".")+"("+weekdays[d.getUTCDay()]+")";
 }
 function renderParties(parties){
- const day=koreaDate.format(new Date()),last=dayOffset(day,13), period=partiesForPeriod(parties,day);
- $("partyRange").textContent=day+" ~ "+last+" · "+period.length+"건";
- if(!period.length){empty("partyList","앞으로 2주 내 등록된 숙제모집이 없습니다.");return;}
+ const day=koreaDate.format(new Date()),first=dayOffset(day,-14),last=dayOffset(day,14),period=partiesForPeriod(parties,day);
+ $("partyRange").textContent=first+" ~ "+last+" · "+period.length+"건";
+ if(!period.length){empty("partyList","오늘 기준 전후 2주 내 등록된 숙제모집이 없습니다.");return;}
  $("partyList").replaceChildren(...period.map(p=>{
   const n=p.names.filter(x=>String(x??"").trim()).length;const full=n>=p.names.length;
   const departure=new Date(p.departure+"+09:00");const past=+departure<Date.now();
   const date=p.departure.slice(0,10);
-  return row("PARTY_RECRUIT.html",p.content||"숙제모집",taskDay(date)+" "+p.departure.slice(11,16)+" · "+n+"/"+p.names.length+"명",past?"출발 시간 지남":full?"모집 완료":"모집 중",full?"done":"");
+  return row("PARTY_RECRUIT.html",p.content||"숙제모집",(date===day?"오늘 · ":"")+taskDay(date)+" "+p.departure.slice(11,16)+" · "+n+"/"+p.names.length+"명",past?"출발 시간 지남":full?"모집 완료":"모집 중",full?"done":"");
  }));
 }
 async function json(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);try{const r=await fetch(url,{cache:"no-store",credentials:"omit",signal:controller.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}}
