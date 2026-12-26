@@ -12,7 +12,14 @@
         "createdAt": "2026-12-26T04:19:39.777Z"
       }
     ],
-    "comments": []
+    "comments": [
+      {
+        "id": "0d0783a4-e48e-4e2d-86e4-134b93d3a1a2",
+        "nickname": "물살",
+        "body": "ㅋㅋ",
+        "createdAt": "2026-12-26T04:19:56.544Z"
+      }
+    ]
   },
   {
     "id": "f308644a-1fa8-4fb0-a269-6b218550df6c",
