@@ -182,13 +182,13 @@ body.tw-overlay #overlayCredit{
       <div class="bar" style="padding:8px 0 0"><input id="ap" placeholder="시작할 때 로그에 찍히는 문구 (선택)" aria-label="시작 문구" maxlength="80" style="flex:1;min-width:150px"><button class="main">추가</button></div></form>
     <p class="dim small" style="margin:8px 0 20px">이름이 로그의 아이템 이름과 같으면 쓸 때 자동으로 시작합니다. 아이템이 아닌 버프는 시작 문구를 적으면 그 문구가 찍힐 때 시작합니다. 둘 다 아니면 '시작'을 눌러 쓰면 됩니다.</p>
     <div class="bar" style="padding:0 0 4px"><h2 style="margin:0">버프 목록</h2><button id="undel" hidden></button></div>
-    <p class="dim small" style="margin:0 0 8px">시간이 0이면 타이머를 돌리지 않습니다. '추정'은 다시 쓴 간격으로 짐작한 값이니 게임 안 시간과 맞춰 보세요.</p>
+    <p class="dim small" style="margin:0 0 8px">시간이 0이면 감지만 하고 타이머를 돌리지 않습니다. '지정 시간'은 요청한 기본값이며 '추정'은 기존 추정값입니다. 필요하면 시간을 직접 설정하세요.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>버프</th><th>시간</th><th>근거</th><th>표시</th><th>소리</th><th></th></tr></thead><tbody id="bset"></tbody></table></div></div>
 </main>
 <footer id="overlayCredit">제작자 : 다농</footer>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), ESS='경험의 정수', MAX=300, VER=1, UNIT=1e10;
+const $=id=>document.getElementById(id), ESS='경험의 정수', MAX=300, VER=2, UNIT=1e10;
 const KINDS={ess:'경험의 정수',item:'아이템',use:'사용',exp:'경험치 지급',spend:'차감·삭제',etc:'기타 획득',hunt:'사냥 경험치',elso:'엘소 포인트'};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('twlog.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('twlog.'+k,JSON.stringify(v))}catch{}}};
 let on={ess:1,item:1,use:1,exp:1,spend:1,etc:1,hunt:0,elso:0,...store.get('on',{})}, hidden=new Set(store.get('hidden',[]));
@@ -239,15 +239,83 @@ function parse(color,s){
 }
 
 /* ---------- 버프 규칙 ---------- */
-// 분, 근거(1=로그의 종료 문구로 확인, 0=재사용 간격으로 추정)
-const BUFF={'경험의 심장':[20,1],'경험의 군고구마':[30,1],'축제의 군고구마':[30,1],'비아누의 숨결':[30,1],'공격 피해량(이자벨)':[30,1],'경험치 획득량 +100%':[60,1],'괴력의 햄':[1,1],'질풍의 약초':[1,1],
-  '전설의 군고구마':[30,0],'최상급 에오스의 파편':[30,0],'얼리버드 경험치 부스터':[30,0],'냥타의 특제 쿠키':[60,0],'정제된 라피스 레즐리 앰플':[60,0],
-  '고급 스승 증표':[null,0],'일루미네이션 축제 음료':[null,0],'룬 크리스탈 - 경험치':[null,0]};
+// 분, 근거(1=로그 종료 문구로 확인, 0=기존 추정값). 사용자 지정 시간은 별도 표시.
+const BUFF={
+  '일루미네이션 축제 음료':[120,0],
+  '신속 포션':[120,0],
+  '앰플':[60,0],
+  '개-신뢰의 물약':[30,0],
+  '비아누의 숨결':[30,1],
+  '이자벨의 비법 (대미지)':[30,1],
+  '클럽 상점 버프 Type P':[30,0],
+  '공격 피해량 증가(1시간)':[60,0],
+  '경험의 심장':[20,1],
+  '얼리버드 경험치 부스터':[30,0],
+  '최상급 에오스의 파편':[30,0],
+  '전설의 군고구마':[30,0],
+  '클럽 상점 버프 Type E-1':[null,0],
+  '클럽 상점 버프 Type E-2':[null,0],
+  '로토의 부적':[null,0],
+  '레어의 심장':[null,0],
+  '클럽 상점 버프 Type R-1':[null,0],
+  '클럽 상점 버프 Type R-2':[null,0],
+  '경험의 군고구마':[30,1],
+  '축제의 군고구마':[30,1],
+  '경험치 획득량 +100%':[60,1],
+  '괴력의 햄':[1,1],
+  '질풍의 약초':[1,1],
+  '냥타의 특제 쿠키':[60,0],
+  '고급 스승 증표':[null,0]
+};
+const FIXED=new Set(Object.keys(BUFF).slice(0,8));
+const BUFF_ORDER=new Map(Object.keys(BUFF).map((n,i)=>[n,i]));
 const FOOD=['경험의 심장','경험의 군고구마','축제의 군고구마'], COOL='군고구마 재사용 대기';
+const LEGACY={'공격 피해량(이자벨)':'이자벨의 비법 (대미지)','정제된 라피스 레즐리 앰플':'앰플','클럽 상점 버프 Yype P':'클럽 상점 버프 Type P'};
+const canon=n=>Object.hasOwn(LEGACY,n)?LEGACY[n]:n;
 let bcfg=store.get('bcfg',{}), custom=store.get('custom',[]), manual=store.get('manual',{});
+// 기존 개인 설정은 유지하되 이번에 명시한 8개 시간은 최초 업데이트 때 적용합니다.
+if(store.get('buffRulesRevision',0)!==2){
+  for(const [old,n] of Object.entries(LEGACY)){
+    if(bcfg[old]){bcfg[n]={...bcfg[old],...bcfg[n]};delete bcfg[old]}
+    if(manual[old]!==undefined){manual[n]=Math.max(manual[n]||0,manual[old]);delete manual[old]}
+  }
+  custom=[...new Map(custom.map(c=>{const n=canon(c.n);return[n,{...c,n,...(FIXED.has(n)?{m:BUFF[n][0]}:{})}]})).values()];
+  for(const n of Object.keys(BUFF)){
+    if(!bcfg[n])continue;
+    delete bcfg[n].del;
+    if(FIXED.has(n))delete bcfg[n].m;
+  }
+  // 삭제한 기본 버프는 자동 목록에 남기지 않음. 사용자가 따로 추가한 버프는 유지.
+  if(!custom.some(c=>c.n==='룬 크리스탈 - 경험치')){delete bcfg['룬 크리스탈 - 경험치'];delete manual['룬 크리스탈 - 경험치']}
+  store.set('bcfg',bcfg);store.set('custom',custom);store.set('manual',manual);store.set('buffRulesRevision',2);
+}
 const durOf=n=>{const c=bcfg[n]&&bcfg[n].m;if(c!==undefined)return c;const u=custom.find(k=>k.n===n);return u?u.m:BUFF[n]?BUFF[n][0]:null};
-const START=[[/상태이상 \[비아누의 숨결\]/,'비아누의 숨결'],[/^공격 피해량\(이자벨\)이 상승/,'공격 피해량(이자벨)'],[/^공격 피해량\(일반\) \+.*경험치 획득량 \+100%/,'경험치 획득량 +100%'],[/^\[(.+?)\] 효과(?:가 발동됩니다|를 받았습니다)/,null]];
-const END=[[/^능력치가 원래 상태로/,['비아누의 숨결']],[/^공격 피해량\(이자벨\)이 원래/,['공격 피해량(이자벨)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/^군고구마가 .*소화/,FOOD],[/^고속상태가 풀렸/,['질풍의 약초']],[/^공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
+const tracked=n=>Object.hasOwn(BUFF,n)||custom.some(c=>c.n===n)||Object.hasOwn(bcfg,n);
+const orderBuffs=A=>A.slice().sort((a,b)=>(BUFF_ORDER.get(a.n)??999)-(BUFF_ORDER.get(b.n)??999)||a.end-b.end);
+const quoteRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const itemStart=n=>new RegExp('(?:^|\\[)'+quoteRegex(n)+'\\]\\s*아이템을\\s*사용하셨습니다');
+const START=[
+  [/^\[일루미네이션 축제 음료\]\s*효과가\s*발동\s*됩니다/,'일루미네이션 축제 음료',true],
+  [/^\[신속 포션\]\s*효과가\s*적용\s*되었습니다/,'신속 포션',true],
+  [/^앰플\s*효과가\s*발동\s*되었습니다/,'앰플',true],
+  [/친구들이 주는 신뢰가 힘을 주고 있다/,'개-신뢰의 물약',true],
+  [/상태이상 \[비아누의 숨결\]/,'비아누의 숨결',true],
+  [/^공격 피해량\(이자벨\)이 상승했습니다/,'이자벨의 비법 (대미지)',true],
+  [/^클럽 상점 버프 Type P\s*효과가\s*발동\s*되었습니다/,'클럽 상점 버프 Type P',true],
+  [/^\[탐험포인트 - 공격 피해량 증가\]\s*가\s*적용되었습니다/,'공격 피해량 증가(1시간)',true],
+  [/^경험의 심장[을를]\s*사용하였습니다/,'경험의 심장',false],
+  [itemStart('얼리버드 경험치 부스터'),'얼리버드 경험치 부스터',false],
+  [itemStart('최상급 에오스의 파편'),'최상급 에오스의 파편',false],
+  [itemStart('전설의 군고구마'),'전설의 군고구마',false],
+  [itemStart('클럽 상점 버프 Type E-1'),'클럽 상점 버프 Type E-1',false],
+  [itemStart('클럽 상점 버프 Type E-2'),'클럽 상점 버프 Type E-2',false],
+  [itemStart('로토의 부적'),'로토의 부적',false],
+  [/^레어의 심장[을를]\s*사용하였습니다/,'레어의 심장',false],
+  [itemStart('클럽 상점 버프 Type R-1'),'클럽 상점 버프 Type R-1',false],
+  [itemStart('클럽 상점 버프 Type R-2'),'클럽 상점 버프 Type R-2',false],
+  [/^공격 피해량\(일반\) \+.*경험치 획득량 \+100%/,'경험치 획득량 +100%',true]
+];
+const END=[[/^능력치가 원래 상태로/,['비아누의 숨결']],[/^공격 피해량\(이자벨\)이 원래/,['이자벨의 비법 (대미지)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/^군고구마가 .*소화/,FOOD],[/^고속상태가 풀렸/,['질풍의 약초']],[/^공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
 function buffStart(P,n,t,by,again){
   const o=P.b[n],d=durOf(n);
   // 접속·이동 때 걸려 있는 버프 문구가 다시 찍히므로, 유지 중이면 시작 시각을 바꾸지 않음
@@ -256,10 +324,18 @@ function buffStart(P,n,t,by,again){
   if(FOOD.includes(n))for(const f of FOOD)if(f!==n&&P.b[f]&&!P.b[f].x){P.b[f].x=t;P.b[f].r=1}
 }
 function buffLine(P,t,s,e){
-  for(const c of custom)if(c.ph&&s.includes(c.ph))return buffStart(P,c.n,t,'',true);
-  if(e&&e.k==='use'){if(/아이템을 사용하셨|^경험의 심장/.test(s))buffStart(P,e.name,t,e.by||'');return}
   let m;
-  for(const[r,n]of START)if(m=r.exec(s))return buffStart(P,n||m[1],t,'',true);
+  const by=e?.by||(/^\[([^\]]+)\]님이 /.exec(s)||[])[1]||'';
+  for(const[r,n,again]of START)if(r.test(s))return buffStart(P,n,t,by,again);
+  for(const c of custom)if(c.ph&&s.includes(c.ph))return buffStart(P,canon(c.n),t,'',true);
+  if(e&&e.k==='use'){
+    const n=canon(e.name);
+    if(tracked(n)&&(/아이템을 사용하셨|^(?:경험의 심장|레어의 심장)/.test(s)))buffStart(P,n,t,e.by||'');
+    return;
+  }
+  if(m=/^\[(.+?)\]\s*효과(?:가\s*발동\s*됩니다|를\s*받았습니다)/.exec(s)){
+    const n=canon(m[1]);if(tracked(n))return buffStart(P,n,t,'',true);
+  }
   for(const[r,a]of END)if(r.test(s)){for(const n of a){P.end[n]=t;if(P.b[n]&&!P.b[n].x)P.b[n].x=t}return}
   if(m=/군고구마의 여운.*잔여 시간 : (?:(\d+)분 )?(?:(\d+)초)?/.exec(s))P.b[COOL]={t,by:'',until:t+(m[1]||0)*60+ +(m[2]||0)};
   else if(m=/^경험의 정수 자동 전환 버프가 (비?)활성화/.exec(s))P.auto={on:!m[1],t};
@@ -689,7 +765,13 @@ function essBar(e){const w=el('div'),p=el('div','prog'),i=el('i');i.style.width=
 /* ---------- 버프 ---------- */
 const base=d=>new Date((d||iso(new Date()))+'T00:00').getTime();
 const cfg=n=>bcfg[n]||{}, visible=n=>!cfg(n).off&&!cfg(n).del;
-let gone=store.get('gone',{}); // '끄기'로 닫은 타이머: 이름 → 시작 시각
+let gone=store.get('gone',{}),pipEssDismissed=store.get('pipEssDismissed',''); // '끄기'로 닫은 타이머: 이름 → 시작 시각
+function essIncidentKey(){
+  if(!L)return '';
+  let t='none';
+  if(L.conv){for(let i=L.ev.length-1;i>=0;i--){const e=L.ev[i];if(e.k==='ess'&&e.cost){t=e.t;break}}}
+  return L.date+'|'+t;
+}
 function active(){
   const now=Date.now(),out=[],p=before(),top=names(L.ev),seen=new Set();
   const push=(n,st,end)=>{if(end>now-120000&&gone[n]!==st)out.push({n,st,end})};
@@ -706,14 +788,14 @@ function active(){
 }
 const left=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?hms(s):`${s/60|0}:${p2(s%60)}`};
 const LEADS=[[180,'3분 전'],[60,'1분 전'],[30,'30초 전'],[10,'10초 전'],[0,'종료']];
-let snd=store.get('snd',1),leads=store.get('leads',[10,0]),vol=store.get('vol',50),ctx=null,fired=new Set(),essFired=false;
+let snd=store.get('snd',1),leads=store.get('leads',[10,0]),vol=store.get('vol',50),ctx=null,fired=new Set(),essFired='';
 // 예고는 짧게 두 번, 종료는 올라가는 네 음
 function beep(end){try{ctx=ctx||new AudioContext();ctx.resume();const v=vol/100*.6;
   (end?[[0,660,.18],[.2,880,.18],[.4,1100,.18],[.6,1320,.45]]:[[0,880,.1],[.16,880,.1]]).forEach(([d,f,l])=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+l)})}catch{}}
 addEventListener('pointerdown',()=>{try{ctx=ctx||new AudioContext();ctx.resume()}catch{}},{once:true});
 function timerCards(A){
   const now=Date.now();if(!A.length)return[el('div','dim','지금 돌아가는 버프가 없습니다. 게임에서 버프를 쓰면 자동으로 나타납니다.')];
-  return A.map(b=>{const r=b.end-now,c=el('div','tm'+(r<=0?' done':r<=60000?' soon':'')),h=el('div','n'),p=el('div','prog'),i=el('i');
+  return orderBuffs(A).map(b=>{const r=b.end-now,c=el('div','tm'+(r<=0?' done':r<=60000?' soon':'')),h=el('div','n'),p=el('div','prog'),i=el('i');
     const x=el('button','','끄기');x.style.padding='0 8px';x.ariaLabel=b.n+' 타이머 끄기';x.onclick=()=>{gone[b.n]=b.st;store.set('gone',gone);renderAll()};h.append(el('span','',b.n),x);
     i.style.width=Math.max(0,Math.min(100,r/(b.end-b.st)*100))+'%';p.append(i);c.append(h,el('b','',r<=0?'끝남':left(r)),p);return c});
 }
@@ -724,7 +806,7 @@ function clock(){
     const k=b.n+'|'+b.st+'|'+sec,at=b.end-sec*1000;
     if(now<at||at<=b.st||fired.has(k))continue;
     fired.add(k);if(now-at<8000&&!cfg(b.n).mute)ring=Math.max(ring,sec?1:2)}
-  const e=essState();if(e.warn&&!essFired&&L.date===iso(new Date()))ring=Math.max(ring,1);essFired=e.warn;
+  const e=essState(),incident=e.warn?essIncidentKey():'';if(incident&&essFired!==incident&&L.date===iso(new Date())&&pipEssDismissed!==incident)ring=Math.max(ring,1);essFired=incident;
   if(ring&&snd)beep(ring===2);
   const nx=A.find(b=>b.end>now);document.title=nx?`${left(nx.end-now)} ${nx.n}`:'오버레이 · 삐약';
   if(view==='buffv')$('timers').replaceChildren(...timerCards(A));
@@ -740,14 +822,14 @@ function renderBuff(){
     c.onchange=()=>{leads=c.checked?[...leads,s]:leads.filter(x=>x!==s);store.set('leads',leads)};l.append(c,t);return l}));
   const ae=document.activeElement;if($('bset').contains(ae)&&ae.type==='number')return;
   const top=names(L.ev),used=new Set();for(const d of Object.values(days))for(const k in d.use){const[by,n]=k.split('\t');if(mine(by,d.top))used.add(n)}
-  const all=[...new Set([...custom.map(c=>c.n),...Object.keys(BUFF),...Object.keys(L.b).filter(n=>mine(L.b[n].by,top)),...Object.keys(bcfg),COOL])].filter(n=>!cfg(n).del);
+  const all=[...new Set([...Object.keys(BUFF),...custom.map(c=>canon(c.n)),...Object.keys(bcfg).map(canon),COOL])].filter(n=>!cfg(n).del);
   $('anl').replaceChildren(...[...used].filter(n=>!all.includes(n)).map(n=>new Option(n)));
   const dead=Object.keys(bcfg).filter(n=>bcfg[n].del);$('undel').hidden=!dead.length;$('undel').textContent=`지운 버프 되돌리기 (${dead.length})`;$('undel').title=dead.join(', ');
   const chk=(n,key,label)=>{const c=el('input');c.type='checkbox';c.checked=!cfg(n)[key];c.ariaLabel=`${n} ${label}`;c.onchange=()=>{bcfg[n]={...cfg(n),[key]:!c.checked};saveBuff()};return cell(c)};
   $('bset').replaceChildren(...all.map(n=>{
     const cu=custom.find(c=>c.n===n),why=el('td'),act=el('td'),tm=el('td'),name=el('td','',n);
     if(cu&&cu.ph)name.append(el('div','dim small','문구: '+cu.ph));
-    const setWhy=()=>why.textContent=n===COOL?'로그의 잔여 시간':!durOf(n)?'시간 없음':cu?'직접 추가':cfg(n).m!==undefined?'직접 설정':BUFF[n]&&BUFF[n][1]?'로그로 확인':'추정';setWhy();
+    const setWhy=()=>why.textContent=n===COOL?'로그의 잔여 시간':!durOf(n)?'시간 없음':cu?'직접 추가':cfg(n).m!==undefined?'직접 설정':FIXED.has(n)?'지정 시간':BUFF[n]&&BUFF[n][1]?'로그로 확인':'추정';setWhy();
     if(n===COOL)tm.textContent='자동';
     else{const sec=Math.round((durOf(n)||0)*60),mk1=(v,l,max)=>{const i=el('input');i.type='number';i.min=0;i.max=max;i.step=1;i.value=v;i.ariaLabel=`${n} ${l}`;return i};
       const a=mk1(sec/60|0,'분',1440),b=mk1(sec%60,'초',59);
@@ -768,7 +850,7 @@ $('am').oninput=$('as').oninput=()=>$('am').setCustomValidity('');
 
 /* ---------- 버프 전용 작은 창 (Document Picture-in-Picture, 팝업 대체) ---------- */
 let pipW=null,pipOpening=false,pipNativeFailed=false,pipIsNative=false,pipLastRows=-1,pipLastTarget=0;
-const PIP_WIDTH=220,PIP_MAX_HEIGHT=420;
+const PIP_WIDTH=250,PIP_MAX_HEIGHT=420;
 function setPipButton(open){
  const b=$('pip');b.textContent=open?'PIP 닫기':'PIP 열기';b.setAttribute('aria-pressed',String(open));
 }
@@ -792,12 +874,15 @@ body{padding:3px;overflow:auto;scrollbar-color:var(--accent,#9aa1ae) var(--panel
 .buff-name{display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;font-weight:600;color:inherit}
 .buff-label{min-width:0}
 .buff-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:currentColor}
-.buff-time{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;font-weight:750;color:inherit}
+.buff-time{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;font-weight:750;color:inherit;margin-left:auto;flex:none}
+.pip-dismiss{flex:none;white-space:nowrap;font:600 10px/1.2 system-ui,sans-serif;padding:1px 4px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:3px;cursor:pointer}
+.pip-dismiss:hover,.pip-dismiss:focus-visible{background:var(--line,#444)}
+.pip-ess-warning .pip-dismiss{margin-left:2px}
 .buff-entry.critical .buff-line{animation:pip-alert-pulse .8s ease-in-out infinite}
 @keyframes pip-alert-pulse{0%,100%{opacity:1}50%{opacity:.38}}
 @media(prefers-reduced-motion:reduce){.buff-entry.critical .buff-line{animation:none}}
-.pip-ess-warning{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 5px;min-height:21px;padding:3px 4px;color:var(--pip-red);background:var(--panel,#222);background:color-mix(in srgb,var(--pip-red) 12%,var(--panel,#222));border:1px solid var(--pip-red);border-radius:3px;font-weight:800}
-.pip-ess-amount{font-size:11px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+.pip-ess-warning{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:3px;min-height:21px;padding:3px 4px;color:var(--pip-red);background:var(--panel,#222);background:color-mix(in srgb,var(--pip-red) 12%,var(--panel,#222));border:1px solid var(--pip-red);border-radius:3px;font-weight:800}
+.pip-ess-amount{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
 .buff-empty{color:var(--dim,#9aa1ae);padding:3px;text-align:center}
 #pipFit{position:sticky;bottom:0;display:block;width:100%;font:600 10px/1.2 system-ui,sans-serif;padding:2px 4px;margin:2px 0 0;color:var(--text,#eee);background:var(--panel,#222);border:1px solid var(--line,#444);border-radius:3px;cursor:pointer}
 `;
@@ -816,13 +901,19 @@ function requestPipFit(w){
 function updatePipFit(w,rows){
  const fit=w.document.getElementById('pipFit');if(!fit)return;
  const desired=desiredPipHeight(w);
- if(!pipIsNative&&(rows!==pipLastRows||Math.abs(desired-pipLastTarget)>3)){
-  requestPipFit(w);
- }
+ const changed=rows!==pipLastRows||Math.abs(desired-pipLastTarget)>3;
+ if(changed&&!pipIsNative)requestPipFit(w);
  pipLastRows=rows;pipLastTarget=desired;
- // Always-on-top document PiP resize requires a real user gesture.
- // Show a tiny fit control only if the content exceeds the available height.
- fit.hidden=!pipIsNative||desired<=w.innerHeight+3;
+ // Native document PiP resize is restricted to trusted user interaction.
+ // Offer fit for both growing and shrinking; normal blocked popups also get a fallback.
+ if(changed||!fit.hidden)fit.hidden=Math.abs(desired-w.innerHeight)<=3;
+}
+function fitFromClick(w){
+ requestPipFit(w);
+ // Some platforms clamp the minimum height. Hide the control if this attempt
+ // cannot reach the requested height until the next change in the row count.
+ const fit=w.document.getElementById('pipFit');
+ if(fit)fit.hidden=true;
 }
 function setupPip(w,native){
  const d=w.document;
@@ -833,9 +924,8 @@ function setupPip(w,native){
  const fit=d.createElement('button');fit.id='pipFit';fit.type='button';fit.hidden=true;fit.textContent='↕ 크기 맞춤';fit.title='버프 수에 맞게 작은 창 크기 조절';
  d.body.replaceChildren(list,fit);
  pipW=w;pipIsNative=native;pipLastRows=-1;pipLastTarget=0;
- fit.addEventListener('click',()=>{requestPipFit(w);fit.hidden=desiredPipHeight(w)<=w.innerHeight+3});
- list.addEventListener('click',()=>{if(pipIsNative)requestPipFit(w)});
- w.addEventListener('resize',()=>{if(pipW===w)fit.hidden=!pipIsNative||desiredPipHeight(w)<=w.innerHeight+3});
+ fit.addEventListener('click',()=>fitFromClick(w));
+ w.addEventListener('resize',()=>{if(pipW===w)fit.hidden=Math.abs(desiredPipHeight(w)-w.innerHeight)<=3});
  w.addEventListener('pagehide',()=>{if(pipW===w){pipW=null;setPipButton(false)}},{once:true});
  setPipButton(true);drawPip(L?active():[]);
 }
@@ -846,7 +936,7 @@ function pipTimeClass(remaining){
 function pipEssWarning(){
  if(!L||L.date!==iso(new Date()))return null;
  const e=essState();
- return e.warn?e:null;
+ return e.warn&&pipEssDismissed!==essIncidentKey()?e:null;
 }
 function drawPip(A){
  const w=pipW;if(!w||w.closed){pipW=null;setPipButton(false);return}
@@ -857,11 +947,21 @@ function drawPip(A){
   pr.dataset.pipLight=String(root.colorScheme==='light');
   const d=w.document,list=d.getElementById('buff-only');if(!list)return;
   const now=Date.now(),node=(tag,cls,txt)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-  const running=A.filter(b=>b.end>now),warning=pipEssWarning(),entries=[];
+  const running=orderBuffs(A.filter(b=>b.end>now)),warning=pipEssWarning(),entries=[];
+  const signature=JSON.stringify([warning?essIncidentKey():'',running.map(b=>[b.n,b.st]),!!L]);
+  if(list.dataset.signature===signature){
+   const amount=list.querySelector('.pip-ess-amount');if(amount&&warning)amount.textContent=fmt(warning.since);
+   const cards=list.querySelectorAll('.buff-entry');
+   running.forEach((b,i)=>{const c=cards[i];if(c){c.className='buff-entry '+pipTimeClass(b.end-now);c.querySelector('.buff-time').textContent=left(b.end-now)}});
+   updatePipFit(w,running.length+(warning?1:0));return;
+  }
+  list.dataset.signature=signature;
+  const dismiss=(label,action)=>{const b=node('button','pip-dismiss','해제');b.type='button';b.title=label+' 표시 해제';b.setAttribute('aria-label',label+' 표시 해제');
+   b.onclick=()=>{action();clock();fitFromClick(w)};return b;};
   if(warning){
    const box=node('div','pip-ess-warning');
    box.title='마지막 교환 뒤로 130억 넘게 쌓였는데 교환 기록이 없습니다. 자동 전환을 확인하세요.';
-   box.append(node('span','pip-ess-label','⚠ 정수 미교환'),node('span','pip-ess-amount',fmt(warning.since)));
+   box.append(node('span','pip-ess-label','⚠ 정수 미교환'),node('span','pip-ess-amount',fmt(warning.since)),dismiss('정수 미교환',()=>{pipEssDismissed=essIncidentKey();store.set('pipEssDismissed',pipEssDismissed)}));
    entries.push(box);
   }
   if(!running.length&&!warning){list.replaceChildren(node('div','buff-empty',L?'작동 중인 버프 없음':'로그 폴더 선택 필요'));updatePipFit(w,0);return}
@@ -870,7 +970,7 @@ function drawPip(A){
    const name=node('span','buff-name');name.title=b.n;
    const dot=node('span','buff-dot');dot.setAttribute('aria-hidden','true');
    name.append(dot,node('span','buff-label',b.n));
-   line.append(name,node('b','buff-time',left(remaining)));card.append(line);return card;
+   line.append(name,node('b','buff-time',left(remaining)),dismiss(b.n,()=>{gone[b.n]=b.st;store.set('gone',gone)}));card.append(line);return card;
   }));
   list.replaceChildren(...entries);
   updatePipFit(w,entries.length);
