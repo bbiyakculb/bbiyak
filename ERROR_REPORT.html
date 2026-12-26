@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오류제보 · 삐약</title>
+<style>
+:root{color-scheme:dark;--bg:var(--bbiyak-theme-background,#15101e);--panel:var(--bbiyak-theme-surface,#20182d);--line:var(--bbiyak-theme-border,#493953);--text:var(--bbiyak-theme-text,#f8efff);--muted:var(--bbiyak-theme-accent,#cbbcd9);--gold:var(--bbiyak-gold-fill,#f6d891);--good:#85cfaa;--warn:#f2bb6e;--danger:#ff9da8}
+:root[data-bbiyak-theme]:not([data-bbiyak-theme="dark"]){--good:#27694b;--warn:#8d5c24;--danger:#9e3444;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 14px;background:var(--panel);font-weight:600}button:disabled{opacity:.5;cursor:not-allowed}button:hover:not(:disabled){border-color:var(--muted)}button.primary{background:var(--gold);color:#2c230e;border-color:transparent}button.danger{color:var(--danger)}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px;outline:none}textarea{resize:vertical;min-height:112px}input:focus,textarea:focus,select:focus{outline:2px solid var(--muted);outline-offset:1px}[hidden]{display:none!important}
+header[data-bbiyak-page-title]{width:min(1200px,100%);margin:auto;padding:28px 24px 0}header p{margin:0;color:var(--muted)}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);line-height:1.35;letter-spacing:-.05em}
+main{width:min(1200px,100%);margin:auto;padding:0 var(--bbiyak-title-inset,24px) 28px}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}.toolbar .count{margin-right:auto;color:var(--muted);font-size:13px}.toolbar input{width:clamp(140px,24vw,260px)}.toolbar select{width:auto}.status{font-size:13px;color:var(--muted);margin:8px 0;min-height:1.4em}.error{color:var(--danger)}.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.notice{color:var(--muted);font-size:12px;margin:0 0 14px;overflow-wrap:anywhere}.table-head,.post-row{display:grid;grid-template-columns:52px minmax(0,1fr) 116px 132px 86px;align-items:center;gap:10px;padding:11px 15px}.table-head{font-size:12px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line)}.post-row{border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;background:transparent;text-align:left;font-weight:400;min-height:54px}.post-row:last-child{border-bottom:0}.post-row:hover,.post-row:focus-visible{background:color-mix(in srgb,var(--panel) 85%,var(--muted))}.no,.date{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}.post-title{font-size:15px;font-weight:650;overflow-wrap:anywhere}.nickname{font-size:13px;overflow-wrap:anywhere}.badge{display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;padding:2px 6px;border-radius:5px;color:var(--warn);font-size:11px;font-weight:700;white-space:nowrap;justify-self:start}.badge.done{color:var(--good)}.empty{padding:35px 16px;text-align:center;color:var(--muted)}.reply-count{color:var(--muted);font-size:12px;font-weight:400;margin-left:6px}
+dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);padding:20px;overflow:auto;scrollbar-color:var(--muted) transparent}dialog::backdrop{background:#15101e88;backdrop-filter:blur(2px)}.dialog-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:14px}.dialog-head h2{margin:0;font-size:21px;overflow-wrap:anywhere}.dialog-head button{padding:5px 10px;flex:none}.fields{display:grid;gap:12px}.fields label{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:650}.fields label>*{color:var(--text);font-weight:400}.actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:14px}.detail-meta{display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:var(--muted);font-size:13px}.post-body,.reply-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.post-body{min-height:45px}.reply-list{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.reply-list h3{font-size:15px;margin:0 0 9px}.reply{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:8px;background:var(--bg)}.reply-name{color:var(--good);font-weight:750;font-size:13px}.reply-meta{display:flex;gap:8px;align-items:center;justify-content:space-between}.reply-body{margin-bottom:0}details.admin-panel{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:650}.admin-panel .fields{margin-top:10px}
+@media(max-width:720px){main{padding-inline:var(--bbiyak-title-inset,14px)}header[data-bbiyak-page-title]{padding:20px 14px 0}.toolbar{gap:6px}.toolbar .count{width:100%}.toolbar input{flex:1;min-width:115px}.toolbar select{max-width:110px}.toolbar button{padding:7px 10px;font-size:13px}.table-head{display:none}.post-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px;min-height:70px}.post-row .no{display:none}.post-row .post-title{grid-column:1;grid-row:1}.post-row .badge{grid-column:2;grid-row:1;justify-self:end}.post-row .nickname{grid-column:1;grid-row:2;color:var(--muted)}.post-row .date{grid-column:2;grid-row:2;text-align:right}dialog{padding:14px}input,textarea,select{font-size:16px}}
+</style>
+<script src="bbiyak-theme.js?v=5"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=6">
+</head>
+<body>
+<header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>오류제보</h1></header>
+<main>
+  <p class="notice">가입 없이 누구나 제보할 수 있습니다. 오류가 발생한 메뉴와 상황을 알려주세요. 게시글은 모두에게 공개되므로 개인정보나 비밀번호를 입력하지 마세요.</p>
+  <div class="toolbar"><span class="count" id="count">게시글 확인 중</span><input id="search" type="search" placeholder="제목 또는 닉네임 검색" aria-label="게시글 검색"><select id="filter" aria-label="답변 상태"><option value="all">전체</option><option value="waiting">답변 대기</option><option value="done">답변 완료</option></select><button id="refresh" type="button">새로고침</button><button id="write" class="primary" type="button" disabled>글쓰기</button></div>
+  <section class="panel" aria-label="오류제보 게시글"><div class="table-head" aria-hidden="true"><span>번호</span><span>제목</span><span>작성자</span><span>작성일</span><span>상태</span></div><div id="posts"><div class="empty">게시글을 불러오는 중입니다.</div></div></section>
+  <p id="status" class="status" role="status"></p>
+</main>
+<dialog id="compose" aria-labelledby="writeTitle">
+  <div class="dialog-head"><h2 id="writeTitle">오류제보 작성</h2><button type="button" data-close="compose">닫기</button></div>
+  <form id="writeForm"><div class="fields"><label>닉네임<input id="nickname" maxlength="30" required autocomplete="nickname" placeholder="닉네임"></label><label>제목<input id="title" maxlength="100" required placeholder="어떤 오류인가요?"></label><label>내용<textarea id="body" required maxlength="2000" rows="6" placeholder="발생한 메뉴, 상황, 기대했던 결과를 적어주세요."></textarea></label></div><p id="writeStatus" class="status" role="status"></p><div class="actions"><button type="button" data-close="compose">취소</button><button class="primary" type="submit" id="submitPost">등록</button></div></form>
+</dialog>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="dialog-head"><h2 id="detailTitle"></h2><button type="button" data-close="detail">닫기</button></div>
+  <div class="detail-meta" id="detailMeta"></div><div id="detailBody" class="post-body"></div>
+  <section class="reply-list"><h3>관리자 답변</h3><div id="replies"></div></section>
+  <details class="admin-panel" id="adminPanel"><summary>관리자 답변 및 관리</summary><form id="replyForm"><div class="fields"><label>관리자 코드<input id="adminCode" type="password" autocomplete="off" maxlength="128" required placeholder="관리자 코드 입력"></label><label>답글 내용<textarea id="replyBody" maxlength="2000" rows="4" placeholder="답변을 입력하세요."></textarea></label></div><p id="replyStatus" class="status" role="status"></p><div class="actions"><button class="danger" id="deletePost" type="button">게시글 삭제</button><button class="primary" id="submitReply" type="submit">답글 등록</button></div></form></details>
+</dialog>
+<script>
+'use strict';
+// 숙제모집과 같은 서버. Koyeb 주소가 변경된 경우 이 주소만 수정하세요.
+const API='https://stable-jaime-91primula-ba73a0ee.apps.mistral.run/reports';
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
+let posts=[],selected=null,ready=false,busy=false,postId=null,replyId=null;
+function message(id,text,error=false){const e=$(id);e.textContent=text;e.classList.toggle('error',error)}
+const dateText=t=>{const d=new Date(t);return Number.isFinite(+d)?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d):'–'};
+function badge(p){return el('span','badge'+(p.replies.length?' done':''),p.replies.length?'답변 완료':'답변 대기')}
+function lock(value){busy=value;for(const id of ['refresh','write','submitPost','submitReply','deletePost'])$(id).disabled=value||(!ready&&id==='write')}
+function render(){
+ const query=$('search').value.trim().toLowerCase(),filter=$('filter').value;
+ const pending=posts.filter(p=>!p.replies.length).length;
+ $('count').textContent='전체 '+posts.length+'건 · 답변 대기 '+pending+'건';
+ const result=posts.map((p,i)=>({p,no:posts.length-i})).filter(({p})=>(!query||(p.title+' '+p.nickname).toLowerCase().includes(query))&&(filter==='all'||(filter==='done')===!!p.replies.length));
+ $('posts').replaceChildren(...(result.length?result.map(({p,no})=>{
+  const row=el('button','post-row');row.type='button';row.setAttribute('aria-label',p.title+' · '+p.nickname+' · '+(p.replies.length?'답변 완료':'답변 대기'));
+  const title=el('span','post-title',p.title);if(p.replies.length)title.append(el('span','reply-count','['+p.replies.length+']'));
+  row.append(el('span','no',no),title,el('span','nickname',p.nickname),el('span','date',dateText(p.createdAt)),badge(p));
+  row.onclick=()=>openPost(p.id);return row;
+ }):[el('div','empty',ready?(posts.length?'검색 조건에 맞는 게시글이 없습니다.':'아직 등록된 제보가 없습니다.'):'게시글을 불러오지 못했습니다. 새로고침해 주세요.')]));
+}
+function showDetail(){
+ const p=posts.find(p=>p.id===selected);if(!p){if($('detail').open)$('detail').close();return}
+ $('detailTitle').textContent=p.title;$('detailMeta').replaceChildren(el('span','',p.nickname),el('span','',dateText(p.createdAt)),badge(p));$('detailBody').textContent=p.body;
+ $('replies').replaceChildren(...(p.replies.length?p.replies.map(r=>{
+  const box=el('article','reply'),head=el('div','reply-meta');
+  head.append(el('span','reply-name','관리자'),el('span','date',dateText(r.createdAt)));
+  box.append(head,el('p','reply-body',r.body));return box;
+ }):[el('p','notice','아직 등록된 답변이 없습니다.')]));
+}
+function openPost(id){if(busy)return;selected=id;replyId=null;$('replyForm').reset();$('adminPanel').open=false;message('replyStatus','');showDetail();$('detail').showModal()}
+async function request(body){
+ const r=await fetch(API,{method:body?'POST':'GET',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
+ let data;try{data=await r.json()}catch{throw Error('오류제보 서버가 아직 연결되지 않았습니다.')}
+ if(!r.ok)throw Error(data?.error||'요청에 실패했습니다.');
+ if(!Array.isArray(data.posts))throw Error('게시글 형식을 확인할 수 없습니다.');
+ return data.posts;
+}
+async function refresh(){if(busy)return;lock(true);message('status','불러오는 중…');
+ try{posts=await request();ready=true;render();if($('detail').open)showDetail();message('status','갱신 완료 · '+dateText(new Date()))}
+ catch(e){if(!ready)render();message('status',e.message||'서버에 연결할 수 없습니다.',true)}finally{lock(false)}}
+function rememberNickname(n){try{localStorage.setItem('bbiyak-report-nickname',n)}catch{}}
+$('search').oninput=render;$('filter').onchange=render;$('refresh').onclick=refresh;
+$('write').onclick=()=>{if(!ready||busy)return;$('writeForm').reset();try{$('nickname').value=localStorage.getItem('bbiyak-report-nickname')||''}catch{}postId=null;message('writeStatus','');$('compose').showModal()};
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{if(!busy)$(b.dataset.close).close()};
+for(const d of [$('compose'),$('detail')])d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+$('detail').addEventListener('close',()=>{$('adminCode').value='';selected=null});
+$('writeForm').onsubmit=async e=>{e.preventDefault();if(busy)return;
+ const nickname=$('nickname').value.trim(),title=$('title').value.trim(),body=$('body').value.trim();
+ if(!nickname||!title||!body){message('writeStatus','닉네임, 제목, 내용을 입력하세요.',true);return}
+ postId??=crypto.randomUUID();lock(true);message('writeStatus','등록 중…');
+ try{posts=await request({action:'add',requestId:postId,nickname,title,body});rememberNickname(nickname);ready=true;render();$('compose').close();postId=null;message('status','제보가 등록되었습니다.')}
+ catch(err){message('writeStatus',err.message||'등록에 실패했습니다.',true)}finally{lock(false)}};
+$('replyForm').onsubmit=async e=>{e.preventDefault();if(busy||!selected)return;
+ const adminCode=$('adminCode').value,body=$('replyBody').value.trim();
+ if(!adminCode||!body){message('replyStatus','관리자 코드와 답글을 입력하세요.',true);return}
+ replyId??=crypto.randomUUID();lock(true);message('replyStatus','답글 등록 중…');
+ try{posts=await request({action:'reply',id:selected,requestId:replyId,adminCode,body});render();showDetail();$('replyBody').value='';replyId=null;message('replyStatus','답글이 등록되었습니다.')}
+ catch(err){message('replyStatus',err.message||'등록에 실패했습니다.',true)}finally{$('adminCode').value='';lock(false)}};
+$('deletePost').onclick=async()=>{if(busy||!selected)return;const adminCode=$('adminCode').value;
+ if(!adminCode){message('replyStatus','관리자 코드를 입력하세요.',true);return}
+ if(!confirm('이 게시글과 달린 답글을 삭제할까요?'))return;
+ lock(true);message('replyStatus','삭제 중…');
+ try{posts=await request({action:'delete',id:selected,adminCode});render();$('detail').close();message('status','게시글을 삭제했습니다.')}
+ catch(err){message('replyStatus',err.message||'삭제에 실패했습니다.',true)}finally{$('adminCode').value='';lock(false)}};
+refresh();
+</script>
+</body>
+</html>

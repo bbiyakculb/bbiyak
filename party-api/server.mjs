@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
 const contents = ['신어헬', '신어헬오방', '신어헬오방아어', '오방', '아페(어렴)'];
@@ -142,16 +143,119 @@ export function makeStore(config, fetchGitHub = fetch) {
   };
 }
 
-async function readRequest(req) {
+// 오류제보는 기존 parties.json과 독립된 파일에 저장합니다.
+const REPORT_FILE = 'data/error-reports.json';
+const REPORT_MAX_BYTES = 700 * 1024;
+const reportId = id => typeof id === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+function reportText(value, limit, label, multiline = false) {
+  if (typeof value !== 'string') throw new RequestError(400, label + '을 확인해 주세요.');
+  const text = value.trim();
+  const bad = multiline ? /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/ : /[\x00-\x1f\x7f]/;
+  if (!text || text.length > limit || bad.test(text)) throw new RequestError(400, label + '을 확인해 주세요. (최대 ' + limit + '자)');
+  return text;
+}
+function reportAdmin(code, configured) {
+  if (typeof configured !== 'string' || configured.length < 8 || configured.length > 128)
+    throw new RequestError(503, '관리자 코드가 아직 서버에 설정되지 않았습니다.');
+  if (typeof code !== 'string' || code.length > 128 ||
+      !timingSafeEqual(createHash('sha256').update(code).digest(), createHash('sha256').update(configured).digest()))
+    throw new RequestError(403, '관리자 코드가 일치하지 않습니다.');
+}
+export function applyReportChange(posts, request, isAdmin = false) {
+  if (!request || typeof request !== 'object') throw new RequestError(400, '요청 형식을 확인해 주세요.');
+  if (request.action === 'add') {
+    if (!reportId(request.requestId)) throw new RequestError(400, '등록 요청 번호를 확인해 주세요.');
+    const nickname = reportText(request.nickname, 30, '닉네임');
+    const title = reportText(request.title, 100, '제목');
+    const body = reportText(request.body, 2000, '내용', true);
+    if (posts.some(p => p.id === request.requestId)) return false;
+    if (posts.length >= 300) throw new RequestError(409, '게시판이 가득 찼습니다. 관리자에게 문의해 주세요.');
+    posts.unshift({ id: request.requestId, nickname, title, body, createdAt: new Date().toISOString(), replies: [] });
+    return true;
+  }
+  if (!['reply', 'delete'].includes(request.action)) throw new RequestError(400, '지원하지 않는 요청입니다.');
+  if (!isAdmin) throw new RequestError(403, '관리자만 이용할 수 있습니다.');
+  if (!reportId(request.id)) throw new RequestError(400, '게시글 번호를 확인해 주세요.');
+  const i = posts.findIndex(p => p.id === request.id);
+  if (i < 0) {
+    if (request.action === 'delete') return false;
+    throw new RequestError(404, '게시글이 삭제되었거나 존재하지 않습니다.');
+  }
+  if (request.action === 'delete') { posts.splice(i, 1); return true; }
+  if (!reportId(request.requestId)) throw new RequestError(400, '답글 요청 번호를 확인해 주세요.');
+  const body = reportText(request.body, 2000, '답글', true);
+  const replies = posts[i].replies;
+  if (replies.some(r => r.id === request.requestId)) return false;
+  if (replies.length >= 20) throw new RequestError(409, '게시글당 답글은 최대 20개까지 등록할 수 있습니다.');
+  replies.push({ id: request.requestId, body, createdAt: new Date().toISOString() });
+  return true;
+}
+
+export function makeReportStore(config, fetchGitHub = fetch) {
+  const { repo, branch, token } = config;
+  const endpoint = 'https://api.github.com/repos/' + repo + '/contents/' + REPORT_FILE;
+  const headers = {
+    Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'bbiyak-party-api',
+    'Content-Type': 'application/json'
+  };
+  let cached = null, cachedAt = 0, reading = null, generation = 0;
+  async function read() {
+    const response = await fetchGitHub(endpoint + '?ref=' + encodeURIComponent(branch), { headers, signal: AbortSignal.timeout(10000) });
+    // 최초 사용에는 파일이 없을 수 있습니다. 첫 등록 시 생성합니다.
+    if (response.status === 404) return { posts: [], sha: null };
+    if (!response.ok) throw new Error('GitHub report read HTTP ' + response.status);
+    const { sha, content, encoding } = await response.json();
+    if (!sha || encoding !== 'base64' || typeof content !== 'string') throw new Error('Invalid report file');
+    const posts = JSON.parse(Buffer.from(content, 'base64').toString('utf8'));
+    if (!Array.isArray(posts) || posts.some(p => !p || !reportId(p.id) || typeof p.nickname !== 'string' ||
+        typeof p.title !== 'string' || typeof p.body !== 'string' || typeof p.createdAt !== 'string' ||
+        !Array.isArray(p.replies) || p.replies.some(r => !r || !reportId(r.id) || typeof r.body !== 'string' ||
+        typeof r.createdAt !== 'string'))) throw new Error('Invalid report file');
+    return { posts, sha };
+  }
+  return {
+    async list() {
+      if (cached && Date.now() - cachedAt < 5000) return cached;
+      if (reading) return reading;
+      const start = generation;
+      reading = read().then(({ posts }) => {
+        if (generation === start) { cached = posts; cachedAt = Date.now(); }
+        return posts;
+      }).finally(() => { reading = null; });
+      return reading;
+    },
+    async change(request, isAdmin = false) {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const { posts, sha } = await read();
+        if (applyReportChange(posts, request, isAdmin) === false) return posts;
+        // Contents API의 크기 제약보다 작게 유지하여 통째로 읽을 수 있게 합니다.
+        const bytes = Buffer.from(JSON.stringify(posts, null, 2) + '\n');
+        if (bytes.length > REPORT_MAX_BYTES) throw new RequestError(409, '저장 용량이 가득 찼습니다. 관리자에게 문의해 주세요.');
+        const response = await fetchGitHub(endpoint, {
+          method: 'PUT', headers, signal: AbortSignal.timeout(10000),
+          body: JSON.stringify({ branch, ...(sha ? { sha } : {}), message: 'Update error reports', content: bytes.toString('base64') })
+        });
+        if (response.ok) { generation++; cached = null; cachedAt = 0; return posts; }
+        if (response.status !== 409 && response.status !== 422) throw new Error('GitHub report write HTTP ' + response.status);
+        const latest = await read();
+        if (response.status === 422 && latest.sha === sha) throw new Error('GitHub rejected report update');
+      }
+      throw new RequestError(409, '저장이 겹쳤습니다. 새로고침 후 다시 시도해 주세요.');
+    }
+  };
+}
+
+async function readRequest(req, maxSize = 4096) {
   let size = 0;
   const chunks = [];
 
   for await (const chunk of req) {
     size += chunk.length;
-    if (size <= 4096) chunks.push(chunk);
+    if (size <= maxSize) chunks.push(chunk);
   }
 
-  if (size > 4096) throw new RequestError(413, '요청이 너무 큽니다.');
+  if (size > maxSize) throw new RequestError(413, '요청이 너무 큽니다.');
 
   try {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -160,7 +264,9 @@ async function readRequest(req) {
   }
 }
 
-export function makeServer(config, store = makeStore(config)) {
+export function makeServer(config, store = makeStore(config), reports = makeReportStore(config)) {
+  // No login: modest global limits protect the shared repository. Never store IPs/codes.
+  let postTimes = [], failedAdmin = [];
   return createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Vary', 'Origin');
@@ -177,6 +283,38 @@ export function makeServer(config, store = makeStore(config)) {
     };
 
     if (req.url === '/health' && req.method === 'GET') return send(200, { ok: true });
+    if (req.url === '/reports') {
+      if (req.headers.origin && req.headers.origin !== config.origin)
+        return send(403, { error: '허용되지 않은 요청입니다.' });
+      if (req.method === 'OPTIONS') { res.writeHead(204).end(); return; }
+      try {
+        if (req.method === 'GET') return send(200, { posts: await reports.list() });
+        if (req.method !== 'POST') return send(405, { error: '지원하지 않는 요청입니다.' });
+        if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || ''))
+          return send(415, { error: 'JSON 요청만 지원합니다.' });
+        const request = await readRequest(req, 16384);
+        if (!request || typeof request !== 'object') throw new RequestError(400, '요청 형식을 확인해 주세요.');
+        const now = Date.now();
+        let admin = false;
+        if (request.action === 'add') {
+          postTimes = postTimes.filter(t => t > now - 60000);
+          if (postTimes.length >= 20) throw new RequestError(429, '등록 요청이 많습니다. 잠시 후 다시 시도해 주세요.');
+          postTimes.push(now);
+        } else if (['reply', 'delete'].includes(request.action)) {
+          failedAdmin = failedAdmin.filter(t => t > now - 300000);
+          if (failedAdmin.length >= 12) throw new RequestError(429, '관리자 인증 시도가 많습니다. 5분 후 다시 시도해 주세요.');
+          try { reportAdmin(request.adminCode, config.reportAdminCode); admin = true; }
+          catch (error) { if (error.status === 403) failedAdmin.push(now); throw error; }
+        } else throw new RequestError(400, '지원하지 않는 요청입니다.');
+        // Do not send the administrator code to the persistence layer.
+        const { adminCode, ...change } = request;
+        return send(200, { posts: await reports.change(change, admin) });
+      } catch (error) {
+        if (error instanceof RequestError) return send(error.status, { error: error.message });
+        console.error('Error report API:', error.message);
+        return send(502, { error: '게시판 저장소에 연결할 수 없습니다. 새로고침으로 저장 상태를 확인해 주세요.' });
+      }
+    }
     if (req.url !== '/parties') return send(404, { error: '주소를 확인해 주세요.' });
 
     if (req.method === 'OPTIONS') {
@@ -205,6 +343,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     repo: process.env.PARTY_REPO || 'bbiyakculb/bbiyak',
     branch: process.env.PARTY_BRANCH || 'party-data',
     origin: process.env.PARTY_ORIGIN || 'https://bbiyakculb.github.io',
+    reportAdminCode: process.env.REPORT_ADMIN_CODE,
     token: process.env.GITHUB_TOKEN
   };
 
