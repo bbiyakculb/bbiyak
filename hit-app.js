@@ -2,7 +2,9 @@
 const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString('ko-KR'),num=x=>Math.max(0,Number(x)||0);
 const val=id=>Math.min(num($(id)?.value),Number($(id)?.max||99999));
 const opt=(text,v)=>new Option(text,String(v));
-const slots=['무기','갑옷','손목','투구','머리','몸','손','다리','효과','아티팩트','렐릭','칭호','아바타','기타'];
+const slots=['무기','갑옷','손목','투구','머리','몸','손','다리','효과','아티팩트','렐릭','칭호','아바타','기타','커프'];
+// Keep numeric IDs stable for old saved settings. Display cuff after artifact.
+const slotOrder=[...slots.keys()].filter(i=>i!==14);slotOrder.splice(10,0,14);
 const base=typeof EQUIPMENT==='undefined'?[]:EQUIPMENT;
 const manifest=typeof IMAGE_MANIFEST==='undefined'?[]:IMAGE_MANIFEST;
 const config={11:[34,34],16:[0,300],17:[0,400],18:[0,70],19:[0,70],20:[10,10],21:[7,7],23:[20,20],24:[20,20],25:[0,999],26:[0,999]};
@@ -46,8 +48,9 @@ const input=(id,n=0,max=9999,name='명중')=>'<input type="number" inputmode="nu
 function build(){
  $('char').replaceChildren(...Object.keys(HIT.chars).map(c=>opt(c,c)));
  $('buffs').innerHTML=HIT.buffs.map(([name,pic],i)=>'<div class="buff"><label style="display:flex;align-items:center;gap:5px;flex:1"><input type="checkbox" id="b'+i+'"><img alt="" src="images/'+pic+'"><span>'+name+'</span></label>'+(config[i]?input('v'+i,...config[i],name):'<b>'+labels[i]+'</b>')+'</div>').join('');
- $('slots').innerHTML=slots.map((s,i)=>{
- const gear=i<10||i===11?'<select id="g'+i+'" aria-label="'+s+' 선택"></select>':'<span style="flex:1">'+({10:'신조의 렐릭',12:'아바타',13:'직접 입력'})[i]+'</span>';
+ $('slots').innerHTML=slotOrder.map(i=>{
+ const s=slots[i];
+ const gear=i<10||i===11?'<select id="g'+i+'" aria-label="'+s+' 선택"></select>':'<span style="flex:1">'+({10:'신조의 렐릭',12:'아바타',13:'직접 입력',14:'직접 입력'})[i]+'</span>';
  const ability=[0,6,10].includes(i)?'<select aria-label="'+s+' 어빌리티" id="a'+i+'"></select><label>어빌 '+input('av'+i,0,i===10?13:999,s+' 어빌리티 명중')+'</label>':'';
  const bonus=i===6?'<label>부가옵션 '+input('bonus',0,999,'손 부가옵션 명중')+'</label>':'';
  const siena=[1,3,4,5,6,7].includes(i)?'<label>시에나 '+input('si'+i,0,999,s+' 시에나 명중')+'</label>':'';
@@ -152,7 +155,8 @@ function currentSettings(){
 function readPersonal(text){
  const data=JSON.parse(text.replace(/^\uFEFF/,''));
  if(data?.format!=='bbiyak-hit'||data.version!==1||!data.settings)throw Error();
- const o=data.settings;
+ // Older v1 files did not have these cuff controls.
+ const o={use14:true,eq14:'0',...data.settings};
  for(const e of controls()){
   const v=o[e.id];
   if(e.type==='checkbox'){if(typeof v!=='boolean')throw Error();continue}
