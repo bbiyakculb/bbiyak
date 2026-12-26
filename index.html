@@ -205,8 +205,12 @@ body.bb-contest-menu-hidden .mobile-bottom{display:none!important}
 body.bb-contest-menu-hidden .content{flex:1;min-height:0}
 </style>
 <style id="bbFooterStyle">
-.bb-site-footer{box-sizing:border-box;display:block;flex:0 0 auto;width:100%;margin:20px 0 0;padding:9px 12px;text-align:center;border-top:1px solid var(--bbv2-border-49395b,#49395b);background:var(--bbv2-bg-21192d,#21192d);color:var(--bbv2-fg-c3b5d2,#c3b5d2);font:12px/1.45 system-ui,"Malgun Gothic",sans-serif;position:relative;z-index:2}
+.bb-site-footer{box-sizing:border-box;display:block;flex:0 0 auto;width:100%;max-width:none;min-width:0;margin:0;padding:9px 12px;text-align:center;border-top:1px solid var(--bbv2-border-49395b,#49395b);background:var(--bbv2-bg-21192d,#21192d);color:var(--bbv2-fg-c3b5d2,#c3b5d2);font:12px/1.45 system-ui,"Malgun Gothic",sans-serif;position:relative;z-index:2}
 .bb-site-footer[hidden]{display:none!important}
+/* Embedded footer is not a <footer> tag: avoid child pages' generic footer sizing. */
+#bbEmbeddedFooter{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;float:none!important;clear:both;box-sizing:border-box!important;position:relative!important;inset:auto!important}
+#bbEmbeddedFooterSpacer{display:block!important;width:100%!important;max-width:none!important;min-height:1px!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;clear:both;pointer-events:none;box-sizing:border-box!important}
+
 .bb-site-footer-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 0}
 .bb-site-footer .bb-site-footer-links>*{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;margin:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;box-shadow:none}
 .bb-site-footer .bb-site-footer-links>*+*{border-left:1px solid var(--bbv2-border-49395b,#49395b)}
@@ -259,13 +263,13 @@ body.bb-home-subnav #mobile-subnav{display:none!important}
     <a data-footer-report href="ERROR_REPORT.html">오류&amp;건의사항</a>
   </div>
 </footer>
-<template id="bbFooterTemplate"><footer class="bb-site-footer" aria-label="홈페이지 안내">
+<template id="bbFooterTemplate"><div class="bb-site-footer" role="contentinfo" aria-label="홈페이지 안내">
   <div class="bb-site-footer-links">
     <button type="button" data-policy="privacy" aria-haspopup="dialog">개인정보 처리방침</button>
     <button type="button" data-policy="rules" aria-haspopup="dialog">이용수칙</button>
     <a data-footer-report href="ERROR_REPORT.html">오류&amp;건의사항</a>
   </div>
-</footer></template>
+</div></template>
 <dialog id="bbPolicyDialog" aria-labelledby="bbPolicyTitle">
  <div class="bb-policy-heading"><h2 id="bbPolicyTitle"></h2><button id="bbPolicyClose" type="button" autofocus>닫기</button></div>
  <div id="bbPolicyContent" class="bb-policy-content" tabindex="0"></div>
@@ -679,7 +683,7 @@ loadHash();
  const content=document.getElementById("bbPolicyContent");
  const title=document.getElementById("bbPolicyTitle");
  const closeButton=document.getElementById("bbPolicyClose");
- let returnFocus=null;
+ let returnFocus=null,detachLayout=null;
  function openPolicy(kind,trigger){
    const template=document.getElementById(kind==="privacy"?"bbPrivacyTemplate":"bbRulesTemplate");
    title.textContent=kind==="privacy"?"개인정보 처리방침":"이용수칙";
@@ -701,32 +705,81 @@ loadHash();
    });
  }
  wire(shell);
+ // Add just enough normal-flow space before the embedded footer to reach
+ // the viewport bottom on short pages. Long pages keep the footer below content.
+ function attachLayout(doc,win,footer,spacer){
+   const minimumGap=20;
+   let scheduled=false,stopped=false,ro=null,mo=null;
+   let gap=minimumGap;
+   function align(){
+     scheduled=false;
+     if(stopped||!footer.isConnected||!spacer.isConnected)return;
+     const viewport=doc.documentElement.clientHeight||win.innerHeight;
+     const scrolling=doc.scrollingElement||doc.documentElement;
+     const bottom=footer.getBoundingClientRect().bottom+(scrolling.scrollTop||0);
+     const next=Math.max(minimumGap,Math.floor(gap+viewport-bottom));
+     if(Math.abs(next-gap)>=1){gap=next;spacer.style.setProperty("height",gap+"px","important");}
+   }
+   function schedule(){
+     if(!stopped&&!scheduled){scheduled=true;win.requestAnimationFrame(align);}
+   }
+   function observeChildren(){
+     if(!ro)return;
+     ro.observe(doc.body);ro.observe(footer);
+     for(const child of doc.body.children){
+       if(child!==spacer&&child!==footer&&!["SCRIPT","STYLE","LINK","TEMPLATE"].includes(child.tagName))ro.observe(child);
+     }
+   }
+   if(typeof win.ResizeObserver==="function"){ro=new win.ResizeObserver(schedule);observeChildren();}
+   if(typeof win.MutationObserver==="function"){
+     mo=new win.MutationObserver(()=>{observeChildren();schedule();});
+     mo.observe(doc.body,{childList:true,subtree:true,characterData:true});
+   }
+   win.addEventListener("resize",schedule,{passive:true});
+   if(doc.fonts?.ready)doc.fonts.ready.then(schedule).catch(()=>{});
+   schedule();
+   return ()=>{stopped=true;ro?.disconnect();mo?.disconnect();try{win.removeEventListener("resize",schedule);}catch(_){}};
+ }
+ function clearLayout(){if(detachLayout){detachLayout();detachLayout=null;}}
  function install(){
+   clearLayout();
    shell.hidden=false;
    try{
      const doc=frame.contentDocument,win=frame.contentWindow;
      if(!doc?.body||!doc.head||doc.readyState==="loading")return;
      const file=new URL(win.location.href).pathname.split("/").pop();
+     if(!pageMap.has(file))return;
      const bodyStyle=win.getComputedStyle(doc.body),rootStyle=win.getComputedStyle(doc.documentElement);
-     // App-like layouts use a compact shell footer instead of changing their scroll/layout.
+     // Fixed-height apps keep the existing compact shell footer. Also use it
+     // for unusual body layout or side padding that cannot span the viewport.
      const fixedApp=/^GAME_(?!RANKING)/i.test(file)||["PATTERN_GUIDE.html","TW_INTERCEPT_LOG.html"].includes(file)||
        ["hidden","clip"].includes(bodyStyle.overflowY)||["hidden","clip"].includes(rootStyle.overflowY)||
-       bodyStyle.display==="grid"||bodyStyle.display==="flex";
+       bodyStyle.display==="grid"||bodyStyle.display==="flex"||
+       Math.abs(doc.body.getBoundingClientRect().width-doc.documentElement.clientWidth)>3||
+       (parseFloat(bodyStyle.paddingLeft)||0)+(parseFloat(bodyStyle.paddingRight)||0)>3||
+       (parseFloat(bodyStyle.paddingBottom)||0)+(parseFloat(bodyStyle.marginBottom)||0)>3;
      if(fixedApp)return;
-     if(!doc.getElementById("bbEmbeddedFooter")){
+     let footer=doc.getElementById("bbEmbeddedFooter"),spacer=doc.getElementById("bbEmbeddedFooterSpacer");
+     if(!footer){
        const style=doc.createElement("style");
        style.id="bbEmbeddedFooterStyle";style.textContent=styleText;
        doc.head.appendChild(style);
-       const footer=doc.importNode(footerTemplate.content.firstElementChild,true);
+       footer=doc.importNode(footerTemplate.content.firstElementChild,true);
        footer.id="bbEmbeddedFooter";
-       doc.body.appendChild(footer);
+       spacer=doc.createElement("div");spacer.id="bbEmbeddedFooterSpacer";spacer.setAttribute("aria-hidden","true");
+       spacer.style.setProperty("height","20px","important");
+       doc.body.append(spacer,footer);
        wire(footer);
      }
+     if(!spacer){return;}
+     // Reset measured space only on installation, then adapt as content updates.
+     spacer.style.setProperty("height","20px","important");
      shell.hidden=true;
-   }catch(_){shell.hidden=false;}
+     detachLayout=attachLayout(doc,win,footer,spacer);
+   }catch(_){shell.hidden=false;clearLayout();}
  }
  frame.addEventListener("load",install);
- new MutationObserver(()=>{shell.hidden=false;if(dialog.open)dialog.close();}).observe(frame,{attributes:true,attributeFilter:["src"]});
+ new MutationObserver(()=>{clearLayout();shell.hidden=false;if(dialog.open)dialog.close();}).observe(frame,{attributes:true,attributeFilter:["src"]});
  if(frame.contentDocument?.readyState==="complete")install();
 })();
 </script>
