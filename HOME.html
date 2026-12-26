@@ -82,10 +82,15 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
  .community .quick-icon{width:16px;height:16px;flex-basis:16px}
 }
 
-/* Wide screens: shortcuts and schedule start on the same horizontal line. */
+/* Two equal-height rows, with independently scrollable lists on wide screens. */
 @media(min-width:801px){
- .dashboard{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"shortcuts party" "notice notice" "reports reports";grid-template-rows:auto auto auto;align-items:start}
- .shortcuts{grid-area:shortcuts}
+ .dashboard{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"shortcuts party" "notice reports";grid-template-rows:repeat(2,350px);align-items:stretch}
+ .dashboard>.panel{min-height:0;display:flex;flex-direction:column}
+ .dashboard>.panel>.panel-heading,.party-panel>.data-date{flex-shrink:0}
+ .dashboard>.panel>.feed{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+ .dashboard>.panel>.feed::-webkit-scrollbar{width:6px}
+ .dashboard>.panel>.feed::-webkit-scrollbar-thumb{background:var(--accent);border-radius:6px}
+ .shortcuts{grid-area:shortcuts;overflow-y:auto}
  .party-panel{grid-area:party}
  .notice-panel{grid-area:notice}
  .report-panel{grid-area:reports}
