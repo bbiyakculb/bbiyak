@@ -44,7 +44,7 @@ dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:
    <h3 id="commentHeading">댓글</h3><div id="comments"></div>
    <form id="commentForm" class="comment-form"><div class="fields"><label>닉네임<input id="commentNickname" maxlength="30" required autocomplete="nickname" placeholder="닉네임"></label><label>댓글<textarea id="commentBody" maxlength="1000" required rows="2" placeholder="댓글을 입력하세요."></textarea></label></div><p id="commentStatus" class="status" role="status"></p><div class="actions"><button class="primary" type="submit" id="submitComment">댓글 등록</button></div></form>
   </section>
-  <details class="admin-panel" id="adminPanel"><summary>관리자 답변 및 관리</summary><form id="replyForm"><div class="fields"><label>관리자 코드<input id="adminCode" type="password" autocomplete="off" maxlength="128" required placeholder="관리자 코드 입력"></label><label>답글 내용<textarea id="replyBody" maxlength="2000" rows="4" placeholder="답변을 입력하세요."></textarea></label></div><p id="replyStatus" class="status" role="status"></p><div class="actions"><button class="danger" id="deletePost" type="button">게시글 삭제</button><button class="primary" id="submitReply" type="submit">답글 등록</button></div><div class="comment-delete" id="commentDeleteControls" hidden><label>삭제할 댓글<select id="deleteCommentChoice" aria-label="삭제할 댓글"></select></label><div class="actions"><button type="button" class="danger" id="deleteComment">댓글 삭제</button></div></div></form></details>
+  <details class="admin-panel" id="adminPanel"><summary>관리자 답변 및 관리</summary><form id="replyForm"><div class="fields"><label>관리자 코드<input id="adminCode" type="password" autocomplete="off" maxlength="128" required placeholder="관리자 코드 입력"></label><label>답글 내용<textarea id="replyBody" maxlength="2000" rows="4" placeholder="답변을 입력하세요."></textarea></label></div><p id="replyStatus" class="status" role="status"></p><div class="actions"><button id="editNotice" type="button" hidden>공지 수정</button><button class="danger" id="deletePost" type="button">게시글 삭제</button><button class="primary" id="submitReply" type="submit">답글 등록</button></div><div class="comment-delete" id="replyDeleteControls" hidden><label>삭제할 답글<select id="deleteReplyChoice" aria-label="삭제할 답글"></select></label><div class="actions"><button type="button" class="danger" id="deleteReply">답글 삭제</button></div></div><div class="comment-delete" id="commentDeleteControls" hidden><label>삭제할 댓글<select id="deleteCommentChoice" aria-label="삭제할 댓글"></select></label><div class="actions"><button type="button" class="danger" id="deleteComment">댓글 삭제</button></div></div></form></details>
 </dialog>
 <script>
 'use strict';
@@ -52,13 +52,13 @@ dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:
 const API='https://stable-jaime-91primula-ba73a0ee.apps.mistral.run/reports';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
-let posts=[],selected=null,ready=false,busy=false,postId=null,replyId=null,noticeId=null,commentId=null;
+let posts=[],selected=null,ready=false,busy=false,postId=null,replyId=null,noticeId=null,commentId=null,noticeEdit=null;
 function message(id,text,error=false){const e=$(id);e.textContent=text;e.classList.toggle('error',error)}
 const dateText=t=>{const d=new Date(t);return Number.isFinite(+d)?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d):'–'};
 const isNotice=p=>p.notice===true;
 const commentsOf=p=>Array.isArray(p.comments)?p.comments:[];
 function badge(p){return isNotice(p)?el('span','badge pinned','공지'):el('span','badge'+(p.replies.length?' done':''),p.replies.length?'답변 완료':'답변 대기')}
-function lock(value){busy=value;for(const id of ['refresh','write','writeNotice','submitPost','submitNotice','submitReply','deletePost','submitComment','deleteComment'])$(id).disabled=value||(!ready&&['write','writeNotice'].includes(id))}
+function lock(value){busy=value;for(const id of ['refresh','write','writeNotice','submitPost','submitNotice','submitReply','deletePost','submitComment','deleteComment','deleteReply','editNotice'])$(id).disabled=value||(!ready&&['write','writeNotice'].includes(id))}
 function render(){
  const query=$('search').value.trim().toLowerCase(),filter=$('filter').value;
  const normal=posts.filter(p=>!isNotice(p)),notices=posts.filter(isNotice);
@@ -75,6 +75,8 @@ function render(){
 function showDetail(){
  const p=posts.find(p=>p.id===selected);if(!p){if($('detail').open)$('detail').close();return}
  $('detailTitle').textContent=p.title;$('detailMeta').replaceChildren(el('span','',p.nickname),el('span','',dateText(p.createdAt)),badge(p));$('detailBody').textContent=p.body;
+ $('editNotice').hidden=!isNotice(p);
+ if(p.updatedAt)$('detailMeta').append(el('span','','수정 '+dateText(p.updatedAt)));
  $('replies').replaceChildren(...(p.replies.length?p.replies.map(r=>{
   const box=el('article','reply'),head=el('div','reply-meta');
   head.append(el('span','reply-name','관리자'),el('span','date',dateText(r.createdAt)));
@@ -87,6 +89,10 @@ function showDetail(){
   head.append(el('span','comment-name',c.nickname),el('span','date',dateText(c.createdAt)));
   box.append(head,el('p','reply-body',c.body));return box;
  }):[el('p','notice','아직 등록된 댓글이 없습니다.')]));
+ const replyChoice=$('deleteReplyChoice'),previousReply=replyChoice.value;
+ replyChoice.replaceChildren(new Option('답글 선택',''),...p.replies.map(r=>new Option(dateText(r.createdAt)+' · '+r.body.replace(/\s+/g,' ').slice(0,55),r.id)));
+ if(p.replies.some(r=>r.id===previousReply))replyChoice.value=previousReply;
+ $('replyDeleteControls').hidden=!p.replies.length;
  const choice=$('deleteCommentChoice'),previous=choice.value;
  choice.replaceChildren(new Option('댓글 선택',''),...comments.map(c=>new Option(c.nickname+' · '+c.body.replace(/\s+/g,' ').slice(0,45),c.id)));
  if(comments.some(c=>c.id===previous))choice.value=previous;
@@ -110,13 +116,35 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>{if(!busy
 for(const d of [$('compose'),$('noticeCompose'),$('detail')])d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('detail').addEventListener('close',()=>{$('adminCode').value='';selected=null});
 $('noticeCompose').addEventListener('close',()=>{$('noticeCode').value=''});
-$('writeNotice').onclick=()=>{if(!ready||busy)return;$('noticeForm').reset();noticeId=null;message('noticeStatus','');$('noticeCompose').showModal()};
+function openNoticeForm(post=null){
+ $('noticeForm').reset();noticeId=null;noticeEdit=post?{id:post.id,revision:post.updatedAt||post.createdAt}:null;
+ $('noticeTitle').textContent=post?'공지사항 수정':'공지사항 작성';
+ $('submitNotice').textContent=post?'수정 저장':'공지 등록';
+ message('noticeStatus','');
+ if(post){
+  $('noticeSubject').value=post.title;$('noticeBody').value=post.body;
+  $('noticeCode').value=$('adminCode').value;$('adminCode').value='';
+ }
+ $('noticeCompose').showModal();
+}
+$('writeNotice').onclick=()=>{if(ready&&!busy)openNoticeForm()};
+$('editNotice').onclick=()=>{
+ if(busy||!selected)return;
+ const post=posts.find(p=>p.id===selected);
+ if(post&&isNotice(post))openNoticeForm(post);
+};
 $('noticeForm').onsubmit=async e=>{e.preventDefault();if(busy)return;
  const adminCode=$('noticeCode').value,title=$('noticeSubject').value.trim(),body=$('noticeBody').value.trim();
  if(!adminCode||!title||!body){message('noticeStatus','관리자 코드, 제목, 내용을 입력하세요.',true);return}
- noticeId??=crypto.randomUUID();lock(true);message('noticeStatus','공지 등록 중…');
- try{posts=await request({action:'notice',requestId:noticeId,adminCode,title,body});ready=true;render();$('noticeCompose').close();noticeId=null;message('status','공지사항이 등록되었습니다.')}
- catch(err){message('noticeStatus',err.message||'등록에 실패했습니다.',true)}finally{$('noticeCode').value='';lock(false)}};
+ const editing=noticeEdit;
+ if(!editing)noticeId??=crypto.randomUUID();
+ lock(true);message('noticeStatus',editing?'공지 수정 중…':'공지 등록 중…');
+ try{
+  posts=await request(editing?{action:'editNotice',id:editing.id,revision:editing.revision,adminCode,title,body}:{action:'notice',requestId:noticeId,adminCode,title,body});
+  ready=true;render();$('noticeCompose').close();noticeId=null;noticeEdit=null;
+  if(editing){showDetail();message('replyStatus','공지사항이 수정되었습니다.')}
+  message('status',editing?'공지사항이 수정되었습니다.':'공지사항이 등록되었습니다.');
+ }catch(err){message('noticeStatus',err.message||(editing?'수정에 실패했습니다.':'등록에 실패했습니다.'),true)}finally{$('noticeCode').value='';lock(false)}};
 
 $('writeForm').onsubmit=async e=>{e.preventDefault();if(busy)return;
  const nickname=$('nickname').value.trim(),title=$('title').value.trim(),body=$('body').value.trim();
@@ -130,6 +158,13 @@ $('commentForm').onsubmit=async e=>{e.preventDefault();if(busy||!selected)return
  commentId??=crypto.randomUUID();lock(true);message('commentStatus','댓글 등록 중…');
  try{posts=await request({action:'comment',id:selected,requestId:commentId,nickname,body});rememberNickname(nickname);render();showDetail();$('commentBody').value='';commentId=null;message('commentStatus','댓글이 등록되었습니다.')}
  catch(err){message('commentStatus',err.message||'등록에 실패했습니다.',true)}finally{lock(false)}};
+$('deleteReply').onclick=async()=>{if(busy||!selected)return;
+ const adminCode=$('adminCode').value,targetReplyId=$('deleteReplyChoice').value;
+ if(!adminCode||!targetReplyId){message('replyStatus','관리자 코드와 삭제할 답글을 선택하세요.',true);return}
+ if(!confirm('선택한 관리자 답글을 삭제할까요?'))return;
+ lock(true);message('replyStatus','답글 삭제 중…');
+ try{posts=await request({action:'deleteReply',id:selected,replyId:targetReplyId,adminCode});render();showDetail();message('replyStatus','답글을 삭제했습니다.')}
+ catch(err){message('replyStatus',err.message||'삭제에 실패했습니다.',true)}finally{$('adminCode').value='';lock(false)}};
 $('deleteComment').onclick=async()=>{if(busy||!selected)return;
  const adminCode=$('adminCode').value,commentId=$('deleteCommentChoice').value;
  if(!adminCode||!commentId){message('replyStatus','관리자 코드와 삭제할 댓글을 선택하세요.',true);return}

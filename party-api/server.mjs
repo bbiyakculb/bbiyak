@@ -175,7 +175,7 @@ export function applyReportChange(posts, request, isAdmin = false) {
     posts.unshift({ id: request.requestId, nickname, title, body, createdAt: new Date().toISOString(), replies: [], comments: [], ...(notice ? { notice: true } : {}) });
     return true;
   }
-  if (!['comment', 'reply', 'delete', 'deleteComment'].includes(request.action)) throw new RequestError(400, '지원하지 않는 요청입니다.');
+  if (!['comment', 'reply', 'delete', 'deleteComment', 'deleteReply', 'editNotice'].includes(request.action)) throw new RequestError(400, '지원하지 않는 요청입니다.');
   if (request.action !== 'comment' && !isAdmin) throw new RequestError(403, '관리자만 이용할 수 있습니다.');
   if (!reportId(request.id)) throw new RequestError(400, '게시글 번호를 확인해 주세요.');
   const i = posts.findIndex(p => p.id === request.id);
@@ -184,6 +184,26 @@ export function applyReportChange(posts, request, isAdmin = false) {
     throw new RequestError(404, '게시글이 삭제되었거나 존재하지 않습니다.');
   }
   if (request.action === 'delete') { posts.splice(i, 1); return true; }
+  if (request.action === 'editNotice') {
+    const post = posts[i];
+    if (post.notice !== true) throw new RequestError(400, '공지사항만 수정할 수 있습니다.');
+    if (request.revision !== (post.updatedAt || post.createdAt))
+      throw new RequestError(409, '다른 관리자가 공지를 수정했습니다. 창을 닫고 새로고침한 후 다시 시도해 주세요.');
+    const title = reportText(request.title, 100, '제목');
+    const body = reportText(request.body, 2000, '내용', true);
+    if (post.title === title && post.body === body) return false;
+    const updatedAt = new Date(Math.max(Date.now(), Date.parse(post.updatedAt || post.createdAt) + 1)).toISOString();
+    Object.assign(post, { title, body, updatedAt });
+    return true;
+  }
+  if (request.action === 'deleteReply') {
+    if (!reportId(request.replyId)) throw new RequestError(400, '답글 번호를 확인해 주세요.');
+    const replies = posts[i].replies;
+    const index = replies.findIndex(r => r.id === request.replyId);
+    if (index < 0) return false;
+    replies.splice(index, 1);
+    return true;
+  }
   if (request.action === 'comment' || request.action === 'deleteComment') {
     const comments = posts[i].comments ??= [];
     if (request.action === 'deleteComment') {
@@ -323,7 +343,7 @@ export function makeServer(config, store = makeStore(config), reports = makeRepo
           postTimes = postTimes.filter(t => t > now - 60000);
           if (postTimes.length >= 20) throw new RequestError(429, '등록 요청이 많습니다. 잠시 후 다시 시도해 주세요.');
           postTimes.push(now);
-        } else if (['notice', 'reply', 'delete', 'deleteComment'].includes(request.action)) {
+        } else if (['notice', 'reply', 'delete', 'deleteComment', 'deleteReply', 'editNotice'].includes(request.action)) {
           failedAdmin = failedAdmin.filter(t => t > now - 300000);
           if (failedAdmin.length >= 12) throw new RequestError(429, '관리자 인증 시도가 많습니다. 5분 후 다시 시도해 주세요.');
           try { reportAdmin(request.adminCode, config.reportAdminCode); admin = true; }
