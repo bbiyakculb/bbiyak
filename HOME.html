@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>삐약 클럽 · 홈</title>
 <script src="bbiyak-theme.js?v=5"></script>
-<link rel="stylesheet" href="bbiyak-theme.css?v=8">
+<link rel="stylesheet" href="bbiyak-theme.css?v=9">
 <style>
 :root{color-scheme:dark;--bg:var(--bbiyak-theme-background,#14101e);--surface:var(--bbiyak-theme-surface,#21192d);--text:var(--bbiyak-theme-text,#f6efff);--muted:var(--bbv2-fg-c3b5d2,#c3b5d2);--line:var(--bbiyak-theme-border,#49395b);--accent:var(--bbiyak-theme-accent,#d9baff);--gold:var(--bbv2-fg-f4d48c,#f4d48c)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -54,13 +54,13 @@ body.bb-home .hero h1::before,body.bb-home .hero h1::after{content:none!importan
 @media(max-width:350px){.quick-link{font-size:12px;padding:8px 5px}.quick-link .arrow{font-size:13px}.stat-label{font-size:10px}.stat-value{font-size:18px}}
 
 /* HOME only — semitransparent panel surfaces, without fading text or icons. */
-body.bb-home{--bbiyak-photo-opacity:.31;--home-panel-fill:rgba(33,25,45,.75);--home-tile-fill:rgba(20,16,30,.75)}
-:root[data-bbiyak-theme="spring"] body.bb-home{--home-panel-fill:rgba(250,235,241,.75);--home-tile-fill:rgba(255,246,249,.75)}
-:root[data-bbiyak-theme="summer"] body.bb-home{--home-panel-fill:rgba(225,241,249,.75);--home-tile-fill:rgba(240,250,255,.75)}
-:root[data-bbiyak-theme="autumn"] body.bb-home{--home-panel-fill:rgba(245,230,210,.75);--home-tile-fill:rgba(255,247,235,.75)}
-:root[data-bbiyak-theme="winter"] body.bb-home{--home-panel-fill:rgba(235,241,246,.75);--home-tile-fill:rgba(248,252,255,.75)}
+body.bb-home{--bbiyak-photo-opacity:.31;--home-panel-fill:rgba(33,25,45,.70);--home-tile-fill:rgba(20,16,30,.70)}
+:root[data-bbiyak-theme="spring"] body.bb-home{--home-panel-fill:rgba(250,235,241,.70);--home-tile-fill:rgba(255,246,249,.70)}
+:root[data-bbiyak-theme="summer"] body.bb-home{--home-panel-fill:rgba(225,241,249,.70);--home-tile-fill:rgba(240,250,255,.70)}
+:root[data-bbiyak-theme="autumn"] body.bb-home{--home-panel-fill:rgba(245,230,210,.70);--home-tile-fill:rgba(255,247,235,.70)}
+:root[data-bbiyak-theme="winter"] body.bb-home{--home-panel-fill:rgba(235,241,246,.70);--home-tile-fill:rgba(248,252,255,.70)}
 @supports (color:color-mix(in srgb,white 60%,transparent)){
- body.bb-home,:root[data-bbiyak-theme] body.bb-home{--home-panel-fill:color-mix(in srgb,var(--surface) 75%,transparent);--home-tile-fill:color-mix(in srgb,var(--bg) 75%,transparent)}
+ body.bb-home,:root[data-bbiyak-theme] body.bb-home{--home-panel-fill:color-mix(in srgb,var(--surface) 70%,transparent);--home-tile-fill:color-mix(in srgb,var(--bg) 70%,transparent)}
 }
 body.bb-home .hero,body.bb-home .panel{background:var(--home-panel-fill)}
 body.bb-home .stat,body.bb-home .quick-link{background:var(--home-tile-fill)}
