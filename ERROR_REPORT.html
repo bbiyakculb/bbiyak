@@ -26,7 +26,11 @@ dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:
 </main>
 <dialog id="compose" aria-labelledby="writeTitle">
   <div class="dialog-head"><h2 id="writeTitle">오류&amp;건의사항 작성</h2><button type="button" data-close="compose">닫기</button></div>
-  <form id="writeForm"><div class="fields"><label>닉네임<input id="nickname" maxlength="30" required autocomplete="nickname" placeholder="닉네임"></label><label>제목<input id="title" maxlength="100" required placeholder="오류 또는 건의 제목"></label><label>내용<textarea id="body" required maxlength="2000" rows="6" placeholder="오류가 발생한 상황이나 건의하고 싶은 내용을 적어주세요."></textarea></label></div><p id="writeStatus" class="status" role="status"></p><div class="actions"><button type="button" data-close="compose">취소</button><button class="primary" type="submit" id="submitPost">등록</button></div></form>
+  <form id="writeForm"><div class="fields"><label>닉네임<input id="nickname" maxlength="30" required autocomplete="nickname" placeholder="닉네임"></label><label>제목<input id="title" maxlength="100" required placeholder="오류 또는 건의 제목"></label><label>내용<textarea id="body" required maxlength="2000" rows="9" placeholder="오류가 발생한 상황이나 건의하고 싶은 내용을 적어주세요.">1. 관련 메뉴 : 
+
+2. 오류&amp;건의사항 : 
+
+3. 기타 참고사항 : </textarea></label></div><p id="writeStatus" class="status" role="status"></p><div class="actions"><button type="button" data-close="compose">취소</button><button class="primary" type="submit" id="submitPost">등록</button></div></form>
 </dialog>
 <dialog id="noticeCompose" aria-labelledby="noticeTitle">
  <div class="dialog-head"><h2 id="noticeTitle">공지사항 작성</h2><button type="button" data-close="noticeCompose">닫기</button></div>
@@ -116,7 +120,7 @@ $('noticeForm').onsubmit=async e=>{e.preventDefault();if(busy)return;
 
 $('writeForm').onsubmit=async e=>{e.preventDefault();if(busy)return;
  const nickname=$('nickname').value.trim(),title=$('title').value.trim(),body=$('body').value.trim();
- if(!nickname||!title||!body){message('writeStatus','닉네임, 제목, 내용을 입력하세요.',true);return}
+ if(!nickname||!title||!body||body.replace(/\s+/g,'')===$('body').defaultValue.replace(/\s+/g,'')){message('writeStatus','닉네임, 제목, 내용을 입력하세요.',true);return}
  postId??=crypto.randomUUID();lock(true);message('writeStatus','등록 중…');
  try{posts=await request({action:'add',requestId:postId,nickname,title,body});rememberNickname(nickname);ready=true;render();$('compose').close();postId=null;message('status','게시글이 등록되었습니다.')}
  catch(err){message('writeStatus',err.message||'등록에 실패했습니다.',true)}finally{lock(false)}};
