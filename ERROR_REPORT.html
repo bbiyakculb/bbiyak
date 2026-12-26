@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:7px 14px;background:var(--panel);font-weight:600}button:disabled{opacity:.5;cursor:not-allowed}button:hover:not(:disabled){border-color:var(--muted)}button.primary{background:var(--gold);color:#2c230e;border-color:transparent}button.danger{color:var(--danger)}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px;outline:none}textarea{resize:vertical;min-height:112px}input:focus,textarea:focus,select:focus{outline:2px solid var(--muted);outline-offset:1px}[hidden]{display:none!important}
 header[data-bbiyak-page-title]{width:min(1200px,100%);margin:auto;padding:28px 24px 0}header p{margin:0;color:var(--muted)}h1{margin:5px 0 19px;font-size:clamp(29px,5vw,52px);line-height:1.35;letter-spacing:-.05em}
 main{width:min(1200px,100%);margin:auto;padding:0 var(--bbiyak-title-inset,24px) 28px}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}.toolbar .count{margin-right:auto;color:var(--muted);font-size:13px}.toolbar input{width:clamp(140px,24vw,260px)}.toolbar select{width:auto}.status{font-size:13px;color:var(--muted);margin:8px 0;min-height:1.4em}.error{color:var(--danger)}.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.notice{color:var(--muted);font-size:12px;margin:0 0 14px;overflow-wrap:anywhere}.table-head,.post-row{display:grid;grid-template-columns:52px minmax(0,1fr) 116px 132px 86px;align-items:center;gap:10px;padding:11px 15px}.table-head{font-size:12px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line)}.post-row{border:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;background:transparent;text-align:left;font-weight:400;min-height:54px}.post-row:last-child{border-bottom:0}.post-row:hover,.post-row:focus-visible{background:color-mix(in srgb,var(--panel) 85%,var(--muted))}.no,.date{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}.post-title{font-size:15px;font-weight:650;overflow-wrap:anywhere}.nickname{font-size:13px;overflow-wrap:anywhere}.badge{display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;padding:2px 6px;border-radius:5px;color:var(--warn);font-size:11px;font-weight:700;white-space:nowrap;justify-self:start}.badge.done{color:var(--good)}.empty{padding:35px 16px;text-align:center;color:var(--muted)}.reply-count{color:var(--muted);font-size:12px;font-weight:400;margin-left:6px}.post-row.pinned{background:color-mix(in srgb,var(--panel) 85%,var(--gold));border-left:3px solid var(--gold);padding-left:12px}.post-row.pinned .post-title{font-weight:800}.badge.pinned{color:var(--warn);font-weight:800}.post-row.pinned:hover{background:color-mix(in srgb,var(--panel) 75%,var(--gold))}
-dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);padding:20px;overflow:auto;scrollbar-color:var(--muted) transparent}dialog::backdrop{background:#15101e88;backdrop-filter:blur(2px)}.dialog-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:14px}.dialog-head h2{margin:0;font-size:21px;overflow-wrap:anywhere}.dialog-head button{padding:5px 10px;flex:none}.fields{display:grid;gap:12px}.fields label{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:650}.fields label>*{color:var(--text);font-weight:400}.actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:14px}.detail-meta{display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:var(--muted);font-size:13px}.post-body,.reply-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.post-body{min-height:45px}.reply-list{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.reply-list h3{font-size:15px;margin:0 0 9px}.reply{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:8px;background:var(--bg)}.reply-name{color:var(--good);font-weight:750;font-size:13px}.reply-meta{display:flex;gap:8px;align-items:center;justify-content:space-between}.reply-body{margin-bottom:0}details.admin-panel{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:650}.admin-panel .fields{margin-top:10px}
+dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);padding:20px;overflow:auto;scrollbar-color:var(--muted) transparent}dialog::backdrop{background:#15101e88;backdrop-filter:blur(2px)}.dialog-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:14px}.dialog-head h2{margin:0;font-size:21px;overflow-wrap:anywhere}.dialog-head button{padding:5px 10px;flex:none}.fields{display:grid;gap:12px}.fields label{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:650}.fields label>*{color:var(--text);font-weight:400}.actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:14px}.detail-meta{display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:var(--muted);font-size:13px}.post-body,.reply-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}.post-body{min-height:45px}.reply-list{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.reply-list h3{font-size:15px;margin:0 0 9px}.reply{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:8px;background:var(--bg)}.reply-name{color:var(--good);font-weight:750;font-size:13px}.reply-meta{display:flex;gap:8px;align-items:center;justify-content:space-between}.reply-body{margin-bottom:0}.comment-list{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.comment-list h3{font-size:15px;margin:0 0 9px}.comment-entry{padding:10px 4px;border-bottom:1px solid var(--line)}.comment-entry:last-child{border-bottom:0}.comment-name{font-weight:700;font-size:13px;overflow-wrap:anywhere}.comment-form{margin-top:12px}.comment-form textarea{min-height:64px}.comment-form #commentNickname{max-width:190px}.comment-form .actions{margin-top:6px}.comment-form .status:empty{display:none}.comment-delete{margin-top:10px}.comment-delete label{display:grid;gap:5px;font-size:13px;color:var(--muted)}details.admin-panel{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:650}.admin-panel .fields{margin-top:10px}
 @media(max-width:720px){main{padding-inline:var(--bbiyak-title-inset,14px)}header[data-bbiyak-page-title]{padding:20px 14px 0}.toolbar{gap:6px}.toolbar .count{width:100%}.toolbar input{flex:1;min-width:115px}.toolbar select{max-width:110px}.toolbar button{padding:7px 10px;font-size:13px}.table-head{display:none}.post-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px;min-height:70px}.post-row .no{display:none}.post-row .post-title{grid-column:1;grid-row:1}.post-row .badge{grid-column:2;grid-row:1;justify-self:end}.post-row .nickname{grid-column:1;grid-row:2;color:var(--muted)}.post-row .date{grid-column:2;grid-row:2;text-align:right}dialog{padding:14px}input,textarea,select{font-size:16px}}
 </style>
 <script src="bbiyak-theme.js?v=5"></script>
@@ -36,7 +36,11 @@ dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:
   <div class="dialog-head"><h2 id="detailTitle"></h2><button type="button" data-close="detail">닫기</button></div>
   <div class="detail-meta" id="detailMeta"></div><div id="detailBody" class="post-body"></div>
   <section class="reply-list"><h3>관리자 답변</h3><div id="replies"></div></section>
-  <details class="admin-panel" id="adminPanel"><summary>관리자 답변 및 관리</summary><form id="replyForm"><div class="fields"><label>관리자 코드<input id="adminCode" type="password" autocomplete="off" maxlength="128" required placeholder="관리자 코드 입력"></label><label>답글 내용<textarea id="replyBody" maxlength="2000" rows="4" placeholder="답변을 입력하세요."></textarea></label></div><p id="replyStatus" class="status" role="status"></p><div class="actions"><button class="danger" id="deletePost" type="button">게시글 삭제</button><button class="primary" id="submitReply" type="submit">답글 등록</button></div></form></details>
+  <section class="comment-list" aria-label="일반 댓글">
+   <h3 id="commentHeading">댓글</h3><div id="comments"></div>
+   <form id="commentForm" class="comment-form"><div class="fields"><label>닉네임<input id="commentNickname" maxlength="30" required autocomplete="nickname" placeholder="닉네임"></label><label>댓글<textarea id="commentBody" maxlength="1000" required rows="2" placeholder="댓글을 입력하세요."></textarea></label></div><p id="commentStatus" class="status" role="status"></p><div class="actions"><button class="primary" type="submit" id="submitComment">댓글 등록</button></div></form>
+  </section>
+  <details class="admin-panel" id="adminPanel"><summary>관리자 답변 및 관리</summary><form id="replyForm"><div class="fields"><label>관리자 코드<input id="adminCode" type="password" autocomplete="off" maxlength="128" required placeholder="관리자 코드 입력"></label><label>답글 내용<textarea id="replyBody" maxlength="2000" rows="4" placeholder="답변을 입력하세요."></textarea></label></div><p id="replyStatus" class="status" role="status"></p><div class="actions"><button class="danger" id="deletePost" type="button">게시글 삭제</button><button class="primary" id="submitReply" type="submit">답글 등록</button></div><div class="comment-delete" id="commentDeleteControls" hidden><label>삭제할 댓글<select id="deleteCommentChoice" aria-label="삭제할 댓글"></select></label><div class="actions"><button type="button" class="danger" id="deleteComment">댓글 삭제</button></div></div></form></details>
 </dialog>
 <script>
 'use strict';
@@ -44,12 +48,13 @@ dialog{width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);border:
 const API='https://stable-jaime-91primula-ba73a0ee.apps.mistral.run/reports';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
-let posts=[],selected=null,ready=false,busy=false,postId=null,replyId=null,noticeId=null;
+let posts=[],selected=null,ready=false,busy=false,postId=null,replyId=null,noticeId=null,commentId=null;
 function message(id,text,error=false){const e=$(id);e.textContent=text;e.classList.toggle('error',error)}
 const dateText=t=>{const d=new Date(t);return Number.isFinite(+d)?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d):'–'};
 const isNotice=p=>p.notice===true;
+const commentsOf=p=>Array.isArray(p.comments)?p.comments:[];
 function badge(p){return isNotice(p)?el('span','badge pinned','공지'):el('span','badge'+(p.replies.length?' done':''),p.replies.length?'답변 완료':'답변 대기')}
-function lock(value){busy=value;for(const id of ['refresh','write','writeNotice','submitPost','submitNotice','submitReply','deletePost'])$(id).disabled=value||(!ready&&['write','writeNotice'].includes(id))}
+function lock(value){busy=value;for(const id of ['refresh','write','writeNotice','submitPost','submitNotice','submitReply','deletePost','submitComment','deleteComment'])$(id).disabled=value||(!ready&&['write','writeNotice'].includes(id))}
 function render(){
  const query=$('search').value.trim().toLowerCase(),filter=$('filter').value;
  const normal=posts.filter(p=>!isNotice(p)),notices=posts.filter(isNotice);
@@ -58,7 +63,7 @@ function render(){
  const result=[...notices.map(p=>({p,no:'공지'})),...normal.map((p,i)=>({p,no:normal.length-i}))].filter(({p})=>(!query||(p.title+' '+p.nickname).toLowerCase().includes(query))&&(isNotice(p)||filter==='all'||(filter==='done')===!!p.replies.length));
  $('posts').replaceChildren(...(result.length?result.map(({p,no})=>{
   const row=el('button','post-row'+(isNotice(p)?' pinned':''));row.type='button';row.setAttribute('aria-label',p.title+' · '+p.nickname+' · '+(isNotice(p)?'공지':p.replies.length?'답변 완료':'답변 대기'));
-  const title=el('span','post-title',p.title);if(p.replies.length)title.append(el('span','reply-count','['+p.replies.length+']'));
+  const title=el('span','post-title',p.title);const counts=[commentsOf(p).length?'댓글 '+commentsOf(p).length:'',p.replies.length?'답변 '+p.replies.length:''].filter(Boolean);if(counts.length)title.append(el('span','reply-count','['+counts.join(' · ')+']'));
   row.append(el('span','no',no),title,el('span','nickname',p.nickname),el('span','date',dateText(p.createdAt)),badge(p));
   row.onclick=()=>openPost(p.id);return row;
  }):[el('div','empty',ready?(posts.length?'검색 조건에 맞는 게시글이 없습니다.':'아직 등록된 게시글이 없습니다.'):'게시글을 불러오지 못했습니다. 새로고침해 주세요.')]));
@@ -71,8 +76,19 @@ function showDetail(){
   head.append(el('span','reply-name','관리자'),el('span','date',dateText(r.createdAt)));
   box.append(head,el('p','reply-body',r.body));return box;
  }):[el('p','notice','아직 등록된 답변이 없습니다.')]));
+ const comments=commentsOf(p);
+ $('commentHeading').textContent='댓글 '+comments.length+'개';
+ $('comments').replaceChildren(...(comments.length?comments.map(c=>{
+  const box=el('article','comment-entry'),head=el('div','reply-meta');
+  head.append(el('span','comment-name',c.nickname),el('span','date',dateText(c.createdAt)));
+  box.append(head,el('p','reply-body',c.body));return box;
+ }):[el('p','notice','아직 등록된 댓글이 없습니다.')]));
+ const choice=$('deleteCommentChoice'),previous=choice.value;
+ choice.replaceChildren(new Option('댓글 선택',''),...comments.map(c=>new Option(c.nickname+' · '+c.body.replace(/\s+/g,' ').slice(0,45),c.id)));
+ if(comments.some(c=>c.id===previous))choice.value=previous;
+ $('commentDeleteControls').hidden=!comments.length;
 }
-function openPost(id){if(busy)return;selected=id;replyId=null;$('replyForm').reset();$('adminPanel').open=false;message('replyStatus','');showDetail();$('detail').showModal()}
+function openPost(id){if(busy)return;selected=id;replyId=null;commentId=null;$('replyForm').reset();$('commentForm').reset();try{$('commentNickname').value=localStorage.getItem('bbiyak-report-nickname')||''}catch{}$('adminPanel').open=false;message('replyStatus','');message('commentStatus','');showDetail();$('detail').showModal()}
 async function request(body){
  const r=await fetch(API,{method:body?'POST':'GET',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
  let data;try{data=await r.json()}catch{throw Error('오류&건의사항 서버가 아직 연결되지 않았습니다.')}
@@ -104,6 +120,19 @@ $('writeForm').onsubmit=async e=>{e.preventDefault();if(busy)return;
  postId??=crypto.randomUUID();lock(true);message('writeStatus','등록 중…');
  try{posts=await request({action:'add',requestId:postId,nickname,title,body});rememberNickname(nickname);ready=true;render();$('compose').close();postId=null;message('status','게시글이 등록되었습니다.')}
  catch(err){message('writeStatus',err.message||'등록에 실패했습니다.',true)}finally{lock(false)}};
+$('commentForm').onsubmit=async e=>{e.preventDefault();if(busy||!selected)return;
+ const nickname=$('commentNickname').value.trim(),body=$('commentBody').value.trim();
+ if(!nickname||!body){message('commentStatus','닉네임과 댓글 내용을 입력하세요.',true);return}
+ commentId??=crypto.randomUUID();lock(true);message('commentStatus','댓글 등록 중…');
+ try{posts=await request({action:'comment',id:selected,requestId:commentId,nickname,body});rememberNickname(nickname);render();showDetail();$('commentBody').value='';commentId=null;message('commentStatus','댓글이 등록되었습니다.')}
+ catch(err){message('commentStatus',err.message||'등록에 실패했습니다.',true)}finally{lock(false)}};
+$('deleteComment').onclick=async()=>{if(busy||!selected)return;
+ const adminCode=$('adminCode').value,commentId=$('deleteCommentChoice').value;
+ if(!adminCode||!commentId){message('replyStatus','관리자 코드와 삭제할 댓글을 선택하세요.',true);return}
+ if(!confirm('선택한 댓글을 삭제할까요?'))return;
+ lock(true);message('replyStatus','댓글 삭제 중…');
+ try{posts=await request({action:'deleteComment',id:selected,commentId,adminCode});render();showDetail();message('replyStatus','댓글을 삭제했습니다.')}
+ catch(err){message('replyStatus',err.message||'삭제에 실패했습니다.',true)}finally{$('adminCode').value='';lock(false)}};
 $('replyForm').onsubmit=async e=>{e.preventDefault();if(busy||!selected)return;
  const adminCode=$('adminCode').value,body=$('replyBody').value.trim();
  if(!adminCode||!body){message('replyStatus','관리자 코드와 답글을 입력하세요.',true);return}
@@ -112,7 +141,7 @@ $('replyForm').onsubmit=async e=>{e.preventDefault();if(busy||!selected)return;
  catch(err){message('replyStatus',err.message||'등록에 실패했습니다.',true)}finally{$('adminCode').value='';lock(false)}};
 $('deletePost').onclick=async()=>{if(busy||!selected)return;const adminCode=$('adminCode').value;
  if(!adminCode){message('replyStatus','관리자 코드를 입력하세요.',true);return}
- if(!confirm('이 게시글과 달린 답글을 삭제할까요?'))return;
+ if(!confirm('이 게시글과 달린 답글 및 댓글을 삭제할까요?'))return;
  lock(true);message('replyStatus','삭제 중…');
  try{posts=await request({action:'delete',id:selected,adminCode});render();$('detail').close();message('status','게시글을 삭제했습니다.')}
  catch(err){message('replyStatus',err.message||'삭제에 실패했습니다.',true)}finally{$('adminCode').value='';lock(false)}};

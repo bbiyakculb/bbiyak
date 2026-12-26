@@ -172,11 +172,11 @@ export function applyReportChange(posts, request, isAdmin = false) {
     const body = reportText(request.body, 2000, '내용', true);
     if (posts.some(p => p.id === request.requestId)) return false;
     if (posts.length >= 300) throw new RequestError(409, '게시판이 가득 찼습니다. 관리자에게 문의해 주세요.');
-    posts.unshift({ id: request.requestId, nickname, title, body, createdAt: new Date().toISOString(), replies: [], ...(notice ? { notice: true } : {}) });
+    posts.unshift({ id: request.requestId, nickname, title, body, createdAt: new Date().toISOString(), replies: [], comments: [], ...(notice ? { notice: true } : {}) });
     return true;
   }
-  if (!['reply', 'delete'].includes(request.action)) throw new RequestError(400, '지원하지 않는 요청입니다.');
-  if (!isAdmin) throw new RequestError(403, '관리자만 이용할 수 있습니다.');
+  if (!['comment', 'reply', 'delete', 'deleteComment'].includes(request.action)) throw new RequestError(400, '지원하지 않는 요청입니다.');
+  if (request.action !== 'comment' && !isAdmin) throw new RequestError(403, '관리자만 이용할 수 있습니다.');
   if (!reportId(request.id)) throw new RequestError(400, '게시글 번호를 확인해 주세요.');
   const i = posts.findIndex(p => p.id === request.id);
   if (i < 0) {
@@ -184,6 +184,23 @@ export function applyReportChange(posts, request, isAdmin = false) {
     throw new RequestError(404, '게시글이 삭제되었거나 존재하지 않습니다.');
   }
   if (request.action === 'delete') { posts.splice(i, 1); return true; }
+  if (request.action === 'comment' || request.action === 'deleteComment') {
+    const comments = posts[i].comments ??= [];
+    if (request.action === 'deleteComment') {
+      if (!reportId(request.commentId)) throw new RequestError(400, '댓글 번호를 확인해 주세요.');
+      const index = comments.findIndex(c => c.id === request.commentId);
+      if (index < 0) return false;
+      comments.splice(index, 1);
+      return true;
+    }
+    if (!reportId(request.requestId)) throw new RequestError(400, '댓글 요청 번호를 확인해 주세요.');
+    const nickname = reportText(request.nickname, 30, '닉네임');
+    const body = reportText(request.body, 1000, '댓글', true);
+    if (comments.some(c => c.id === request.requestId)) return false;
+    if (comments.length >= 100) throw new RequestError(409, '게시글당 댓글은 최대 100개까지 등록할 수 있습니다.');
+    comments.push({ id: request.requestId, nickname, body, createdAt: new Date().toISOString() });
+    return true;
+  }
   if (!reportId(request.requestId)) throw new RequestError(400, '답글 요청 번호를 확인해 주세요.');
   const body = reportText(request.body, 2000, '답글', true);
   const replies = posts[i].replies;
@@ -213,7 +230,11 @@ export function makeReportStore(config, fetchGitHub = fetch) {
     if (!Array.isArray(posts) || posts.some(p => !p || !reportId(p.id) || typeof p.nickname !== 'string' ||
         typeof p.title !== 'string' || typeof p.body !== 'string' || typeof p.createdAt !== 'string' ||
         !Array.isArray(p.replies) || p.replies.some(r => !r || !reportId(r.id) || typeof r.body !== 'string' ||
-        typeof r.createdAt !== 'string'))) throw new Error('Invalid report file');
+        typeof r.createdAt !== 'string') || (p.comments !== undefined && (!Array.isArray(p.comments) ||
+        p.comments.some(c => !c || !reportId(c.id) || typeof c.nickname !== 'string' ||
+        typeof c.body !== 'string' || typeof c.createdAt !== 'string'))))) throw new Error('Invalid report file');
+    // Existing records predate comments; keep their original contents.
+    for (const post of posts) post.comments ??= [];
     return { posts, sha };
   }
   return {
@@ -298,11 +319,11 @@ export function makeServer(config, store = makeStore(config), reports = makeRepo
         if (!request || typeof request !== 'object') throw new RequestError(400, '요청 형식을 확인해 주세요.');
         const now = Date.now();
         let admin = false;
-        if (request.action === 'add') {
+        if (['add', 'comment'].includes(request.action)) {
           postTimes = postTimes.filter(t => t > now - 60000);
           if (postTimes.length >= 20) throw new RequestError(429, '등록 요청이 많습니다. 잠시 후 다시 시도해 주세요.');
           postTimes.push(now);
-        } else if (['notice', 'reply', 'delete'].includes(request.action)) {
+        } else if (['notice', 'reply', 'delete', 'deleteComment'].includes(request.action)) {
           failedAdmin = failedAdmin.filter(t => t > now - 300000);
           if (failedAdmin.length >= 12) throw new RequestError(429, '관리자 인증 시도가 많습니다. 5분 후 다시 시도해 주세요.');
           try { reportAdmin(request.adminCode, config.reportAdminCode); admin = true; }
