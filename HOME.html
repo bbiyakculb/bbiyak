@@ -84,7 +84,7 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
 
 /* Wide screens: shortcuts and schedule start on the same horizontal line. */
 @media(min-width:801px){
- .dashboard{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"shortcuts party" "notice party" "reports reports";grid-template-rows:min-content auto auto;align-items:start}
+ .dashboard{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"shortcuts party" "notice notice" "reports reports";grid-template-rows:auto auto auto;align-items:start}
  .shortcuts{grid-area:shortcuts}
  .party-panel{grid-area:party}
  .notice-panel{grid-area:notice}
