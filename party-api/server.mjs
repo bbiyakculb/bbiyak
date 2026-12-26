@@ -163,14 +163,16 @@ function reportAdmin(code, configured) {
 }
 export function applyReportChange(posts, request, isAdmin = false) {
   if (!request || typeof request !== 'object') throw new RequestError(400, '요청 형식을 확인해 주세요.');
-  if (request.action === 'add') {
+  if (request.action === 'add' || request.action === 'notice') {
+    const notice = request.action === 'notice';
+    if (notice && !isAdmin) throw new RequestError(403, '관리자만 공지사항을 등록할 수 있습니다.');
     if (!reportId(request.requestId)) throw new RequestError(400, '등록 요청 번호를 확인해 주세요.');
-    const nickname = reportText(request.nickname, 30, '닉네임');
+    const nickname = notice ? '관리자' : reportText(request.nickname, 30, '닉네임');
     const title = reportText(request.title, 100, '제목');
     const body = reportText(request.body, 2000, '내용', true);
     if (posts.some(p => p.id === request.requestId)) return false;
     if (posts.length >= 300) throw new RequestError(409, '게시판이 가득 찼습니다. 관리자에게 문의해 주세요.');
-    posts.unshift({ id: request.requestId, nickname, title, body, createdAt: new Date().toISOString(), replies: [] });
+    posts.unshift({ id: request.requestId, nickname, title, body, createdAt: new Date().toISOString(), replies: [], ...(notice ? { notice: true } : {}) });
     return true;
   }
   if (!['reply', 'delete'].includes(request.action)) throw new RequestError(400, '지원하지 않는 요청입니다.');
@@ -300,7 +302,7 @@ export function makeServer(config, store = makeStore(config), reports = makeRepo
           postTimes = postTimes.filter(t => t > now - 60000);
           if (postTimes.length >= 20) throw new RequestError(429, '등록 요청이 많습니다. 잠시 후 다시 시도해 주세요.');
           postTimes.push(now);
-        } else if (['reply', 'delete'].includes(request.action)) {
+        } else if (['notice', 'reply', 'delete'].includes(request.action)) {
           failedAdmin = failedAdmin.filter(t => t > now - 300000);
           if (failedAdmin.length >= 12) throw new RequestError(429, '관리자 인증 시도가 많습니다. 5분 후 다시 시도해 주세요.');
           try { reportAdmin(request.adminCode, config.reportAdminCode); admin = true; }
