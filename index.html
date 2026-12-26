@@ -204,6 +204,34 @@ body.bb-contest-menu-hidden .site-header,
 body.bb-contest-menu-hidden .mobile-bottom{display:none!important}
 body.bb-contest-menu-hidden .content{flex:1;min-height:0}
 </style>
+<style id="bbFooterStyle">
+.bb-site-footer{box-sizing:border-box;display:block;flex:0 0 auto;width:100%;margin:20px 0 0;padding:9px 12px;text-align:center;border-top:1px solid var(--bbv2-border-49395b,#49395b);background:var(--bbv2-bg-21192d,#21192d);color:var(--bbv2-fg-c3b5d2,#c3b5d2);font:12px/1.45 system-ui,"Malgun Gothic",sans-serif;position:relative;z-index:2}
+.bb-site-footer[hidden]{display:none!important}
+.bb-site-footer-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 0}
+.bb-site-footer .bb-site-footer-links>*{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;margin:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;box-shadow:none}
+.bb-site-footer .bb-site-footer-links>*+*{border-left:1px solid var(--bbv2-border-49395b,#49395b)}
+.bb-site-footer .bb-site-footer-links>*:hover,.bb-site-footer .bb-site-footer-links>*:focus-visible{color:var(--bbiyak-theme-accent,var(--bbv2-fg-d9baff,#d9baff));text-decoration:underline;text-underline-offset:3px}
+.bb-site-footer .bb-site-footer-links>*:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+@media(max-width:420px){.bb-site-footer{padding:5px 4px;font-size:11px}.bb-site-footer .bb-site-footer-links>*{padding:3px 7px;min-height:27px}}
+</style>
+<style>
+#bbShellFooter{margin:0;padding-block:3px}
+body.bb-game-focus #bbShellFooter,body.bb-contest-menu-hidden #bbShellFooter{display:none!important}
+#bbPolicyDialog{box-sizing:border-box;width:min(690px,calc(100% - 28px));max-width:none;max-height:min(80vh,760px);max-height:min(80dvh,760px);padding:0;margin:auto;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);box-shadow:0 14px 50px #0005}
+#bbPolicyDialog[open]{display:flex;flex-direction:column}
+#bbPolicyDialog::backdrop{background:#10101888;backdrop-filter:blur(2px)}
+.bb-policy-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line);flex-shrink:0}
+.bb-policy-heading h2{font-size:clamp(19px,3vw,23px);margin:0;letter-spacing:-.035em;color:var(--text)}
+.bb-policy-heading button{border:1px solid var(--line);border-radius:8px;background:var(--panel-hover);padding:6px 12px;font-size:13px;font-weight:650;flex-shrink:0}
+.bb-policy-content{padding:17px 20px 24px;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-color:var(--muted) transparent;line-height:1.7;font-size:14px;word-break:keep-all;overflow-wrap:anywhere}
+.bb-policy-content section+section{margin-top:19px}
+.bb-policy-content h3{font-size:15px;margin:0 0 6px;color:var(--text)}
+.bb-policy-content p{margin:5px 0}
+.bb-policy-content ul{padding-left:20px;margin:6px 0}
+.bb-policy-content li+li{margin-top:3px}
+.bb-policy-content .bb-policy-intro{margin:0 0 18px;color:var(--muted)}
+@media(max-width:480px){.bb-policy-heading{padding:12px 14px}.bb-policy-content{padding:13px 14px 19px;font-size:13px}}
+</style>
 </head>
 <body class="bbiyak-theme-shell">
 <header class="site-header">
@@ -218,6 +246,101 @@ body.bb-contest-menu-hidden .content{flex:1;min-height:0}
 <main class="content">
  <iframe id="clubFrame" name="club-content" title="삐약 클럽 에타 랭킹" src="INFO_ETA_RANKING.html" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
 </main>
+<footer id="bbShellFooter" hidden class="bb-site-footer" aria-label="홈페이지 안내">
+  <div class="bb-site-footer-links">
+    <button type="button" data-policy="privacy" aria-haspopup="dialog">개인정보 처리방침</button>
+    <button type="button" data-policy="rules" aria-haspopup="dialog">이용수칙</button>
+    <a data-footer-report href="ERROR_REPORT.html">오류&amp;건의사항</a>
+  </div>
+</footer>
+<template id="bbFooterTemplate"><footer class="bb-site-footer" aria-label="홈페이지 안내">
+  <div class="bb-site-footer-links">
+    <button type="button" data-policy="privacy" aria-haspopup="dialog">개인정보 처리방침</button>
+    <button type="button" data-policy="rules" aria-haspopup="dialog">이용수칙</button>
+    <a data-footer-report href="ERROR_REPORT.html">오류&amp;건의사항</a>
+  </div>
+</footer></template>
+<dialog id="bbPolicyDialog" aria-labelledby="bbPolicyTitle">
+ <div class="bb-policy-heading"><h2 id="bbPolicyTitle"></h2><button id="bbPolicyClose" type="button" autofocus>닫기</button></div>
+ <div id="bbPolicyContent" class="bb-policy-content" tabindex="0"></div>
+</dialog>
+<template id="bbPrivacyTemplate"><p class="bb-policy-intro">삐약 클럽 홈페이지(이하 ‘홈페이지’)는 테일즈위버 이용자 간의 정보 공유와 친목 도모를 목적으로 운영되는 비영리 커뮤니티입니다.</p>
+<section><h3>제1조. 수집 및 처리하는 정보</h3>
+<p>홈페이지는 별도의 회원가입을 요구하지 않으며, 서비스 이용에 필요한 최소한의 정보를 처리합니다.</p>
+<ul><li>게임 내 닉네임, 캐릭터 및 에타 레벨</li><li>숙제모집 참여 정보 및 일정</li><li>주화단 등 스케줄러 등록 정보</li><li>미니게임 점수 및 랭킹 기록</li><li>게시글, 댓글, 작성자 닉네임 및 작성 일시</li></ul>
+<p>실명, 주민등록번호, 전화번호, 주소, 게임 계정 비밀번호 등의 입력을 요구하지 않습니다.</p>
+</section>
+<section><h3>제2조. 정보의 이용 목적</h3>
+<p>처리하는 정보는 다음의 목적으로 이용됩니다.</p>
+<ul><li>클럽 순위 및 게임 정보 제공</li><li>숙제모집 및 일정 관리</li><li>미니게임 랭킹 관리</li><li>오류 제보 및 건의사항 처리</li><li>홈페이지의 운영 및 기능 개선</li></ul>
+</section>
+<section><h3>제3조. 정보의 공개 및 저장</h3>
+<p>랭킹, 모집 정보, 게시글, 댓글 등 공개를 목적으로 등록한 정보는 다른 이용자가 열람할 수 있습니다.</p>
+<p>홈페이지는 서비스 운영을 위해 GitHub 및 Koyeb 등의 외부 서비스를 이용하며, 일부 정보가 해외 서버에 저장되거나 처리될 수 있습니다.</p>
+<p>외부 서비스의 접속 기록 및 정보 처리에 대해서는 해당 서비스의 개인정보 처리방침도 적용될 수 있습니다.</p>
+<p>공개 GitHub 저장소에 저장된 정보는 게시물 삭제 후에도 변경 이력이나 복제본에 남을 수 있습니다.</p>
+</section>
+<section><h3>제4조. 정보의 보유 및 파기</h3>
+<p>정보는 해당 기능의 운영에 필요한 기간 동안 보관하며, 보유기간이 종료되거나 처리 목적이 달성된 정보는 관련 법령에 따라 파기합니다.</p>
+<p>기능별 보유기간은 별도로 안내합니다.</p>
+<p>(서비스 이용에 필요하지 않은 개인정보가 포함된 자료는 식별 시 즉시 삭제합니다.)</p>
+</section>
+<section><h3>제5조. 브라우저 내 정보 저장</h3>
+<p>홈페이지는 이용 편의를 위해 브라우저의 로컬 저장소 등을 사용할 수 있습니다.</p>
+<p>테마 설정, 계산기 입력값, 닉네임, 화면 설정 등의 정보가 이용자의 기기에 저장될 수 있으며, 브라우저 설정을 통해 삭제할 수 있습니다.</p>
+</section>
+<section><h3>제6조. 오버레이 기능</h3>
+<p>오버레이 기능은 이용자가 지정한 챗로그 파일을 분석하여 게임 관련 정보를 표시합니다.</p>
+<p>챗로그 분석은 이용자의 기기에서 이루어지며, 해당 파일을 외부 서버로 전송하지 않는 방식으로 운영합니다.</p>
+</section>
+<section><h3>제7조. 이용자의 권리</h3>
+<p>이용자는 본인의 개인정보에 대한 열람, 정정, 삭제 및 처리정지 등을 요청할 수 있습니다.</p>
+<p>관련 요청은 홈페이지 내 오류&amp;건의사항 게시판을 통해 접수할 수 있습니다. 공개 게시판에는 실명, 연락처 등 개인정보를 적지 말고, 요청 대상 게시글이나 기능을 식별할 수 있는 정보만 적어 주세요. 필요한 경우 관리자와 별도로 확인할 수 있습니다.</p>
+</section>
+<section><h3>제8조. 개인정보 보호 및 문의</h3>
+<p>홈페이지는 개인정보의 안전한 관리를 위해 합리적인 보호조치를 마련하고, 개인정보 침해가 확인되는 경우 필요한 조치를 취합니다.</p>
+<ul><li>관리 담당자 : 삐약 클럽 홈페이지 관리자</li><li>문의 방법 : 홈페이지 내 오류&amp;건의사항</li></ul>
+</section>
+<section><h3>제9조. 개인정보 처리방침의 변경</h3>
+<p>본 처리방침은 홈페이지 기능 및 관련 법령의 변경에 따라 수정될 수 있으며, 변경사항은 홈페이지를 통해 안내합니다.</p>
+</section></template>
+<template id="bbRulesTemplate"><p class="bb-policy-intro">삐약 클럽 홈페이지는 테일즈위버 이용자들의 편의 증진과 정보 공유, 건전한 커뮤니티 문화 조성을 목적으로 운영됩니다. 모든 이용자가 쾌적하게 이용할 수 있도록 다음 사항을 준수해 주시기 바랍니다.</p>
+<section><h3>제1조. 기본 이용수칙</h3>
+<ul><li>다른 이용자를 존중하고 건전한 커뮤니티 문화를 유지해 주세요.</li><li>타인의 닉네임을 도용하거나 사칭하지 마세요.</li><li>욕설, 비방, 허위사실 유포 및 분쟁을 유발하는 행위를 금지합니다.</li><li>광고, 도배 및 홈페이지 운영 목적과 무관한 홍보 활동을 금지합니다.</li></ul>
+</section>
+<section><h3>제2조. 개인정보 보호</h3>
+<ul><li>게시글 및 댓글에 실명, 전화번호, 주소, 계정 정보 등 개인정보를 게시하지 마세요.</li><li>타인의 개인정보를 동의 없이 수집하거나 공개하는 행위를 금지합니다.</li><li>관리자 코드 및 클럽 공용 코드를 무단으로 공유하지 마세요.</li></ul>
+</section>
+<section><h3>제3조. 게시판 이용</h3>
+<ul><li>오류 및 건의사항은 해당 게시판의 목적에 맞게 작성해 주세요.</li><li>게시글과 댓글은 다른 이용자에게 공개됩니다.</li><li>이용수칙을 위반하거나 타인의 권리를 침해하는 게시물은 삭제 또는 이용 제한 조치의 대상이 될 수 있습니다.</li></ul>
+</section>
+<section><h3>제4조. 숙제모집 및 일정 관리</h3>
+<ul><li>참여 의사가 있는 경우에만 모집 및 일정에 등록해 주세요.</li><li>타인의 참여 정보나 일정을 허락 없이 변경하지 마세요.</li><li>허위 모집, 고의적인 방해 및 반복적인 무단 불참을 삼가 주세요.</li></ul>
+</section>
+<section><h3>제5조. 미니게임 이용</h3>
+<ul><li>정상적인 방법으로 게임에 참여해 주세요.</li><li>프로그램 조작, 자동화 도구 및 오류 악용을 통한 부정행위를 금지합니다.</li><li>부정하게 등록된 랭킹 및 기록은 삭제될 수 있습니다.</li></ul>
+</section>
+<section><h3>제6조. 정보 및 계산기 이용</h3>
+<p>홈페이지에서 제공하는 게임 정보, 계산 결과 및 각종 수치는 이용 편의를 위한 참고 자료입니다.</p>
+<p>게임 업데이트, 데이터 변경 및 계산 방식에 따라 실제 게임 내 결과와 차이가 발생할 수 있으므로 중요한 판단이나 재화 사용 전에는 직접 확인해 주시기 바랍니다.</p>
+</section>
+<section><h3>제7조. 오버레이 이용</h3>
+<p>오버레이는 게임 내 챗로그 파일을 분석하여 정보를 표시하는 보조 기능입니다.</p>
+<p>이용자는 게임사의 운영정책 및 이용약관을 확인하고 사용 여부를 결정해야 합니다. 홈페이지는 해당 기능의 게임사 허용 여부를 보증하지 않습니다.</p>
+</section>
+<section><h3>제8조. 홈페이지 운영</h3>
+<p>홈페이지는 비영리 목적으로 운영되며, 운영 환경에 따라 기능의 변경, 중단, 오류 및 데이터 손실 등이 발생할 수 있습니다.</p>
+<p>관리자는 안정적인 서비스 제공을 위해 노력하며, 책임 범위는 관련 법령에 따릅니다.</p>
+</section>
+<section><h3>제9조. 저작권 및 권리 보호</h3>
+<p>홈페이지에 사용된 게임 관련 명칭, 이미지 및 자료의 권리는 각 권리자에게 있습니다.</p>
+<p>본 홈페이지는 넥슨 및 테일즈위버의 공식 홈페이지가 아닌 이용자 커뮤니티입니다.</p>
+<p>타인의 저작권 및 기타 권리를 침해하는 자료의 무단 게시를 금지합니다.</p>
+</section>
+<section><h3>제10조. 오류 제보 및 문의</h3>
+<p>홈페이지 이용 중 발생하는 오류, 불편사항 및 개선 의견은 오류&amp;건의사항 게시판을 이용해 주세요. 개인정보 침해 등 비공개 처리가 필요한 문의는 공개 게시판에 개인정보를 적지 말고 관리자와 별도로 확인해 주세요.</p>
+</section></template>
+
 <nav class="mobile-bottom" aria-label="모바일 주 메뉴"><button type="button" data-mobile-group="db" aria-controls="mobile-subnav" aria-pressed="false">DB</button><button type="button" data-mobile-group="calc" aria-controls="mobile-subnav" aria-pressed="false">계산기</button><button type="button" data-mobile-group="games" aria-controls="mobile-subnav" aria-pressed="false">게임</button><button type="button" data-mobile-group="party" aria-controls="mobile-subnav" aria-pressed="false">숙제</button><button type="button" data-mobile-group="misc" aria-controls="mobile-subnav" aria-pressed="false">기타</button></nav>
 <script>
 "use strict";
@@ -529,6 +652,69 @@ loadHash();
  frame.addEventListener("load",reset);
  new MutationObserver(reset).observe(frame,{attributes:true,attributeFilter:["src"]});
  send();
+})();
+</script>
+<script>
+/* Footer and policy dialogs: the only modified source is index.html. */
+(function(){
+ "use strict";
+ const frame=document.getElementById("clubFrame");
+ const shell=document.getElementById("bbShellFooter");
+ const footerTemplate=document.getElementById("bbFooterTemplate");
+ const styleText=document.getElementById("bbFooterStyle").textContent;
+ const dialog=document.getElementById("bbPolicyDialog");
+ const content=document.getElementById("bbPolicyContent");
+ const title=document.getElementById("bbPolicyTitle");
+ const closeButton=document.getElementById("bbPolicyClose");
+ let returnFocus=null;
+ function openPolicy(kind,trigger){
+   const template=document.getElementById(kind==="privacy"?"bbPrivacyTemplate":"bbRulesTemplate");
+   title.textContent=kind==="privacy"?"개인정보 처리방침":"이용수칙";
+   content.replaceChildren(template.content.cloneNode(true));
+   returnFocus=trigger;
+   if(!dialog.open)dialog.showModal();
+   content.scrollTop=0;closeButton.focus();
+ }
+ closeButton.addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ dialog.addEventListener("close",()=>{try{if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}catch(_){ }returnFocus=null;});
+ function wire(footer){
+   footer.querySelectorAll("[data-policy]").forEach(button=>button.addEventListener("click",()=>openPolicy(button.dataset.policy,button)));
+   footer.querySelector("[data-footer-report]").addEventListener("click",event=>{
+     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+     event.preventDefault();
+     openPage("ERROR_REPORT.html");
+     try{frame.contentWindow.scrollTo(0,0);}catch(_){}
+   });
+ }
+ wire(shell);
+ function install(){
+   shell.hidden=false;
+   try{
+     const doc=frame.contentDocument,win=frame.contentWindow;
+     if(!doc?.body||!doc.head||doc.readyState==="loading")return;
+     const file=new URL(win.location.href).pathname.split("/").pop();
+     const bodyStyle=win.getComputedStyle(doc.body),rootStyle=win.getComputedStyle(doc.documentElement);
+     // App-like layouts use a compact shell footer instead of changing their scroll/layout.
+     const fixedApp=/^GAME_(?!RANKING)/i.test(file)||["PATTERN_GUIDE.html","TW_INTERCEPT_LOG.html"].includes(file)||
+       ["hidden","clip"].includes(bodyStyle.overflowY)||["hidden","clip"].includes(rootStyle.overflowY)||
+       bodyStyle.display==="grid"||bodyStyle.display==="flex";
+     if(fixedApp)return;
+     if(!doc.getElementById("bbEmbeddedFooter")){
+       const style=doc.createElement("style");
+       style.id="bbEmbeddedFooterStyle";style.textContent=styleText;
+       doc.head.appendChild(style);
+       const footer=doc.importNode(footerTemplate.content.firstElementChild,true);
+       footer.id="bbEmbeddedFooter";
+       doc.body.appendChild(footer);
+       wire(footer);
+     }
+     shell.hidden=true;
+   }catch(_){shell.hidden=false;}
+ }
+ frame.addEventListener("load",install);
+ new MutationObserver(()=>{shell.hidden=false;if(dialog.open)dialog.close();}).observe(frame,{attributes:true,attributeFilter:["src"]});
+ if(frame.contentDocument?.readyState==="complete")install();
 })();
 </script>
 </body></html>
