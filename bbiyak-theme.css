@@ -2695,3 +2695,57 @@ body.mobile-playing:not(.bb-game-menu-open)::after {
 @media print {
   body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after{display:none!important}
 }
+
+
+/* BBIYAK common panel transparency — 80% opaque / 20% transparent.
+   Backgrounds only. Text, images, input controls, game boards, modal surfaces,
+   navigation and floating focus controls retain their original styles. */
+:root{
+  --bbiyak-panel-alpha:80%;
+  --bbiyak-panel-fallback:rgba(33,25,46,.8);
+}
+:root[data-bbiyak-theme="spring"]{--bbiyak-panel-fallback:rgba(255,247,250,.8)}
+:root[data-bbiyak-theme="summer"]{--bbiyak-panel-fallback:rgba(248,252,255,.8)}
+:root[data-bbiyak-theme="autumn"]{--bbiyak-panel-fallback:rgba(255,251,246,.8)}
+:root[data-bbiyak-theme="winter"]{--bbiyak-panel-fallback:rgba(255,255,255,.8)}
+:root[data-bbiyak-theme="dark"]{--bbiyak-panel-fallback:rgba(33,25,46,.8)}
+
+body:not(.bbiyak-theme-shell):not(.bb-home):not(.bbiyak-theme-test):not([data-bbiyak-game]) :is(.panel,.card,.box,.mobile-card,.mobile-equipment-list,.mobile-equipment-card,.group,.pattern-area,.notes-area,.buff-entry,.result,.results,.eta-box):not(dialog *):not(.board,.game-board),
+body:not(.bbiyak-theme-shell):not(.bb-home):not(.bbiyak-theme-test):not([data-bbiyak-game]):not(.tw-overlay):not(.pattern-guide) :is(section,aside,details):not(.layout,.always-visible,.grid,.maps,.reply-list,.comment-list,.admin-panel,.copy-step,.scroll,#master,#overview,#levels):not(dialog *),
+body:not(.bbiyak-theme-shell):not(.bb-home):not(.bbiyak-theme-test):not([data-bbiyak-game]) #master table,
+body[data-bbiyak-game]:not(.bb-game-focused):not(.mobile-playing):not(.seotda-mobile-focus) :is(section.card,.toolbar.card,.setup-card):not(dialog *):not(.board,.game-board){
+  background:var(--bbiyak-panel-fallback)!important;
+}
+@supports (color:color-mix(in srgb,white 80%,transparent)){
+body:not(.bbiyak-theme-shell):not(.bb-home):not(.bbiyak-theme-test):not([data-bbiyak-game]) :is(.panel,.card,.box,.mobile-card,.mobile-equipment-list,.mobile-equipment-card,.group,.pattern-area,.notes-area,.buff-entry,.result,.results,.eta-box):not(dialog *):not(.board,.game-board),
+body:not(.bbiyak-theme-shell):not(.bb-home):not(.bbiyak-theme-test):not([data-bbiyak-game]):not(.tw-overlay):not(.pattern-guide) :is(section,aside,details):not(.layout,.always-visible,.grid,.maps,.reply-list,.comment-list,.admin-panel,.copy-step,.scroll,#master,#overview,#levels):not(dialog *),
+body:not(.bbiyak-theme-shell):not(.bb-home):not(.bbiyak-theme-test):not([data-bbiyak-game]) #master table,
+body[data-bbiyak-game]:not(.bb-game-focused):not(.mobile-playing):not(.seotda-mobile-focus) :is(section.card,.toolbar.card,.setup-card):not(dialog *):not(.board,.game-board){
+  background:color-mix(in srgb,var(--panel,var(--surface,var(--bbiyak-theme-surface,#21192e))) var(--bbiyak-panel-alpha),transparent)!important;
+}
+}
+/* Preserve ETA responsive layout: desktop sheet / individual mobile tiles. */
+@media(min-width:1001px){
+ body:not(.bbiyak-theme-shell):not(.bb-home) .sheet{background:var(--bbiyak-panel-fallback)!important}
+ @supports (color:color-mix(in srgb,white 80%,transparent)){
+  body:not(.bbiyak-theme-shell):not(.bb-home) .sheet{background:color-mix(in srgb,var(--bbiyak-theme-surface,#21192e) var(--bbiyak-panel-alpha),transparent)!important}
+ }
+}
+@media(max-width:1000px){
+ body:not(.bbiyak-theme-shell):not(.bb-home) .sheet tbody tr{background:var(--bbiyak-panel-fallback)!important}
+ @supports (color:color-mix(in srgb,white 80%,transparent)){
+  body:not(.bbiyak-theme-shell):not(.bb-home) .sheet tbody tr{background:color-mix(in srgb,var(--bbiyak-theme-surface,#21192e) var(--bbiyak-panel-alpha),transparent)!important}
+ }
+}
+/* Home has its own surface variables; enforce the same alpha even with its
+   separately loaded inline stylesheet, without changing text or artwork. */
+body.bb-home{
+ --home-panel-fill:var(--bbiyak-panel-fallback)!important;
+ --home-tile-fill:var(--bbiyak-panel-fallback)!important;
+}
+@supports (color:color-mix(in srgb,white 80%,transparent)){
+ body.bb-home{
+  --home-panel-fill:color-mix(in srgb,var(--bbiyak-theme-surface,#21192e) var(--bbiyak-panel-alpha),transparent)!important;
+  --home-tile-fill:color-mix(in srgb,var(--bbiyak-theme-background,#14101e) var(--bbiyak-panel-alpha),transparent)!important;
+ }
+}
