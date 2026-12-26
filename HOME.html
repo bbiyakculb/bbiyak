@@ -81,6 +81,25 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
  .shortcut-grid .arrow{display:none}
  .community .quick-icon{width:16px;height:16px;flex-basis:16px}
 }
+
+/* Wide screens: shortcuts and schedule start on the same horizontal line. */
+@media(min-width:801px){
+ .dashboard{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"shortcuts party" "notice party" "reports reports";grid-template-rows:min-content auto auto;align-items:start}
+ .shortcuts{grid-area:shortcuts}
+ .party-panel{grid-area:party}
+ .notice-panel{grid-area:notice}
+ .report-panel{grid-area:reports}
+ .community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:801px) and (max-width:1020px){
+ .shortcut-grid .quick-link{flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:65px;text-align:center;padding:9px 4px}
+ .shortcut-grid .quick-title{flex:none}
+ .shortcut-grid .arrow{display:none}
+}
+@media(max-width:800px){
+ .dashboard{grid-template-columns:minmax(0,1fr)}
+ .shortcuts,.notice-panel,.party-panel,.report-panel{grid-column:1}
+}
 </style>
 </head>
 <body class="bb-home">
@@ -117,14 +136,14 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
     <a class="quick-link community discord" href="https://discord.com/invite/ybkBWkJjFS" target="_blank" rel="noopener noreferrer"><svg class="quick-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5.5a14 14 0 0 0-3.5 1.7C2.4 10 2 13 2.5 16a13 13 0 0 0 5 2.7l1-2a13 13 0 0 1-2.2-1.1 M17 5.5a14 14 0 0 1 3.5 1.7C21.6 10 22 13 21.5 16a13 13 0 0 1-5 2.7l-1-2a13 13 0 0 0 2.2-1.1 M7 5.5a17 17 0 0 1 10 0 M6 15.7c4 2 8 2 12 0"/><circle cx="8.5" cy="12" r="1.1"/><circle cx="15.5" cy="12" r="1.1"/></svg>삐약ㆍ디스코드 <span class="arrow" aria-hidden="true">↗</span></a>
    </div>
   </section>
-  <section class="panel notice-panel">
-   <div class="panel-heading"><h2>공지사항</h2><a data-home-page="ERROR_REPORT.html" href="./index.html#ERROR_REPORT.html" target="_top">전체보기 ›</a></div>
-   <ul class="feed" id="noticeList"><li class="empty">공지사항 불러오는 중…</li></ul>
-  </section>
   <section class="panel party-panel">
    <div class="panel-heading"><h2>숙제 현황</h2><a data-home-page="PARTY_RECRUIT.html" href="./index.html#PARTY_RECRUIT.html" target="_top">전체보기 ›</a></div>
    <p class="data-date" id="partyRange">오늘 기준 전후 14일</p>
    <ul class="feed" id="partyList"><li class="empty">숙제모집 불러오는 중…</li></ul>
+  </section>
+  <section class="panel notice-panel">
+   <div class="panel-heading"><h2>공지사항</h2><a data-home-page="ERROR_REPORT.html" href="./index.html#ERROR_REPORT.html" target="_top">전체보기 ›</a></div>
+   <ul class="feed" id="noticeList"><li class="empty">공지사항 불러오는 중…</li></ul>
   </section>
   <section class="panel report-panel">
    <div class="panel-heading"><h2>최근 오류&amp;건의사항</h2><a data-home-page="ERROR_REPORT.html" href="./index.html#ERROR_REPORT.html" target="_top">전체보기 ›</a></div>
