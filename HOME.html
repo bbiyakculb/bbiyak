@@ -12,7 +12,10 @@
 .home-wrap{max-width:1200px;margin:auto;padding:24px max(20px,var(--bbiyak-title-inset,20px)) 30px;display:block}
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,37%);min-height:224px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface);isolation:isolate}
 .hero-content{padding:30px 32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;z-index:1;min-width:0}
-.hero-kicker{font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
+ .hero-top{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 8px}
+.hero-kicker{font-size:13px;font-weight:700;color:var(--accent);margin:0}
+.hero-register{font-size:13px;font-weight:650;color:var(--text);white-space:nowrap;text-decoration:underline;text-underline-offset:4px;margin-left:auto;line-height:1.5}
+.hero-register:hover{color:var(--accent)}
 .hero h1{font-size:clamp(25px,4vw,43px);margin:0 0 10px;letter-spacing:-.045em;line-height:1.23;color:var(--text);word-break:keep-all}
 body.bb-home .hero h1::before,body.bb-home .hero h1::after{content:none!important;display:none!important}
 .hero-sub{color:var(--muted);margin:0 0 15px;font-size:14px;word-break:keep-all}
@@ -111,7 +114,10 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
 <main class="home-wrap">
  <section class="hero" aria-label="삐약 클럽 소개">
   <div class="hero-content">
-   <p class="hero-kicker">테일즈위버 · 하이아칸</p>
+   <div class="hero-top">
+    <p class="hero-kicker">테일즈위버 · 하이아칸</p>
+    <a class="hero-register" href="https://docs.google.com/forms/d/e/1FAIpQLScANX8oDu7O9AABsu7Rbxs8U1ifPwDKarE6hwYD6i37621BRw/viewform" target="_blank" rel="noopener noreferrer">클럽원등록 ↗</a>
+   </div>
    <h1>삐약 클럽에 오신 것을<br>환영합니다!</h1>
    <p class="hero-sub">함께 즐기고, 함께 성장하는 우리들의 테일즈위버</p>
    <div class="hero-stats" aria-label="클럽 현황">
