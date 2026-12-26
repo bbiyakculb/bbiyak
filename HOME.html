@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>삐약 클럽 · 홈</title>
+<script src="bbiyak-theme.js?v=5"></script>
+<link rel="stylesheet" href="bbiyak-theme.css?v=6">
+<style>
+:root{color-scheme:dark;--bg:var(--bbiyak-theme-background,#14101e);--surface:var(--bbiyak-theme-surface,#21192d);--text:var(--bbiyak-theme-text,#f6efff);--muted:var(--bbv2-fg-c3b5d2,#c3b5d2);--line:var(--bbiyak-theme-border,#49395b);--accent:var(--bbiyak-theme-accent,#d9baff);--gold:var(--bbv2-fg-f4d48c,#f4d48c)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.home-wrap{max-width:1200px;margin:auto;padding:24px max(20px,var(--bbiyak-title-inset,20px)) 30px;display:block}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,37%);min-height:224px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface);isolation:isolate}
+.hero-content{padding:30px 32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;z-index:1;min-width:0}
+.hero-kicker{font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
+.hero h1{font-size:clamp(25px,4vw,43px);margin:0 0 10px;letter-spacing:-.045em;line-height:1.23;color:var(--text);word-break:keep-all}
+body.bb-home .hero h1::before,body.bb-home .hero h1::after{content:none!important;display:none!important}
+.hero-sub{color:var(--muted);margin:0 0 15px;font-size:14px;word-break:keep-all}
+.hero-image{position:relative;background:#18232c url("bbiyak-five-chicks.webp") center 58%/cover no-repeat;min-height:100%;overflow:hidden}
+.hero-image::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--surface),transparent 21%)}
+.hero-stats{display:flex;gap:12px;flex-wrap:wrap;width:100%}
+.stat{min-width:86px;flex:1;max-width:155px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.stat-label{font-size:11px;color:var(--muted);display:block}.stat-value{font-size:23px;font-weight:800;color:var(--text);white-space:nowrap;line-height:1.2;display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+.data-date{font-size:11px;color:var(--muted);margin:6px 0 0}
+.panel{min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:16px 18px;overflow:hidden}
+.panel-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 9px}
+.panel-heading h2{font-size:19px;letter-spacing:-.025em;margin:0}
+.panel-heading a,.text-btn{font-size:12px;color:var(--muted);white-space:nowrap;cursor:pointer}.panel-heading a:hover,.text-btn:hover{color:var(--accent);text-decoration:underline}
+.text-btn{background:none;border:0;padding:4px 0}
+.dashboard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:13px;margin-top:13px;align-items:start}
+.shortcuts{grid-column:1/-1;padding:15px 18px 17px}
+.shortcut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quick-link{padding:12px 14px;min-height:47px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:720;display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;font-size:14px;transition:background .15s,border-color .15s}
+.quick-link:hover{border-color:var(--accent);color:var(--accent)}
+.quick-link .arrow{color:var(--muted);font-size:16px;line-height:1;flex:none}
+.community-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}
+.community{font-size:13px;padding:10px 12px;min-height:42px;justify-content:center;gap:7px;text-align:center;word-break:keep-all}
+.community .chat-dot{width:10px;height:10px;border-radius:50%;background:#f5cb55;flex:none}
+.community.discord .chat-dot{background:#7d89ee}
+.info-grid{display:contents}.notice-panel{grid-column:1}.party-panel{grid-column:2}.report-panel{grid-column:1/-1}
+.feed{list-style:none;margin:0;padding:0}
+.feed li+li{border-top:1px solid var(--line)}
+.feed-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;min-width:0}
+.feed-row:hover .entry-title{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.entry-main{display:flex;flex-direction:column;min-width:0;gap:3px}
+.entry-title{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-meta{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-preview{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-tag{flex:none;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;color:var(--muted);white-space:nowrap}
+.entry-tag.done,.entry-tag.pin{color:var(--accent);font-weight:700}
+.empty{color:var(--muted);font-size:13px;margin:9px 0}
+.refresh-line{display:flex;justify-content:flex-end;gap:10px;margin:12px 0 0;color:var(--muted);font-size:11px;align-items:center}
+@media(max-width:700px){.home-wrap{padding:16px 12px 20px}.hero{grid-template-columns:minmax(0,1fr);min-height:190px}.hero-content{padding:20px 17px 20px;background:linear-gradient(90deg,var(--surface) 25%,color-mix(in srgb,var(--surface) 82%,transparent) 75%,transparent);width:100%}.hero-image{position:absolute;inset:0 0 0 35%;z-index:-1;opacity:.43}.hero-image::before{background:linear-gradient(90deg,var(--surface),transparent 65%)}.hero-stats{gap:6px}.stat{max-width:none;min-width:0;padding:7px 8px}.stat-value{font-size:20px}.hero-sub{font-size:12px;margin-bottom:12px}.dashboard{grid-template-columns:1fr;gap:10px;margin-top:10px}.notice-panel,.party-panel,.report-panel{grid-column:1}.panel{padding:13px 12px}.panel-heading h2{font-size:17px}.quick-link{padding:9px 8px;min-height:44px;font-size:13px}.community-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.shortcut-grid{gap:6px}.community{font-size:12px}.hero h1{font-size:clamp(23px,5.9vw,31px)}}
+@media(max-width:350px){.quick-link{font-size:12px;padding:8px 5px}.quick-link .arrow{font-size:13px}.stat-label{font-size:10px}.stat-value{font-size:18px}}
+</style>
+</head>
+<body class="bb-home">
+<main class="home-wrap">
+ <section class="hero" aria-label="삐약 클럽 소개">
+  <div class="hero-content">
+   <p class="hero-kicker">테일즈위버 · 하이아칸</p>
+   <h1>삐약 클럽에 오신 것을<br>환영합니다!</h1>
+   <p class="hero-sub">함께 즐기고, 함께 성장하는 우리들의 테일즈위버</p>
+   <div class="hero-stats" aria-label="클럽 현황">
+    <div class="stat"><span class="stat-label">등록 클럽원</span><strong class="stat-value" id="memberCount">–</strong></div>
+    <div class="stat"><span class="stat-label">평균 에타</span><strong class="stat-value" id="avgEta">–</strong></div>
+    <div class="stat"><span class="stat-label">최고 에타</span><strong class="stat-value" id="maxEta">–</strong></div>
+   </div>
+   <p id="etaStatus" class="data-date" role="status">에타 정보 불러오는 중…</p>
+  </div>
+  <div class="hero-image" role="img" aria-label="던전을 탐험하는 병아리 다섯 마리"></div>
+ </section>
+ <div class="dashboard">
+  <section class="panel shortcuts">
+   <div class="panel-heading"><h2>바로가기</h2></div>
+   <div class="shortcut-grid">
+    <a class="quick-link" data-home-page="INFO_EQUIPMENT.html" href="./index.html#INFO_EQUIPMENT.html" target="_top">게임 DB <span class="arrow" aria-hidden="true">›</span></a>
+    <a class="quick-link" data-home-page="CALC_DAMAGE.html" href="./index.html#CALC_DAMAGE.html" target="_top">계산기 <span class="arrow" aria-hidden="true">›</span></a>
+    <a class="quick-link" data-home-page="GAME_GALAGA.html" href="./index.html#GAME_GALAGA.html" target="_top">미니게임 <span class="arrow" aria-hidden="true">›</span></a>
+    <a class="quick-link" data-home-page="PARTY_RECRUIT.html" href="./index.html#PARTY_RECRUIT.html" target="_top">숙제모집 <span class="arrow" aria-hidden="true">›</span></a>
+    <a class="quick-link" data-home-page="TW_INTERCEPT_LOG.html" href="./index.html#TW_INTERCEPT_LOG.html" target="_top">오버레이 <span class="arrow" aria-hidden="true">›</span></a>
+    <a class="quick-link" data-home-page="INFO_ETA_RANKING.html" href="./index.html#INFO_ETA_RANKING.html" target="_top">에타 랭킹 <span class="arrow" aria-hidden="true">›</span></a>
+   </div>
+   <div class="community-grid">
+    <a class="quick-link community" href="https://open.kakao.com/o/g5no8wKg" target="_blank" rel="noopener noreferrer"><span class="chat-dot" aria-hidden="true"></span>삐약ㆍ가입문의 <span class="arrow" aria-hidden="true">↗</span></a>
+    <a class="quick-link community" href="https://open.kakao.com/o/gaxtsvTg" target="_blank" rel="noopener noreferrer"><span class="chat-dot" aria-hidden="true"></span>삐약ㆍ자유톡방 <span class="arrow" aria-hidden="true">↗</span></a>
+    <a class="quick-link community" href="https://open.kakao.com/o/gZG3VZ5g" target="_blank" rel="noopener noreferrer"><span class="chat-dot" aria-hidden="true"></span>삐약ㆍ공지톡방 <span class="arrow" aria-hidden="true">↗</span></a>
+    <a class="quick-link community discord" href="https://discord.com/invite/ybkBWkJjFS" target="_blank" rel="noopener noreferrer"><span class="chat-dot" aria-hidden="true"></span>삐약ㆍ디스코드 <span class="arrow" aria-hidden="true">↗</span></a>
+   </div>
+  </section>
+  <section class="panel notice-panel">
+   <div class="panel-heading"><h2>공지사항</h2><a data-home-page="ERROR_REPORT.html" href="./index.html#ERROR_REPORT.html" target="_top">전체보기 ›</a></div>
+   <ul class="feed" id="noticeList"><li class="empty">공지사항 불러오는 중…</li></ul>
+  </section>
+  <section class="panel party-panel">
+   <div class="panel-heading"><h2>오늘의 숙제</h2><a data-home-page="PARTY_RECRUIT.html" href="./index.html#PARTY_RECRUIT.html" target="_top">전체보기 ›</a></div>
+   <ul class="feed" id="partyList"><li class="empty">숙제모집 불러오는 중…</li></ul>
+  </section>
+  <section class="panel report-panel">
+   <div class="panel-heading"><h2>최근 오류&amp;건의사항</h2><a data-home-page="ERROR_REPORT.html" href="./index.html#ERROR_REPORT.html" target="_top">전체보기 ›</a></div>
+   <ul class="feed" id="reportList"><li class="empty">최근 게시글 불러오는 중…</li></ul>
+  </section>
+ </div>
+ <div class="refresh-line"><span id="lastRefresh" role="status"></span><button type="button" class="text-btn" id="refresh">새로고침 ↻</button></div>
+</main>
+<script>
+"use strict";
+const API_BASE="https://stable-jaime-91primula-ba73a0ee.apps.mistral.run";
+const ETA_URL="https://raw.githubusercontent.com/91primula/tw-eta-data/main/eta_ranking.json";
+const $=id=>document.getElementById(id);
+const node=(tag,cls,value)=>{let el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=String(value);return el};
+const koreaDate=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"});
+const dateTime=new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function formattedDate(value){const d=new Date(value);return Number.isFinite(+d)?dateTime.format(d):"–"}
+function empty(id,text){$(id).replaceChildren(node("li","empty",text))}
+function row(page,title,meta,tag,tagClass,preview){
+ const li=node("li"),link=node("a","feed-row");link.href="./index.html#"+page;link.target="_top";link.dataset.homePage=page;
+ const content=node("div","entry-main");
+ content.append(node("span","entry-title",title),node("span","entry-meta",meta));
+ if(preview)content.append(node("span","entry-preview",preview));
+ link.append(content);if(tag)link.append(node("span","entry-tag "+(tagClass||""),tag));
+ li.append(link);return li;
+}
+function postsForHome(posts){
+ const sorted=posts.filter(p=>p&&typeof p.title==="string").slice().sort((a,b)=>(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0));
+ return {notices:sorted.filter(p=>p.notice===true).slice(0,5),reports:sorted.filter(p=>p.notice!==true).slice(0,5)};
+}
+function renderReports(posts){
+ const groups=postsForHome(posts);
+ if(!groups.notices.length)empty("noticeList","등록된 공지사항이 없습니다.");
+ else $("noticeList").replaceChildren(...groups.notices.map(p=>row("ERROR_REPORT.html",p.title,formattedDate(p.createdAt),"공지","pin",String(p.body||"").replace(/\s+/g," ").slice(0,100))));
+ if(!groups.reports.length)empty("reportList","등록된 일반 게시글이 없습니다.");
+ else $("reportList").replaceChildren(...groups.reports.map(p=>{const count=Array.isArray(p.comments)?p.comments.length:0;const done=Array.isArray(p.replies)&&p.replies.length>0;return row("ERROR_REPORT.html",p.title,(p.nickname||"–")+" · "+formattedDate(p.createdAt)+" · 댓글 "+count,done?"답변 완료":"답변 대기",done?"done":"")}));
+}
+function rankSummary(data){
+ if(!Array.isArray(data.Rankings))throw Error("Invalid ranks");
+ const known=new Map(),key=v=>String(v??"").trim().normalize("NFC").toLowerCase();
+ for(const p of data.Rankings){if(!p)continue;const id=key(p.UserId);if(!id)continue;const raw=String(p.Level??"").trim(),n=raw===""?NaN:Number(raw);known.set(id,Number.isFinite(n)&&n>=0?n:null)}
+ if(Array.isArray(data.NotFound))for(const p of data.NotFound){if(typeof p!=="string")continue;const id=key(p);if(id&&!known.has(id))known.set(id,null)}
+ const levels=[...known.values()].filter(n=>n!==null);
+ return {count:known.size,avg:levels.length?(levels.reduce((a,b)=>a+b,0)/levels.length).toFixed(1):"–",max:levels.length?Math.max(...levels):"–"};
+}
+function renderEta(data){const s=rankSummary(data);$("memberCount").textContent=s.count+"명";$("avgEta").textContent=s.avg;$("maxEta").textContent=s.max;$("etaStatus").textContent=(data.OfficialHaiacanDate||data.CollectDate?"데이터 기준 "+(data.OfficialHaiacanDate||data.CollectDate)+" · ":"")+"평균은 확인된 레벨 기준";}
+function partiesForToday(parties,day){
+ return parties.filter(p=>p&&typeof p.departure==="string"&&p.departure.startsWith(day+"T")&&Array.isArray(p.names)).slice().sort((a,b)=>a.departure.localeCompare(b.departure));
+}
+function renderParties(parties){
+ const today=partiesForToday(parties,koreaDate.format(new Date()));
+ if(!today.length){empty("partyList","오늘 등록된 숙제모집이 없습니다.");return;}
+ $("partyList").replaceChildren(...today.map(p=>{const n=p.names.filter(x=>String(x??"").trim()).length;const full=n>=p.names.length;const d=new Date(p.departure+"+09:00");const past=Number.isFinite(+d)&&+d<Date.now();return row("PARTY_RECRUIT.html",p.content||"숙제모집",p.departure.slice(11,16)+" · "+n+"/"+p.names.length+"명",past?"출발 시간 지남":full?"모집 완료":"모집 중",full?"done":"")}));
+}
+async function json(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);try{const r=await fetch(url,{cache:"no-store",credentials:"omit",signal:controller.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}}
+let busy=false,lastOk={eta:false,reports:false,parties:false};
+async function refresh(){
+ if(busy)return;busy=true;$("refresh").disabled=true;
+ const jobs=[
+ ["eta",async()=>renderEta(await json(ETA_URL)),()=>{$("etaStatus").textContent=lastOk.eta?"갱신 실패 · 이전 에타 정보":"에타 정보를 불러오지 못했습니다."}],
+ ["reports",async()=>{const d=await json(API_BASE+"/reports");if(!Array.isArray(d.posts))throw Error("Invalid posts");renderReports(d.posts)},()=>{if(!lastOk.reports){empty("noticeList","공지사항을 불러오지 못했습니다.");empty("reportList","게시글을 불러오지 못했습니다.")}}],
+ ["parties",async()=>{const d=await json(API_BASE+"/parties");if(!Array.isArray(d.parties))throw Error("Invalid parties");renderParties(d.parties)},()=>{if(!lastOk.parties)empty("partyList","숙제모집을 불러오지 못했습니다.")}]
+ ];
+ const result=await Promise.all(jobs.map(async([k,run,fail])=>{try{await run();lastOk[k]=true;return true}catch{fail();return false}}));
+ $("lastRefresh").textContent=result.every(Boolean)?"갱신 "+formattedDate(Date.now()):"일부 데이터를 갱신하지 못했습니다.";
+ busy=false;$("refresh").disabled=false;
+}
+document.addEventListener("click",event=>{
+ const a=event.target.closest("[data-home-page]");if(!a||event.button!==0||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey)return;
+ if(window.parent!==window&&location.origin!=="null"){try{
+   if(window.parent.location.origin!==location.origin||!window.parent.document.getElementById("clubFrame"))return;
+   event.preventDefault();window.parent.postMessage({channel:"bbiyak-home-nav-v1",file:a.dataset.homePage},location.origin);
+ }catch{}}
+});
+$("refresh").addEventListener("click",refresh);
+refresh();setInterval(()=>{if(!document.hidden)refresh()},90000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+</script>
+</body>
+</html>
