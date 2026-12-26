@@ -21,6 +21,36 @@ header[data-bbiyak-page-title]{display:block;flex-shrink:0;padding:28px 24px 0;w
 #openStandalone{text-decoration:none;color:var(--accent);font-size:12px;white-space:nowrap;padding:5px 8px}
 #openStandalone:hover{text-decoration:underline}
 #overlayToolbar nav{flex-wrap:wrap}
+#personalSettings{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#personalSettings button{white-space:nowrap}
+.buff-settings-toolbar{justify-content:flex-end;padding:8px 0 0}
+#lootMetrics{display:flex;flex-wrap:wrap;gap:10px 18px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+#lootMetrics label{display:flex;align-items:center;gap:5px;cursor:pointer}
+#lootMetrics legend{padding:0 4px;font-size:12px;color:var(--dim)}
+#pip{margin-left:auto;white-space:nowrap}
+#lootSettingsDialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 20px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 14px 60px #0005}
+#lootSettingsDialog::backdrop{background:#0006}
+#lootSettingsDialog h2{margin:0 0 8px;font-size:19px}
+#lootSettingsDialog .loot-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+#lootSearch{flex:1;min-width:140px}
+#lootItems{max-height:min(48dvh,380px);overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+.loot-option{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere}
+.loot-option:last-child{border-bottom:0}.loot-option input{flex-shrink:0}
+.loot-option:has(input:checked){background:var(--selected)}
+#lootSelectionCount{flex:1;color:var(--dim);font-size:12px}
+#lootStatus{flex:0 0 100%;font-size:12px;color:var(--dim);margin:0}
+#lootStatus:empty{display:none}#lootStatus.err{color:var(--spend)}
+
+#buffEditor{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 14px 60px #0005}
+#buffEditor::backdrop{background:#0006}
+#buffEditForm{display:grid;gap:7px}#buffEditForm h2{margin:0 0 7px}#buffEditForm label{font-weight:700}
+#buffEditForm textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical;width:100%}
+#buffEditForm p{margin:2px 0}#buffEditError{color:var(--spend)}#buffEditError:empty{display:none}
+.buff-edit-time,.buff-edit-actions{display:flex;align-items:center;gap:8px}.buff-edit-time input{width:88px}.buff-edit-actions{justify-content:flex-end}
+#bset td:last-child{white-space:nowrap}
+#settingsStatus{font-size:12px;color:var(--dim);flex:0 0 100%;margin:0;line-height:1.4}
+#settingsStatus:empty{display:none}
+#settingsStatus.err{color:var(--spend)}
 #overlayWarning{flex:0 0 100%;margin:1px 0 2px;font-size:12px;line-height:1.55;color:var(--dim);overflow-wrap:anywhere}
 #overlayWarning strong{color:var(--spend);font-size:13px;font-weight:850}
 body.tw-overlay{scrollbar-color:var(--accent) var(--panel)}
@@ -84,7 +114,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .dow{color:var(--dim);font-size:12px;text-align:center}
 .day{min-height:104px;padding:6px 8px;text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:1px;font-size:12px;overflow:hidden;border-radius:6px}
 .day.none{color:var(--dim);background:none}.day.on{border-color:var(--ess)}.day .d{display:flex;justify-content:space-between;color:var(--dim)}.day.today .d{color:var(--text);font-weight:700}
-.day strong{color:var(--ess);font-size:18px;line-height:1.3}.day .l{display:flex;gap:4px;justify-content:space-between}.day .l i{font-style:normal;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.day .l b{font-weight:400;white-space:nowrap}
+#mstats b{color:var(--text)}.day .l{display:flex;gap:4px;justify-content:space-between}.day .l i{font-style:normal;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.day .l b{font-weight:400;white-space:nowrap}.day .l.loot-item{font-size:12px;line-height:1.4;color:var(--text)}.day .l.loot-item i{color:inherit}.day .l.loot-item b{font-size:inherit;color:inherit}
 .pad{padding:14px 16px}.pad h2,.detail h2{font-size:15px;margin:0 0 8px}.dim{color:var(--dim)}.small{font-size:13px}
 .detail{padding:12px 16px}.detail label{display:block;font-size:13px;color:var(--dim);margin-top:10px}.detail input,.detail textarea{width:100%;color:var(--text);margin-top:3px}
 textarea{font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;resize:vertical}
@@ -99,7 +129,7 @@ textarea{font:inherit;background:var(--panel);border:1px solid var(--line);borde
 .tm.soon{border-color:var(--spend)}.tm.soon b{color:var(--spend)}.tm.soon .prog i{background:var(--spend)}.tm.done{opacity:.6}
 #buffset{max-width:760px}#leads label{font-size:13px;display:flex;gap:5px;align-items:center}
 #buffset input[type=number]{width:62px;padding:2px 6px;text-align:right}
-@media(max-width:820px){#calcols{grid-template-columns:1fr}.day{min-height:78px;padding:4px}.day .l i{display:none}#calcols section+section{border-left:0}}
+@media(max-width:820px){#calcols{grid-template-columns:1fr}.day{min-height:78px;padding:4px}.day .l{flex-wrap:wrap;gap:0;justify-content:space-between}.day .l i{display:block;white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}.day .l.loot-item{gap:0;font-size:11px}.day .l.loot-item b{margin-left:auto}#calcols section+section{border-left:0}}
 /* All overlay views share the common subpage heading rail. */
 body.tw-overlay{min-height:100vh;min-height:100dvh}
 body.tw-overlay > :is(#overlayToolbar,#start,main,#overlayCredit){
@@ -135,10 +165,10 @@ body.tw-overlay #overlayCredit{
 <header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>오버레이</h1></header>
 <div id="overlayToolbar">
   <nav id="nav" hidden><button data-v="live">실시간</button><button data-v="calv">달력</button><button data-v="essv">정수</button><button data-v="buffv">버프</button></nav>
-  <div id="readControls" role="group" aria-label="로그 읽기 주기"><button type="button" data-read-seconds="60" aria-pressed="false">로그 읽기(1분)</button><button type="button" data-read-seconds="300" aria-pressed="true">로그 읽기(5분)</button><button type="button" data-read-seconds="600" aria-pressed="false">로그 읽기(10분)</button><button type="button" id="readNow" disabled>지금 읽기</button></div>
-  <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">PIP 열기</button>
+  <div id="readControls" role="group" aria-label="로그 읽기 주기"><button type="button" data-read-seconds="60" aria-pressed="false">로그 읽기(1분 간격)</button><button type="button" data-read-seconds="300" aria-pressed="true">로그 읽기(5분 간격)</button><button type="button" data-read-seconds="600" aria-pressed="false">로그 읽기(10분 간격)</button><button type="button" id="readNow" disabled>바로 읽기</button></div>
   <button id="change" hidden>폴더 변경</button>
   <div id="status" role="status"></div>
+  <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">PIP 열기</button>
   <p id="overlayWarning"><strong>경고</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분, 10분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석한 후 오버레이합니다.</p>
 </div>
 <div id="start">
@@ -166,13 +196,20 @@ body.tw-overlay #overlayCredit{
 </main>
 <main id="calv" hidden>
   <div class="sub"><button id="prev" aria-label="이전 달">‹</button><b id="ym" style="font-size:16px;min-width:104px;text-align:center"></b><button id="next" aria-label="다음 달">›</button>
-    <span id="idx" class="dim small"></span><span style="flex:1"></span><button id="exp">백업 저장</button><button id="imp">백업 불러오기</button><input id="impf" type="file" accept=".json" hidden></div>
+    <span id="idx" class="dim small"></span><span style="flex:1"></span><button id="lootSettings" type="button">득템 설정</button><button id="exp" type="button">백업(득템기록)</button><button id="imp" type="button">복구(득템기록)</button><input id="impf" type="file" accept=".json,application/json" hidden><button id="lootSave" type="button">설정 저장</button><button id="lootRestore" type="button">설정 복원</button><input id="lootSettingsFile" type="file" accept=".json,application/json" hidden><p id="lootStatus" role="status" aria-live="polite"></p></div>
   <div id="mstats" class="stats"></div>
   <div id="calcols"><div class="scroll"><div id="cal"></div></div><section class="scroll" id="detail"></section></div>
 </main>
 <main id="essv" class="scroll" hidden><div class="pad" id="essnow"></div><div class="pad"><h2 id="hh"></h2><div id="hours"></div></div>
   <div class="pad"><h2 id="eh"></h2><table style="max-width:900px"><thead><tr><th>날짜</th><th>얻은 경험치</th><th>교환한 경험치</th><th>차이</th><th>교환</th><th>정수 합계</th></tr></thead><tbody id="esst"></tbody></table></div></main>
 <main id="buffv" class="scroll" hidden>
+  <div class="sub buff-settings-toolbar"><div id="personalSettings" role="group" aria-label="개인설정">
+    <button type="button" id="savePersonalSettings" title="버프, 알림, 로그 표시 등 개인설정만 JSON으로 저장합니다">개인설정 저장</button>
+    <button type="button" id="loadPersonalSettings" title="개인설정 JSON 파일을 불러옵니다">개인설정 불러오기</button>
+    <input type="file" id="personalSettingsFile" accept=".json,application/json" hidden>
+  </div>
+  <p id="settingsStatus" role="status" aria-live="polite"></p>
+  </div>
   <div class="pad"><div class="bar" style="padding:0 0 4px"><button id="snd" class="chip">소리 알림</button><span id="leads" class="bar" style="padding:0;gap:4px 14px"></span></div>
     <div class="bar" style="padding:0 0 12px"><label class="small dim">음량 <input id="vol" type="range" min="5" max="100" style="padding:0;vertical-align:middle;width:120px"></label><button id="t1">예고음 듣기</button><button id="t2">종료음 듣기</button></div>
     <div id="timers"></div></div>
@@ -185,6 +222,29 @@ body.tw-overlay #overlayCredit{
     <p class="dim small" style="margin:0 0 8px">시간이 0이면 감지만 하고 타이머를 돌리지 않습니다. '지정 시간'은 요청한 기본값이며 '추정'은 기존 추정값입니다. 필요하면 시간을 직접 설정하세요.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>버프</th><th>시간</th><th>근거</th><th>표시</th><th>소리</th><th></th></tr></thead><tbody id="bset"></tbody></table></div></div>
 </main>
+<dialog id="lootSettingsDialog" aria-labelledby="lootSettingsTitle">
+ <h2 id="lootSettingsTitle">득템 설정</h2>
+ <p class="dim small">로그에서 획득한 아이템 중 달력에 표시할 아이템을 선택하세요. 이전에 선택한 아이템도 목록에 유지됩니다.</p>
+ <fieldset id="lootMetrics"><legend>달력 표시 항목</legend>
+  <label><input id="lootEss" type="checkbox"> 정수</label><label><input id="lootXp" type="checkbox"> 경험치</label><label><input id="lootElso" type="checkbox"> 엘소</label>
+ </fieldset>
+ <div class="loot-controls"><input id="lootSearch" type="search" placeholder="아이템 이름 검색" aria-label="아이템 검색"><label class="small"><input id="lootSelectedOnly" type="checkbox"> 선택한 아이템만</label></div>
+ <div id="lootItems"></div>
+ <div class="loot-controls"><button type="button" id="lootSelectVisible">검색 결과 전체 선택</button><button type="button" id="lootClearVisible">검색 결과 선택 해제</button></div>
+ <div class="loot-controls"><span id="lootSelectionCount" role="status"></span><button id="lootCancel" type="button">취소</button><button id="lootApply" type="button" class="main">적용</button></div>
+</dialog>
+<dialog id="buffEditor" aria-labelledby="buffEditorTitle">
+ <form id="buffEditForm">
+  <h2 id="buffEditorTitle">버프 편집</h2>
+  <label for="editBuffName">버프명</label><input id="editBuffName" required maxlength="200">
+  <label>시간</label><div class="buff-edit-time"><input id="editBuffMin" type="number" min="0" max="1440" required aria-label="분">분 <input id="editBuffSec" type="number" min="0" max="59" required aria-label="초">초</div>
+  <label for="editBuffStart">시작 문구</label><textarea id="editBuffStart" rows="5" maxlength="10000" placeholder="한 줄에 하나씩 입력"></textarea>
+  <label for="editBuffEnd">종료 문구</label><textarea id="editBuffEnd" rows="4" maxlength="10000" placeholder="비워두면 설정한 시간이 지나면 종료"></textarea>
+  <p class="dim small">여러 문구는 줄바꿈으로 구분합니다. 변경한 문구는 로그에 포함될 때 감지합니다. 시작 문구가 비어 있으면 아이템명으로 자동 감지합니다. 기존 문구를 그대로 두면 기존 감지 규칙을 유지합니다. 시간 0은 감지만 합니다.</p>
+  <p id="buffEditError" role="alert"></p>
+  <div class="buff-edit-actions"><button type="button" id="cancelBuffEdit">취소</button><button class="main" type="submit">저장</button></div>
+ </form>
+</dialog>
 <footer id="overlayCredit">제작자 : 다농</footer>
 <script>
 'use strict';
@@ -192,10 +252,20 @@ const $=id=>document.getElementById(id), ESS='경험의 정수', MAX=300, VER=2,
 const KINDS={ess:'경험의 정수',item:'아이템',use:'사용',exp:'경험치 지급',spend:'차감·삭제',etc:'기타 획득',hunt:'사냥 경험치',elso:'엘소 포인트'};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('twlog.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('twlog.'+k,JSON.stringify(v))}catch{}}};
 let on={ess:1,item:1,use:1,exp:1,spend:1,etc:1,hunt:0,elso:0,...store.get('on',{})}, hidden=new Set(store.get('hidden',[]));
-let marks=store.get('mark',{}), sel=null, tab='get', who=store.get('who',''); // who: ''=자동, '*'=모두
+let marks=store.get('mark',{}), sel=null, tab=store.get('tab','get')==='use'?'use':'get', who=store.get('who',''); // who: ''=자동, '*'=모두
 let pins=store.get('pins',['시오칸하임 코어 상자','장비 강화석']), notes=store.get('notes',{}), view=store.get('view','live');
-const pinned=n=>n===ESS||pins.includes(n);
-function star(n){const b=el('button','star','★');b.setAttribute('aria-pressed',pinned(n));b.title=b.ariaLabel='달력에 표시: '+n;b.disabled=n===ESS;
+// Preserve the old default once, then allow essence to be deselected.
+if(store.get('calendarPinsVersion',0)!==1){pins=[...new Set([ESS,...pins])];store.set('pins',pins);store.set('calendarPinsVersion',1)}
+const DEFAULT_CALENDAR_METRICS={xp:false,elso:true};
+function validateCalendarMetrics(x){
+ if(x===undefined)return {...DEFAULT_CALENDAR_METRICS};
+ if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.xp!=='boolean'||typeof x.elso!=='boolean')throw Error('달력 표시 설정이 올바르지 않습니다.');
+ return {xp:x.xp,elso:x.elso};
+}
+let calendarMetrics;
+try{calendarMetrics=validateCalendarMetrics(store.get('calendarMetrics',undefined))}catch(_){calendarMetrics={...DEFAULT_CALENDAR_METRICS}}
+const pinned=n=>pins.includes(n);
+function star(n){const b=el('button','star','★');b.setAttribute('aria-pressed',pinned(n));b.title=b.ariaLabel='달력에 표시: '+n;
   b.onclick=()=>{pins=pins.includes(n)?pins.filter(x=>x!==n):[...pins,n];store.set('pins',pins);renderAll()};return b}
 
 /* ---------- 해석 ---------- */
@@ -240,7 +310,7 @@ function parse(color,s){
 
 /* ---------- 버프 규칙 ---------- */
 // 분, 근거(1=로그 종료 문구로 확인, 0=기존 추정값). 사용자 지정 시간은 별도 표시.
-const BUFF={
+let BUFF={
   '일루미네이션 축제 음료':[120,0],
   '신속 포션':[120,0],
   '앰플':[60,0],
@@ -267,9 +337,9 @@ const BUFF={
   '냥타의 특제 쿠키':[60,0],
   '고급 스승 증표':[null,0]
 };
-const FIXED=new Set(Object.keys(BUFF).slice(0,8));
-const BUFF_ORDER=new Map(Object.keys(BUFF).map((n,i)=>[n,i]));
-const FOOD=['경험의 심장','경험의 군고구마','축제의 군고구마'], COOL='군고구마 재사용 대기';
+let FIXED=new Set(Object.keys(BUFF).slice(0,8));
+let BUFF_ORDER=new Map(Object.keys(BUFF).map((n,i)=>[n,i]));
+let FOOD=['경험의 심장','경험의 군고구마','축제의 군고구마']; const COOL='군고구마 재사용 대기';
 const LEGACY={'공격 피해량(이자벨)':'이자벨의 비법 (대미지)','정제된 라피스 레즐리 앰플':'앰플','클럽 상점 버프 Yype P':'클럽 상점 버프 Type P'};
 const canon=n=>Object.hasOwn(LEGACY,n)?LEGACY[n]:n;
 let bcfg=store.get('bcfg',{}), custom=store.get('custom',[]), manual=store.get('manual',{});
@@ -294,7 +364,7 @@ const tracked=n=>Object.hasOwn(BUFF,n)||custom.some(c=>c.n===n)||Object.hasOwn(b
 const orderBuffs=A=>A.slice().sort((a,b)=>(BUFF_ORDER.get(a.n)??999)-(BUFF_ORDER.get(b.n)??999)||a.end-b.end);
 const quoteRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const itemStart=n=>new RegExp('(?:^|\\[)'+quoteRegex(n)+'\\]\\s*아이템을\\s*사용하셨습니다');
-const START=[
+let START=[
   [/^\[일루미네이션 축제 음료\]\s*효과가\s*발동\s*됩니다/,'일루미네이션 축제 음료',true],
   [/^\[신속 포션\]\s*효과가\s*적용\s*되었습니다/,'신속 포션',true],
   [/^앰플\s*효과가\s*발동\s*되었습니다/,'앰플',true],
@@ -315,7 +385,63 @@ const START=[
   [itemStart('클럽 상점 버프 Type R-2'),'클럽 상점 버프 Type R-2',false],
   [/^공격 피해량\(일반\) \+.*경험치 획득량 \+100%/,'경험치 획득량 +100%',true]
 ];
-const END=[[/^능력치가 원래 상태로/,['비아누의 숨결']],[/^공격 피해량\(이자벨\)이 원래/,['이자벨의 비법 (대미지)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/^군고구마가 .*소화/,FOOD],[/^고속상태가 풀렸/,['질풍의 약초']],[/^공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
+let END=[[/^능력치가 원래 상태로/,['비아누의 숨결']],[/^공격 피해량\(이자벨\)이 원래/,['이자벨의 비법 (대미지)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/^군고구마가 .*소화/,FOOD],[/^고속상태가 풀렸/,['질풍의 약초']],[/^공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
+// Keep original tolerant matchers when their displayed text is unchanged.
+const originalStart=START.slice(),originalEnd=END.map(([r,n])=>[r,n.slice()]);
+const startLabels=[
+ '[일루미네이션 축제 음료] 효과가 발동됩니다.','[신속 포션] 효과가 적용 되었습니다.','앰플 효과가 발동 되었습니다.',
+ '친구들이 주는 신뢰가 힘을 주고 있다.','상태이상 [비아누의 숨결]','공격 피해량(이자벨)이 상승했습니다.',
+ '클럽 상점 버프 Type P효과가 발동 되었습니다.','[탐험포인트 - 공격 피해량 증가] 가 적용되었습니다.',
+ '경험의 심장를 사용하였습니다.',...originalStart.slice(9,15).map(x=>'['+x[1]+'] 아이템을 사용하셨습니다'),
+ '레어의 심장를 사용하였습니다.',...originalStart.slice(16,18).map(x=>'['+x[1]+'] 아이템을 사용하셨습니다'),
+ '공격 피해량(일반) +… 경험치 획득량 +100%'
+];
+const endLabels=['능력치가 원래 상태로','공격 피해량(이자벨)이 원래','경험치 획득량이 원래 상태로','군고구마가 … 소화','고속상태가 풀렸','공격 피해량(일반)이 원래'];
+const defaultProfile=Object.keys(BUFF).map(n=>({n,m:BUFF[n][0],fixed:FIXED.has(n),confirmed:!!BUFF[n][1],food:FOOD.includes(n),auto:true,aliases:[n],
+ start:originalStart.flatMap((x,i)=>x[1]===n?[{text:startLabels[i],rule:i,again:x[2]}]:[]),
+ end:originalEnd.flatMap((x,i)=>x[1].includes(n)?[{text:endLabels[i],rule:i}]:[])}));
+let buffProfile=defaultProfile;
+const safeBuffName=n=>typeof n==='string'&&n.length>0&&n.length<=200&&!['__proto__','constructor','prototype',COOL].includes(n)&&!/[\x00-\x1f\x7f]/.test(n);
+function validateBuffProfile(a){
+ const fail=()=>{throw Error('버프 목록 또는 감지 문구 형식이 올바르지 않습니다.')};
+ if(!Array.isArray(a)||a.length>1000)fail();
+ const seen=new Set(), rules=(a,labels,start)=>{
+  if(!Array.isArray(a)||a.length>40)fail();
+  return a.map(x=>{
+   if(!x||typeof x.text!=='string'||!x.text.trim()||x.text.length>500||/[\x00-\x1f\x7f]/.test(x.text))fail();
+   const out={text:x.text};
+   if(x.rule!==undefined){if(!Number.isInteger(x.rule)||labels[x.rule]!==x.text)fail();out.rule=x.rule}
+   if(start)out.again=x.again!==false;
+   return out;
+  });
+ };
+ return a.map(x=>{
+  if(!x||!safeBuffName(x.n)||seen.has(x.n)||!(x.m===null||typeof x.m==='number'&&Number.isFinite(x.m)&&x.m>=0&&x.m<=1441)||!Array.isArray(x.aliases)||x.aliases.length>50||!x.aliases.every(safeBuffName))fail();
+  seen.add(x.n);
+  return {n:x.n,m:x.m,fixed:!!x.fixed,confirmed:!!x.confirmed,food:!!x.food,auto:x.auto!==false,aliases:[...new Set(x.aliases)],start:rules(x.start,startLabels,true),end:rules(x.end,endLabels,false)};
+ });
+}
+function applyBuffProfile(a){
+ buffProfile=a;
+ BUFF=Object.fromEntries(a.map(x=>[x.n,[x.m,+x.confirmed]]));
+ FIXED=new Set(a.filter(x=>x.fixed).map(x=>x.n));BUFF_ORDER=new Map(a.map((x,i)=>[x.n,i]));FOOD=a.filter(x=>x.food).map(x=>x.n);
+ const literal=x=>({test:s=>s.includes(x.text)});
+ START=a.flatMap(x=>x.start.map(v=>[v.rule===undefined?literal(v):originalStart[v.rule][0],x.n,v.again]));
+ END=a.flatMap(x=>x.end.map(v=>[v.rule===undefined?literal(v):originalEnd[v.rule][0],[x.n]]));
+}
+function snapshotBuffProfile(){
+ const all=[...new Set([...buffProfile.map(x=>x.n),...custom.map(x=>canon(x.n)),...Object.keys(bcfg).map(canon)])].filter(safeBuffName);
+ return all.map(n=>{
+  const x=buffProfile.find(x=>x.n===n)||{n,m:null,fixed:false,confirmed:false,food:false,auto:true,aliases:[n],start:[],end:[]};
+  const ph=custom.find(c=>canon(c.n)===n)?.ph;
+  return {...x,m:durOf(n),start:ph&&!x.start.some(v=>v.text===ph)?[...x.start,{text:ph,again:true}]:x.start.slice(),end:x.end.slice()};
+ });
+}
+function logBuffName(raw){
+ const n=canon(raw);return buffProfile.find(x=>x.n===n)?.n||buffProfile.find(x=>x.aliases.includes(n))?.n||n;
+}
+const automaticBuff=n=>buffProfile.find(x=>x.n===n)?.auto!==false;
+try{const a=store.get('buffProfile',null);if(a)applyBuffProfile(validateBuffProfile(a))}catch(_){}
 function buffStart(P,n,t,by,again){
   const o=P.b[n],d=durOf(n);
   // 접속·이동 때 걸려 있는 버프 문구가 다시 찍히므로, 유지 중이면 시작 시각을 바꾸지 않음
@@ -328,15 +454,15 @@ function buffLine(P,t,s,e){
   const by=e?.by||(/^\[([^\]]+)\]님이 /.exec(s)||[])[1]||'';
   for(const[r,n,again]of START)if(r.test(s))return buffStart(P,n,t,by,again);
   for(const c of custom)if(c.ph&&s.includes(c.ph))return buffStart(P,canon(c.n),t,'',true);
+  let ended=false;for(const[r,a]of END)if(r.test(s)){ended=true;for(const n of a){P.end[n]=t;if(P.b[n]&&!P.b[n].x)P.b[n].x=t}}if(ended)return;
   if(e&&e.k==='use'){
-    const n=canon(e.name);
-    if(tracked(n)&&(/아이템을 사용하셨|^(?:경험의 심장|레어의 심장)/.test(s)))buffStart(P,n,t,e.by||'');
+    const n=logBuffName(e.name);
+    if(automaticBuff(n)&&tracked(n)&&(/아이템을 사용하셨|^(?:경험의 심장|레어의 심장)/.test(s)))buffStart(P,n,t,e.by||'');
     return;
   }
   if(m=/^\[(.+?)\]\s*효과(?:가\s*발동\s*됩니다|를\s*받았습니다)/.exec(s)){
-    const n=canon(m[1]);if(tracked(n))return buffStart(P,n,t,'',true);
+    const n=logBuffName(m[1]);if(automaticBuff(n)&&tracked(n))return buffStart(P,n,t,'',true);
   }
-  for(const[r,a]of END)if(r.test(s)){for(const n of a){P.end[n]=t;if(P.b[n]&&!P.b[n].x)P.b[n].x=t}return}
   if(m=/군고구마의 여운.*잔여 시간 : (?:(\d+)분 )?(?:(\d+)초)?/.exec(s))P.b[COOL]={t,by:'',until:t+(m[1]||0)*60+ +(m[2]||0)};
   else if(m=/^경험의 정수 자동 전환 버프가 (비?)활성화/.exec(s))P.auto={on:!m[1],t};
 }
@@ -393,6 +519,7 @@ let dir=null,sourceFile=null,copyRoot=null,copyDir=null,connected=false,setupBus
 let L=null,V=null,files=[],busy=false,fails=0,timer=0,days={},indexing=false,session=0;
 const COPY_SUBDIR="TW_ChatLog",COPY_KEY="copySetup-v1";
 const pendingRebuild=new Set();
+let settingsReparseRequested=false;
 let firstScan=true,todayFound=false;
 const savedReadSeconds=store.get('readSeconds',300);
 let readSeconds=[60,300,600].includes(savedReadSeconds)?savedReadSeconds:300,lastReadAt=0,queuedRead=false;
@@ -475,6 +602,11 @@ async function scan(){
  }
  const a=[...kept.values()].sort((x,y)=>dateOf(y.name).localeCompare(dateOf(x.name)));
  if(!a.length)throw Error('읽을 복사본이 없습니다.');
+ // Imported custom detection rules also apply to buffs that began before midnight.
+ if(settingsReparseRequested){
+   for(const h of a.slice(0,2))pendingRebuild.add(h.name);
+   settingsReparseRequested=false;
+ }
  for(const name of pendingRebuild){const date=dateOf(name);if(date)delete days[date];}
  const changed=a.map(h=>h.name).join()!==files.map(h=>h.name).join();
  const previousL=L,previousV=V,wasLatest=!V||V===L;
@@ -525,7 +657,7 @@ async function tick(force=false){
     s.textContent=`${result}${initial&&!todayFound?' · 오늘 로그 생성 대기':''}${historyOK?'':' · 지난 로그 일부 분석 실패 (다음 주기 재시도)'} · 마지막 확인 ${new Date().toLocaleTimeString('ko-KR',{hour12:false})} · 마지막 로그 ${hms(L.lastT)}`;clock();
   }catch(e){
     // 게임이 쓰는 순간과 겹치면 한두 번 실패할 수 있어 다음 차례에 다시 읽음
-    ++fails;$('status').className='err';$('status').textContent='복사 또는 읽기 실패 (지금 읽기로 재시도): '+e.message;
+    ++fails;$('status').className='err';$('status').textContent='복사 또는 읽기 실패 (바로 읽기로 재시도): '+e.message;
   }finally{busy=false;if(queuedRead){queuedRead=false;void tick(true)}}
 }
 async function begin(){
@@ -680,13 +812,14 @@ function drawWho(top){
   const A=who&&who!=='*'&&!top.includes(who)?[who,...top]:top;
   $('who').replaceChildren(new Option('자동'+(top[0]?` (${top[0]})`:''),''),...A.map(n=>new Option(n,n)),new Option('모든 사람','*'));$('who').value=who;
 }
-for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{tab=b.dataset.tab;render()};
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{tab=b.dataset.tab;store.set('tab',tab);render()};
 $('who').onchange=e=>{who=e.target.value;store.set('who',who);render()};
 function chips(){
   if(sel){const b=el('button','chip',sel+' 기록만 보는 중. 전체 보기');b.setAttribute('aria-pressed','true');b.onclick=()=>{sel=null;render()};return $('chips').replaceChildren(b)}
   $('chips').replaceChildren(...Object.entries(KINDS).map(([k,n])=>{const b=el('button','chip',n);b.setAttribute('aria-pressed',!!on[k]);b.onclick=()=>{on[k]=on[k]?0:1;store.set('on',on);render()};return b}));
 }
-$('range').onchange=render;$('q').oninput=render;
+$('range').value=store.get('range','all')==='hour'?'hour':'all';
+$('range').onchange=()=>{if($('range').value!=='mark')store.set('range',$('range').value);render()};$('q').oninput=render;
 $('mark').onclick=()=>{marks={[dayKey()]:V.seq};store.set('mark',marks);$('range').value='mark';render()};
 
 /* ---------- 달력 ---------- */
@@ -696,18 +829,19 @@ const seedOf=d=>notes[d]&&notes[d].seed?num(notes[d].seed):0;
 function initMonth(){if(!month){day=L.date||iso(new Date());month=day.slice(0,7)}}
 function shift(n){const[y,m]=month.split('-').map(Number);month=iso(new Date(y,m-1+n,1)).slice(0,7);day=null;renderAll()}
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+const lootCount=(s,n)=>n===ESS?(s.items?.[n]??s.ess??0):(Object.hasOwn(s.items||{},n)?s.items[n]:0);
 function renderCal(){
   initMonth();const[y,m]=month.split('-').map(Number);$('ym').textContent=`${y}년 ${m}월`;
   const D=monthDays(),sum=f=>D.reduce((a,s)=>a+f(s),0);
   let seed=0;for(const d in notes)if(d.startsWith(month))seed+=seedOf(d);
-  $('mstats').replaceChildren(...stat([['이달 경험의 정수',sum(s=>s.ess).toLocaleString()+'개'],['얻은 경험치',fmt(sum(s=>s.xp))],['엘소 포인트',sum(s=>s.elso).toLocaleString()],...pins.map(p=>[p,sum(s=>s.items[p]||0).toLocaleString()]),...(seed?[['시드 (직접 입력)',signed(seed)]]:[])]));
+  $('mstats').replaceChildren(...stat([...pins.map(p=>[p,sum(s=>lootCount(s,p)).toLocaleString()+'개']),...(calendarMetrics.xp?[['얻은 경험치',fmt(sum(s=>s.xp))]]:[]),...(calendarMetrics.elso?[['엘소 포인트',sum(s=>s.elso).toLocaleString()]]:[]),...(seed?[['시드 (직접 입력)',signed(seed)]]:[])]));
   const c=[...'일월화수목금토'].map(d=>el('div','dow',d));
   for(let i=new Date(y,m-1,1).getDay();i>0;i--)c.push(el('div'));
   for(let i=1;i<=new Date(y,m,0).getDate();i++){
     const d=`${month}-${p2(i)}`,s=days[d],nt=notes[d],b=el('button','day'+(s?'':' none')+(d===day?' on':'')+(d===iso(new Date())?' today':''));
     const h=el('span','d',i);if(nt&&nt.memo)h.append(el('span','','메모'));b.append(h);
-    const l=(k,v)=>{const r=el('span','l');r.append(el('i','',k),el('b','',v));b.append(r)};
-    if(s){b.append(el('strong','','정수 '+s.ess));l('경험치',fmt(s.xp).split(' ')[0]);l('엘소',s.elso.toLocaleString());for(const p of pins)if(s.items[p])l(p,s.items[p].toLocaleString())}
+    const l=(k,v,loot=false)=>{const r=el('span',loot?'l loot-item':'l');r.title=k+' '+v;r.append(el('i','',k),el('b','',v));b.append(r)};
+    if(s){for(const p of pins){const count=lootCount(s,p);if(count)l(p===ESS?'정수':p,count.toLocaleString(),true)}if(calendarMetrics.xp)l('경험치',fmt(s.xp).split(' ')[0],true);if(calendarMetrics.elso)l('엘소',s.elso.toLocaleString(),true)}
     if(seedOf(d))l('시드',signed(seedOf(d)));
     b.onclick=()=>{day=d;renderCal()};c.push(b)}
   $('cal').replaceChildren(...c);
@@ -727,17 +861,114 @@ function drawDetail(){
   const l2=el('label','','메모'),i2=el('textarea');i2.rows=2;i2.value=nt.memo||'';i2.onchange=()=>save('memo',i2.value);l2.append(i2);t.append(l1,l2);
   if(s){
     const tb=(h,rows)=>{const x=el('table'),b=el('tbody');const th=el('tr');th.append(el('th','',h),el('th','','수량'));const H=el('thead');H.append(th);b.append(...rows);x.append(H,b);return x};
-    out.push(tb('획득',[row('얻은 경험치',fmt(s.xp)),row('엘소 포인트',s.elso.toLocaleString()),...Object.entries(s.items).sort((a,b)=>pinned(b[0])-pinned(a[0])||b[1]-a[1]).map(([n,c])=>{const a=el('div','sn');a.append(star(n),el('span','',n));return row(cell(a),c.toLocaleString())})]));
+    out.push(tb('획득',[...(calendarMetrics.xp?[row('얻은 경험치',fmt(s.xp))]:[]),...(calendarMetrics.elso?[row('엘소 포인트',s.elso.toLocaleString())]:[]),...Object.entries(s.items).filter(([n])=>n!==ESS||pinned(ESS)).sort((a,b)=>pinned(b[0])-pinned(a[0])||b[1]-a[1]).map(([n,c])=>{const a=el('div','sn');a.append(star(n),el('span','',n));return row(cell(a),c.toLocaleString())})]));
     const u=Object.entries(s.use).map(([k,c])=>[...k.split('\t'),c]).filter(a=>mine(a[0],s.top)).sort((a,b)=>b[2]-a[2]);
     if(u.length)out.push(tb('사용',u.map(a=>row(a[1],a[2].toLocaleString()))));
   }
   box.replaceChildren(...out);
 }
-$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({days,notes,pins,bcfg,custom})],{type:'application/json'}));a.download='TW_로그_백업.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+// Calendar acquisition criteria and record archives are deliberately separate.
+const LOOT_SETTINGS_FORMAT='bbiyak-overlay-loot-settings',LOOT_RECORD_FORMAT='bbiyak-overlay-loot-records';
+const validLootName=n=>typeof n==='string'&&n.trim().length>0&&n.length<=200&&!['__proto__','prototype','constructor'].includes(n)&&!/[\x00-\x1f\x7f]/.test(n);
+function lootMessage(message,error=false){const e=$('lootStatus');e.textContent=message;e.classList.toggle('err',error)}
+function lootNames(){
+ const a=new Set(pins.filter(validLootName));
+ for(const s of Object.values(days)){
+  for(const [n,count] of Object.entries(s.items||{}))if(count>0&&validLootName(n))a.add(n);
+  if(s.ess>0)a.add(ESS);
+ }
+ for(const P of new Set([L,V]))if(P)for(const e of P.ev||[])if((e.k==='item'||e.k==='ess')&&validLootName(e.name))a.add(e.name);
+ return [...a].sort((a,b)=>a.localeCompare(b,'ko'));
+}
+let lootDraft=null,lootMetricsDraft=null;
+function visibleLootNames(){
+ const q=$('lootSearch').value.trim().toLocaleLowerCase();
+ return lootNames().filter(n=>n!==ESS&&(!q||n.toLocaleLowerCase().includes(q))&&(!$('lootSelectedOnly').checked||lootDraft.has(n)));
+}
+function drawLootOptions(){
+ const a=visibleLootNames(),list=$('lootItems');
+ list.replaceChildren(...a.map(n=>{
+  const label=el('label','loot-option'),c=el('input');c.type='checkbox';c.checked=lootDraft.has(n);
+  c.onchange=()=>{c.checked?lootDraft.add(n):lootDraft.delete(n);if($('lootSelectedOnly').checked&&!c.checked)drawLootOptions();else updateLootSelectionCount()};
+  label.append(c,el('span','',n));return label;
+ }));
+ if(!a.length)list.append(el('div','empty','조건에 맞는 아이템이 없습니다.'));
+ $('lootSelectVisible').disabled=!a.length;$('lootClearVisible').disabled=!a.length;updateLootSelectionCount();
+}
+function updateLootSelectionCount(){$('lootSelectionCount').textContent=(lootDraft.size+Number(lootMetricsDraft.xp)+Number(lootMetricsDraft.elso))+'개 선택'}
+function applyLootPins(a,metrics=calendarMetrics){
+ calendarMetrics=validateCalendarMetrics(metrics);pins=[...new Set(a)];store.set('pins',pins);store.set('calendarPinsVersion',1);store.set('calendarMetrics',calendarMetrics);renderAll();
+}
+$('lootSettings').onclick=()=>{
+ lootDraft=new Set(pins);lootMetricsDraft={...calendarMetrics};$('lootEss').checked=lootDraft.has(ESS);$('lootXp').checked=lootMetricsDraft.xp;$('lootElso').checked=lootMetricsDraft.elso;$('lootSearch').value='';$('lootSelectedOnly').checked=false;drawLootOptions();$('lootSettingsDialog').showModal();
+};
+$('lootEss').onchange=()=>{$('lootEss').checked?lootDraft.add(ESS):lootDraft.delete(ESS);updateLootSelectionCount()};
+$('lootXp').onchange=()=>{lootMetricsDraft.xp=$('lootXp').checked;updateLootSelectionCount()};
+$('lootElso').onchange=()=>{lootMetricsDraft.elso=$('lootElso').checked;updateLootSelectionCount()};
+$('lootSearch').oninput=drawLootOptions;$('lootSelectedOnly').onchange=drawLootOptions;
+$('lootSelectVisible').onclick=()=>{for(const n of visibleLootNames())lootDraft.add(n);drawLootOptions()};
+$('lootClearVisible').onclick=()=>{for(const n of visibleLootNames())lootDraft.delete(n);drawLootOptions()};
+$('lootCancel').onclick=()=>$('lootSettingsDialog').close();
+$('lootApply').onclick=()=>{
+ applyLootPins([...lootDraft],lootMetricsDraft);$('lootSettingsDialog').close();lootMessage('득템 설정을 적용했습니다.');
+};
+function downloadLootJSON(data,filename){
+ const a=el('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
+ a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function validateLootSettings(j){
+ if(!j||j.format!==LOOT_SETTINGS_FORMAT||j.version!==1||!Array.isArray(j.pins)||j.pins.length>10000||!j.pins.every(validLootName))throw Error('올바른 득템 설정 파일이 아닙니다.');
+ return {pins:[...new Set(j.pins)],calendarMetrics:validateCalendarMetrics(j.calendarMetrics)};
+}
+$('lootSave').onclick=()=>{
+ try{downloadLootJSON({format:LOOT_SETTINGS_FORMAT,version:1,pins,calendarMetrics},'삐약_득템설정.json');lootMessage('득템 기준만 설정 파일로 저장했습니다.')}catch(e){lootMessage('설정 저장 실패: '+e.message,true)}
+};
+$('lootRestore').onclick=()=>$('lootSettingsFile').click();
+$('lootSettingsFile').onchange=async e=>{
+ const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ try{
+  if(f.size>2*1024*1024)throw Error('설정 파일이 너무 큽니다.');
+  const a=validateLootSettings(JSON.parse(await f.text()));applyLootPins(a.pins,a.calendarMetrics);lootMessage('득템 기준을 복원했습니다. 기록은 그대로 유지됩니다.');
+ }catch(err){lootMessage('설정 복원 실패: '+err.message,true)}
+};
+const recordObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const recordNumber=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+const recordDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+function validateLootRecords(j){
+ const fail=()=>{throw Error('올바른 득템 기록 백업 파일이 아닙니다.')};
+ // Accept old calendar backup files, but never import their settings.
+ if(!recordObject(j)||j.format!==undefined&&(j.format!==LOOT_RECORD_FORMAT||j.version!==1)||!recordObject(j.days)||!recordObject(j.notes))fail();
+ const D={},N={};
+ for(const [d,x] of Object.entries(j.days)){
+  if(!recordDate(d)||!recordObject(x)||x.date!==d||!['xp','cost','conv','ess','elso','size','since','lastT'].every(k=>recordNumber(x[k]))||!Number.isInteger(x.v)||!Array.isArray(x.h)||x.h.length!==24||!x.h.every(recordNumber)||!recordObject(x.items)||!recordObject(x.use)||!Array.isArray(x.top)||!x.top.every(t=>typeof t==='string')||!recordObject(x.b))fail();
+  const items={},use=Object.create(null),b={};
+  for(const [k,v] of Object.entries(x.items)){if(!validLootName(k)||!recordNumber(v))fail();items[k]=v}
+  for(const [k,v] of Object.entries(x.use)){if(!k.includes('\t')||!recordNumber(v))fail();use[k]=v}
+  for(const [k,v] of Object.entries(x.b)){if(!validLootName(k)||!recordObject(v)||!recordNumber(v.t)||typeof v.by!=='string'||['x','until'].some(f=>v[f]!==undefined&&!recordNumber(v[f])))fail();b[k]={t:v.t,by:v.by,...(v.x!==undefined?{x:v.x}:{}),...(v.until!==undefined?{until:v.until}:{}),...(v.r?{r:1}:{})}}
+  const auto=x.auto==null?null:x.auto;
+  if(auto!==null&&(!recordObject(auto)||typeof auto.on!=='boolean'||!recordNumber(auto.t)))fail();
+  D[d]={v:x.v,size:x.size,date:d,xp:x.xp,cost:x.cost,conv:x.conv,ess:x.ess,elso:x.elso,items,use,h:x.h,top:x.top,b,auto:auto===null?null:{on:auto.on,t:auto.t},since:x.since,convd:!!x.convd,lastT:x.lastT};
+ }
+ for(const [d,x] of Object.entries(j.notes)){
+  if(!recordDate(d)||!recordObject(x)||['seed','memo'].some(k=>x[k]!==undefined&&typeof x[k]!=='string'))fail();
+  N[d]={seed:x.seed||'',memo:x.memo||''};
+ }
+ return {days:D,notes:N};
+}
+$('exp').onclick=()=>{
+ try{downloadLootJSON({format:LOOT_RECORD_FORMAT,version:1,days,notes},'삐약_득템기록.json');lootMessage('득템 기록과 시드·메모를 백업했습니다.')}catch(e){lootMessage('기록 백업 실패: '+e.message,true)}
+};
 $('imp').onclick=()=>$('impf').click();
-$('impf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.days||!j.notes)throw 0;
-  days={...j.days,...days};notes={...j.notes,...notes};pins=j.pins||pins;bcfg={...j.bcfg,...bcfg};if(!custom.length)custom=j.custom||[];
-  store.set('notes',notes);store.set('pins',pins);store.set('bcfg',bcfg);store.set('custom',custom);saveDays();renderAll()}catch{alert('이 프로그램에서 저장한 백업 파일이 아닙니다.')}e.target.value=''};
+$('impf').onchange=async e=>{
+ const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ try{
+  const j=validateLootRecords(JSON.parse(await f.text()));
+  const mergedDays={...j.days,...days},mergedNotes={...j.notes,...notes};
+  await db('readwrite',s=>s.put(mergedDays,'days'));
+  days={...mergedDays,...days};notes={...mergedNotes,...notes};store.set('notes',notes);saveDays();renderAll();
+  lootMessage('득템 기록을 복구했습니다. 중복 날짜의 기존 기록과 득템 설정은 유지됩니다.');
+ }catch(err){lootMessage('기록 복구 실패: '+err.message,true)}
+};
 
 /* ---------- 정수 ---------- */
 const before=()=>{const d=new Date((L.date||iso(new Date()))+'T00:00');d.setDate(d.getDate()-1);return days[iso(d)]};
@@ -812,7 +1043,7 @@ function clock(){
   if(view==='buffv')$('timers').replaceChildren(...timerCards(A));
   if(pipW&&!pipW.closed)drawPip(A);
 }
-function dropBuff(n){const had=custom.some(c=>c.n===n&&c.ph);custom=custom.filter(c=>c.n!==n);delete manual[n];bcfg[n]={del:true};saveBuff();if(had)reparse()}
+function dropBuff(n){if(n!==COOL){applyBuffProfile(snapshotBuffProfile());store.set('buffProfile',buffProfile)}custom=custom.filter(c=>c.n!==n);delete manual[n];bcfg[n]={...cfg(n),del:true};saveBuff()}
 function saveBuff(){store.set('custom',custom);store.set('manual',manual);store.set('bcfg',bcfg);renderAll()}
 // 시작 문구가 바뀌면 오늘 로그를 처음부터 다시 읽어 이미 켜 둔 버프도 찾음
 function reparse(){const same=V===L;L=mk(L.h);if(same){V=L;resetView()}tick(true)}
@@ -837,13 +1068,50 @@ function renderBuff(){
       tm.append(a,'분 ',b,'초')}
     const go=el('button','','시작'),del=el('button','','삭제');go.disabled=!durOf(n);go.title='지금부터 타이머를 돌립니다';del.ariaLabel=n+' 삭제';
     go.onclick=()=>{manual[n]=Date.now();saveBuff()};del.onclick=()=>dropBuff(n);
-    if(n!==COOL)act.append(go,' ');act.append(del);
+    if(n!==COOL){const edit=el('button','','편집');edit.ariaLabel=n+' 편집';edit.onclick=()=>openBuffEditor(n);act.append(go,' ',edit,' ')}act.append(del);
     return row(name,tm,why,chk(n,'off','표시'),chk(n,'mute','소리'),act)}));
 }
+let editingBuff=null;
+const ruleLines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+function displayedStart(x){
+ return x.start.length?x.start.map(v=>v.text):x.auto?x.aliases.flatMap(n=>['['+n+'] 아이템을 사용하셨습니다','['+n+'] 효과가 발동됩니다','['+n+'] 효과를 받았습니다']):[];
+}
+function openBuffEditor(n){
+ const x=snapshotBuffProfile().find(x=>x.n===n);if(!x)return;
+ const seconds=Math.round((x.m||0)*60), start=displayedStart(x).join('\n'),end=x.end.map(v=>v.text).join('\n');
+ editingBuff={n,start,end};$('editBuffName').value=n;$('editBuffMin').value=Math.floor(seconds/60);$('editBuffSec').value=seconds%60;
+ $('editBuffStart').value=start;$('editBuffEnd').value=end;$('buffEditError').textContent='';$('buffEditor').showModal();
+}
+$('cancelBuffEdit').onclick=()=>$('buffEditor').close();
+$('buffEditForm').onsubmit=async e=>{
+ e.preventDefault();if(!editingBuff)return;
+ const button=e.submitter; if(button)button.disabled=true;
+ try{
+  const old=editingBuff.n,n=$('editBuffName').value.trim(),a=snapshotBuffProfile(),i=a.findIndex(x=>x.n===old);
+  if(!safeBuffName(n)||n!==canon(n)||i<0||a.some(x=>x.n===n&&x.n!==old))throw Error('사용 가능한 다른 버프명을 입력해 주세요.');
+  const x=a[i],sec=+$('editBuffMin').value*60+ +$('editBuffSec').value;
+  const starts=ruleLines($('editBuffStart').value),ends=ruleLines($('editBuffEnd').value);
+  const editedStart=starts.join('\n')!==editingBuff.start,editedEnd=ends.join('\n')!==editingBuff.end;
+  // Unchanged lines retain their original regexp, including whitespace tolerance.
+  const change=(lines,oldRules,start)=>lines.map(text=>oldRules.find(v=>v.text===text)||{text,...(start?{again:!/(아이템을\s*사용|사용하였습니다)/.test(text)}:{})});
+  a[i]={...x,n,m:sec?sec/60:null,aliases:[...new Set([...x.aliases,old,n])],auto:editedStart?!starts.length:x.auto,
+   start:editedStart?change(starts,x.start,true):x.start,end:editedEnd?change(ends,x.end,false):x.end};
+  const profile=validateBuffProfile(a);
+  while(busy||indexing||setupBusy)await new Promise(r=>setTimeout(r,100));
+  const c={...cfg(old),m:a[i].m};
+  if(n!==old){delete bcfg[old];if(Object.hasOwn(manual,old)){manual[n]=manual[old];delete manual[old]}if(Object.hasOwn(gone,old)){gone[n]=gone[old];delete gone[old];store.set('gone',gone)}}
+  bcfg[n]=c;custom=custom.filter(v=>canon(v.n)!==old&&canon(v.n)!==n);
+  applyBuffProfile(profile);store.set('buffProfile',buffProfile);
+  settingsReparseRequested=true;saveBuff();$('buffEditor').close();if(connected)tick(true);
+ }catch(err){$('buffEditError').textContent=err.message||'설정을 저장하지 못했습니다.'}
+ finally{if(button)button.disabled=false}
+};
 $('undel').onclick=()=>{for(const n in bcfg)if(bcfg[n].del)delete bcfg[n];saveBuff()};
 $('snd').onclick=()=>{snd=snd?0:1;store.set('snd',snd);renderBuff()};$('t1').onclick=()=>beep(false);$('t2').onclick=()=>beep(true);
 $('vol').oninput=e=>{vol=+e.target.value;store.set('vol',vol)};
 $('addf').onsubmit=e=>{e.preventDefault();const n=$('an').value.trim(),m=(+$('am').value||0)+(+$('as').value||0)/60,ph=$('ap').value.trim();if(!n)return;
+  if(!safeBuffName(n)||n!==canon(n)){alert('사용 가능한 버프명을 입력해 주세요.');return}
+  if(tracked(n)){openBuffEditor(n);return}
   $('am').setCustomValidity(m?'':'시간을 입력해 주세요');if(!m){$('am').reportValidity();return}
   custom=[...custom.filter(c=>c.n!==n),{n,m,ph}];bcfg[n]={m};e.target.reset();saveBuff();if(ph)reparse()};
 $('am').oninput=$('as').oninput=()=>$('am').setCustomValidity('');
@@ -993,6 +1261,98 @@ $('pip').onclick=async()=>{
  finally{pipOpening=false}
 };
 window.addEventListener('pagehide',()=>{if(pipW&&!pipW.closed)try{pipW.close()}catch(_){}});
+
+/* ---------- 개인설정 전용 저장/불러오기 ---------- */
+// No chat logs, daily summaries, notes, timestamps, or permission handles.
+const PERSONAL_FORMAT='bbiyak-overlay-personal-settings',PERSONAL_VERSION=2;
+function personalSettingsSnapshot(){
+ return {format:PERSONAL_FORMAT,version:PERSONAL_VERSION,settings:{
+  readSeconds,bcfg,custom,buffProfile:snapshotBuffProfile(),snd,leads,vol,on,hidden:[...hidden],pins,calendarPinsVersion:1,calendarMetrics,who,view,tab,
+  range:$('range').value==='hour'?'hour':'all'
+ }};
+}
+function validatePersonalSettings(data){
+ const fail=()=>{throw Error('올바른 삐약 오버레이 개인설정 파일이 아닙니다.')};
+ const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const safeName=x=>typeof x==='string'&&x.length>0&&x.length<=200&&!['__proto__','prototype','constructor'].includes(x)&&!/[\x00-\x1f\x7f]/.test(x);
+ const flag=x=>x===true||x===false||x===1||x===0;
+ const minutes=x=>x===null||typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1441;
+ const namesList=x=>{
+  if(!Array.isArray(x)||x.length>10000||!x.every(safeName))fail();
+  return [...new Set(x)];
+ };
+ if(!object(data)||data.format!==PERSONAL_FORMAT||![1,PERSONAL_VERSION].includes(data.version)||!object(data.settings))fail();
+ const x=data.settings;
+ if(![60,300,600].includes(x.readSeconds)||!flag(x.snd)||typeof x.vol!=='number'||!Number.isFinite(x.vol)||x.vol<5||x.vol>100)fail();
+ if(!Array.isArray(x.leads)||x.leads.length>5||!x.leads.every(n=>[0,10,30,60,180].includes(n)))fail();
+ if(!['live','calv','essv','buffv'].includes(x.view)||!['get','use'].includes(x.tab)||!['all','hour'].includes(x.range))fail();
+ if(typeof x.who!=='string'||x.who.length>200||/[\x00-\x1f\x7f]/.test(x.who))fail();
+ if(!object(x.on)||!Object.keys(KINDS).every(k=>Object.hasOwn(x.on,k)&&flag(x.on[k])))fail();
+ const filters=Object.fromEntries(Object.keys(KINDS).map(k=>[k,x.on[k]?1:0]));
+ if(!object(x.bcfg)||Object.keys(x.bcfg).length>10000||!Array.isArray(x.custom)||x.custom.length>10000)fail();
+ const config={};
+ for(const [raw,c] of Object.entries(x.bcfg)){
+  if(!safeName(raw)||!object(c))fail();
+  const n=canon(raw),out={};
+  if(Object.hasOwn(c,'m')){if(!minutes(c.m))fail();out.m=c.m}
+  for(const k of ['off','mute','del'])if(Object.hasOwn(c,k)){if(!flag(c[k]))fail();out[k]=!!c[k]}
+  config[n]=out;
+ }
+ const customs=new Map();
+ for(const c of x.custom){
+  if(!object(c)||!safeName(c.n)||!minutes(c.m)||c.m===null||c.m<=0||typeof c.ph!=='string'||c.ph.length>200||/[\x00-\x1f\x7f]/.test(c.ph))fail();
+  const n=canon(c.n);customs.set(n,{n,m:c.m,ph:c.ph});
+ }
+ return {readSeconds:x.readSeconds,bcfg:config,custom:[...customs.values()],buffProfile:data.version===2?validateBuffProfile(x.buffProfile):defaultProfile,snd:x.snd?1:0,leads:[...new Set(x.leads)],vol:x.vol,
+  on:filters,hidden:namesList(x.hidden),pins:x.calendarPinsVersion===1?namesList(x.pins):[...new Set([ESS,...namesList(x.pins)])],calendarPinsVersion:1,calendarMetrics:validateCalendarMetrics(x.calendarMetrics),who:x.who,view:x.view,tab:x.tab,range:x.range};
+}
+function settingsMessage(text,error=false){
+ const e=$('settingsStatus');e.textContent=text;e.classList.toggle('err',error);
+}
+function applyPersonalSettings(x){
+ const phrases=a=>JSON.stringify(a.filter(c=>c.ph).map(c=>[c.n,c.ph]).sort((a,b)=>a[0].localeCompare(b[0])));
+ const needReparse=phrases(custom)!==phrases(x.custom)||JSON.stringify(snapshotBuffProfile())!==JSON.stringify(x.buffProfile);
+ applyBuffProfile(x.buffProfile);
+ readSeconds=x.readSeconds;bcfg=x.bcfg;custom=x.custom;snd=x.snd;leads=x.leads;vol=x.vol;
+ on=x.on;hidden=new Set(x.hidden);pins=x.pins;calendarMetrics=x.calendarMetrics;who=x.who;view=x.view;tab=x.tab;
+ for(const [k,v] of Object.entries(x))store.set(k,v);
+ store.set('buffRulesRevision',2);
+ $('range').value=x.range;updateReadControls();
+ $('snd').setAttribute('aria-pressed',!!snd);$('vol').value=vol;$('leads').replaceChildren();
+ whoKey=null;resetView();
+ if(needReparse)settingsReparseRequested=true;
+ if(connected){show(view);if(needReparse)tick(true)}
+ // Also refresh a PiP which is open while the setup panel is visible.
+ if(L)clock();else if(pipW&&!pipW.closed)drawPip([]);
+}
+let importingPersonal=false;
+$('savePersonalSettings').onclick=()=>{
+ try{
+  const data=personalSettingsSnapshot();
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='삐약_오버레이_개인설정.json';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  settingsMessage('개인설정 파일을 다운로드했습니다.');
+ }catch(e){settingsMessage('개인설정 저장 실패: '+e.message,true)}
+};
+$('loadPersonalSettings').onclick=()=>{if(!importingPersonal)$('personalSettingsFile').click()};
+$('personalSettingsFile').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value='';
+ if(!file||importingPersonal)return;
+ importingPersonal=true;$('loadPersonalSettings').disabled=true;
+ try{
+  if(file.size>2*1024*1024)throw Error('개인설정 파일 크기가 너무 큽니다.');
+  const x=validatePersonalSettings(JSON.parse(await file.text()));
+  if(!confirm('파일의 개인설정으로 현재 설정을 교체할까요? 로그 기록과 폴더 권한은 그대로 유지됩니다.'))return;
+  if(busy||indexing||setupBusy){
+   settingsMessage('로그 분석이 끝나면 개인설정을 적용합니다…');
+   while(busy||indexing||setupBusy)await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  applyPersonalSettings(x);
+  settingsMessage('개인설정을 불러왔습니다. 기존 로그 기록 및 폴더 설정은 그대로입니다.');
+ }catch(err){settingsMessage('개인설정 불러오기 실패: '+(err.message||'파일을 확인해 주세요.'),true)}
+ finally{importingPersonal=false;$('loadPersonalSettings').disabled=false}
+};
 </script>
 </body>
 </html>
