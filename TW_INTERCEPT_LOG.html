@@ -127,7 +127,7 @@ textarea{font:inherit;background:var(--panel);border:1px solid var(--line);borde
 #timers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .tm{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px}.tm .n{display:flex;justify-content:space-between;gap:8px}.tm b{font-size:22px;font-variant-numeric:tabular-nums}.tm .prog{height:5px;margin:4px 0 0}.tm .prog i{background:var(--item)}
 .tm.soon{border-color:var(--spend)}.tm.soon b{color:var(--spend)}.tm.soon .prog i{background:var(--spend)}.tm.done{opacity:.6}
-#buffset{max-width:760px}#leads label{font-size:13px;display:flex;gap:5px;align-items:center}
+#buffset{max-width:760px}.buff-category{white-space:nowrap;font-weight:700;color:var(--dim)}#leads label{font-size:13px;display:flex;gap:5px;align-items:center}
 #buffset input[type=number]{width:62px;padding:2px 6px;text-align:right}
 @media(max-width:820px){#calcols{grid-template-columns:1fr}.day{min-height:78px;padding:4px}.day .l{flex-wrap:wrap;gap:0;justify-content:space-between}.day .l i{display:block;white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}.day .l.loot-item{gap:0;font-size:11px}.day .l.loot-item b{margin-left:auto}#calcols section+section{border-left:0}}
 /* All overlay views share the common subpage heading rail. */
@@ -214,13 +214,13 @@ body.tw-overlay #overlayCredit{
     <div class="bar" style="padding:0 0 12px"><label class="small dim">음량 <input id="vol" type="range" min="5" max="100" style="padding:0;vertical-align:middle;width:120px"></label><button id="t1">예고음 듣기</button><button id="t2">종료음 듣기</button></div>
     <div id="timers"></div></div>
   <div class="pad" id="buffset"><h2>버프 추가</h2>
-    <form id="addf"><div class="bar" style="padding:0"><input id="an" list="anl" placeholder="버프 이름" aria-label="버프 이름" required maxlength="40" style="flex:1;min-width:150px"><datalist id="anl"></datalist>
+    <form id="addf"><div class="bar" style="padding:0"><select id="addBuffCategory" aria-label="버프 구분"><option value="일반">일반</option><option value="경험">경험</option><option value="레어">레어</option><option value="기타" selected>기타</option></select><input id="an" list="anl" placeholder="버프 이름" aria-label="버프 이름" required maxlength="40" style="flex:1;min-width:150px"><datalist id="anl"></datalist>
       <input id="am" type="number" min="0" max="1440" placeholder="0" aria-label="분">분 <input id="as" type="number" min="0" max="59" placeholder="0" aria-label="초">초</div>
       <div class="bar" style="padding:8px 0 0"><input id="ap" placeholder="시작할 때 로그에 찍히는 문구 (선택)" aria-label="시작 문구" maxlength="80" style="flex:1;min-width:150px"><button class="main">추가</button></div></form>
     <p class="dim small" style="margin:8px 0 20px">이름이 로그의 아이템 이름과 같으면 쓸 때 자동으로 시작합니다. 아이템이 아닌 버프는 시작 문구를 적으면 그 문구가 찍힐 때 시작합니다. 둘 다 아니면 '시작'을 눌러 쓰면 됩니다.</p>
     <div class="bar" style="padding:0 0 4px"><h2 style="margin:0">버프 목록</h2><button id="undel" hidden></button></div>
     <p class="dim small" style="margin:0 0 8px">시간이 0이면 감지만 하고 타이머를 돌리지 않습니다. '지정 시간'은 요청한 기본값이며 '추정'은 기존 추정값입니다. 필요하면 시간을 직접 설정하세요.</p>
-    <div style="overflow-x:auto"><table><thead><tr><th>버프</th><th>시간</th><th>근거</th><th>표시</th><th>소리</th><th></th></tr></thead><tbody id="bset"></tbody></table></div></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>구분</th><th>버프명</th><th>시간</th><th>근거</th><th>표시</th><th>소리</th><th></th></tr></thead><tbody id="bset"></tbody></table></div></div>
 </main>
 <dialog id="lootSettingsDialog" aria-labelledby="lootSettingsTitle">
  <h2 id="lootSettingsTitle">득템 설정</h2>
@@ -236,6 +236,7 @@ body.tw-overlay #overlayCredit{
 <dialog id="buffEditor" aria-labelledby="buffEditorTitle">
  <form id="buffEditForm">
   <h2 id="buffEditorTitle">버프 편집</h2>
+  <label for="editBuffCategory">버프 구분</label><select id="editBuffCategory" required><option value="일반">일반</option><option value="경험">경험</option><option value="레어">레어</option><option value="기타" selected>기타</option></select>
   <label for="editBuffName">버프명</label><input id="editBuffName" required maxlength="200">
   <label>시간</label><div class="buff-edit-time"><input id="editBuffMin" type="number" min="0" max="1440" required aria-label="분">분 <input id="editBuffSec" type="number" min="0" max="59" required aria-label="초">초</div>
   <label for="editBuffStart">시작 문구</label><textarea id="editBuffStart" rows="5" maxlength="10000" placeholder="한 줄에 하나씩 입력"></textarea>
@@ -342,6 +343,17 @@ let BUFF_ORDER=new Map(Object.keys(BUFF).map((n,i)=>[n,i]));
 let FOOD=['경험의 심장','경험의 군고구마','축제의 군고구마']; const COOL='군고구마 재사용 대기';
 const LEGACY={'공격 피해량(이자벨)':'이자벨의 비법 (대미지)','정제된 라피스 레즐리 앰플':'앰플','클럽 상점 버프 Yype P':'클럽 상점 버프 Type P'};
 const canon=n=>Object.hasOwn(LEGACY,n)?LEGACY[n]:n;
+const BUFF_CATEGORIES=['일반','경험','레어','기타'];
+const DEFAULT_BUFF_CATEGORIES=new Map([
+ ...['일루미네이션 축제 음료','신속 포션','앰플','개-신뢰의 물약','비아누의 숨결','이자벨의 비법 (대미지)','클럽 상점 버프 Type P','공격 피해량 증가(1시간)'].map(n=>[n,'일반']),
+ ...['경험의 심장','얼리버드 경험치 부스터','최상급 에오스의 파편','전설의 군고구마','클럽 상점 버프 Type E-1','클럽 상점 버프 Type E-2','경험의 군고구마','축제의 군고구마','경험치 획득량 +100%'].map(n=>[n,'경험']),
+ ...['로토의 부적','레어의 심장','클럽 상점 버프 Type R-1','클럽 상점 버프 Type R-2'].map(n=>[n,'레어'])
+]);
+const defaultCategory=(n,aliases=[])=>[n,...aliases].map(canon).map(v=>DEFAULT_BUFF_CATEGORIES.get(v)).find(Boolean)||'기타';
+const normalizeCategory=(category,n,aliases=[])=>BUFF_CATEGORIES.includes(category)?category:defaultCategory(n,aliases);
+const categoryOf=n=>normalizeCategory(buffProfile.find(x=>x.n===n)?.category??custom.find(x=>canon(x.n)===n)?.category,n);
+const categoryRank=n=>BUFF_CATEGORIES.indexOf(categoryOf(n));
+const buffDisplayName=n=>'['+categoryOf(n)+'] '+n;
 let bcfg=store.get('bcfg',{}), custom=store.get('custom',[]), manual=store.get('manual',{});
 // 기존 개인 설정은 유지하되 이번에 명시한 8개 시간은 최초 업데이트 때 적용합니다.
 if(store.get('buffRulesRevision',0)!==2){
@@ -361,14 +373,14 @@ if(store.get('buffRulesRevision',0)!==2){
 }
 const durOf=n=>{const c=bcfg[n]&&bcfg[n].m;if(c!==undefined)return c;const u=custom.find(k=>k.n===n);return u?u.m:BUFF[n]?BUFF[n][0]:null};
 const tracked=n=>Object.hasOwn(BUFF,n)||custom.some(c=>c.n===n)||Object.hasOwn(bcfg,n);
-const orderBuffs=A=>A.slice().sort((a,b)=>(BUFF_ORDER.get(a.n)??999)-(BUFF_ORDER.get(b.n)??999)||a.end-b.end);
+const orderBuffs=A=>A.slice().sort((a,b)=>categoryRank(a.n)-categoryRank(b.n)||(BUFF_ORDER.get(a.n)??999)-(BUFF_ORDER.get(b.n)??999)||a.end-b.end);
 const quoteRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // 버프 시작·종료 문구는 시스템 메시지의 어느 위치에 있어도 감지합니다.
 const itemStart=n=>new RegExp(''+quoteRegex(n)+'\\]\\s*아이템을\\s*사용하셨습니다');
 let START=[
   [/\[일루미네이션 축제 음료\]\s*효과가\s*발동\s*됩니다/,'일루미네이션 축제 음료',true],
   [/\[신속 포션\]\s*효과가\s*적용\s*되었습니다/,'신속 포션',true],
-  [/앰플\s*효과가\s*발동\s*되었습니다/,'앰플',true],
+  [itemStart('앰플'),'앰플',false],
   [/친구들이 주는 신뢰가 힘을 주고 있다/,'개-신뢰의 물약',true],
   [/상태이상 \[비아누의 숨결\]/,'비아누의 숨결',true],
   [/공격 피해량\(이자벨\)이 상승했습니다/,'이자벨의 비법 (대미지)',true],
@@ -390,7 +402,7 @@ let END=[[/능력치가 원래 상태로/,['비아누의 숨결']],[/공격 피�
 // Keep original tolerant matchers when their displayed text is unchanged.
 const originalStart=START.slice(),originalEnd=END.map(([r,n])=>[r,n.slice()]);
 const startLabels=[
- '[일루미네이션 축제 음료] 효과가 발동됩니다.','[신속 포션] 효과가 적용 되었습니다.','앰플 효과가 발동 되었습니다.',
+ '[일루미네이션 축제 음료] 효과가 발동됩니다.','[신속 포션] 효과가 적용 되었습니다.','앰플] 아이템을 사용하셨습니다',
  '친구들이 주는 신뢰가 힘을 주고 있다.','상태이상 [비아누의 숨결]','공격 피해량(이자벨)이 상승했습니다.',
  '클럽 상점 버프 Type P효과가 발동 되었습니다.','[탐험포인트 - 공격 피해량 증가] 가 적용되었습니다.',
  '경험의 심장를 사용하였습니다.',...originalStart.slice(9,15).map(x=>'['+x[1]+'] 아이템을 사용하셨습니다'),
@@ -398,7 +410,7 @@ const startLabels=[
  '공격 피해량(일반) +… 경험치 획득량 +100%'
 ];
 const endLabels=['능력치가 원래 상태로','공격 피해량(이자벨)이 원래','경험치 획득량이 원래 상태로','군고구마가 … 소화','고속상태가 풀렸','공격 피해량(일반)이 원래'];
-const defaultProfile=Object.keys(BUFF).map(n=>({n,m:BUFF[n][0],fixed:FIXED.has(n),confirmed:!!BUFF[n][1],food:FOOD.includes(n),auto:true,aliases:[n],
+const defaultProfile=Object.keys(BUFF).map(n=>({n,category:defaultCategory(n),m:BUFF[n][0],fixed:FIXED.has(n),confirmed:!!BUFF[n][1],food:FOOD.includes(n),auto:true,aliases:[n],
  start:originalStart.flatMap((x,i)=>x[1]===n?[{text:startLabels[i],rule:i,again:x[2]}]:[]),
  end:originalEnd.flatMap((x,i)=>x[1].includes(n)?[{text:endLabels[i],rule:i}]:[])}));
 let buffProfile=defaultProfile;
@@ -406,20 +418,21 @@ const safeBuffName=n=>typeof n==='string'&&n.length>0&&n.length<=200&&!['__proto
 function validateBuffProfile(a){
  const fail=()=>{throw Error('버프 목록 또는 감지 문구 형식이 올바르지 않습니다.')};
  if(!Array.isArray(a)||a.length>1000)fail();
- const seen=new Set(), rules=(a,labels,start)=>{
+ const seen=new Set(), rules=(a,labels,start,amp=false)=>{
   if(!Array.isArray(a)||a.length>40)fail();
   return a.map(x=>{
    if(!x||typeof x.text!=='string'||!x.text.trim()||x.text.length>500||/[\x00-\x1f\x7f]/.test(x.text))fail();
+   if(start&&(x.rule===2&&x.text==='앰플 효과가 발동 되었습니다.'||amp&&x.rule===undefined&&x.text==='앰플 효과가 발동 되었습니다.'))return {text:startLabels[2],rule:2,again:false};
    const out={text:x.text};
    if(x.rule!==undefined){if(!Number.isInteger(x.rule)||labels[x.rule]!==x.text)fail();out.rule=x.rule}
-   if(start)out.again=x.again!==false;
+   if(start)out.again=x.rule===2?false:x.again!==false;
    return out;
   });
  };
  return a.map(x=>{
   if(!x||!safeBuffName(x.n)||seen.has(x.n)||!(x.m===null||typeof x.m==='number'&&Number.isFinite(x.m)&&x.m>=0&&x.m<=1441)||!Array.isArray(x.aliases)||x.aliases.length>50||!x.aliases.every(safeBuffName))fail();
   seen.add(x.n);
-  return {n:x.n,m:x.m,fixed:!!x.fixed,confirmed:!!x.confirmed,food:!!x.food,auto:x.auto!==false,aliases:[...new Set(x.aliases)],start:rules(x.start,startLabels,true),end:rules(x.end,endLabels,false)};
+  return {n:x.n,category:normalizeCategory(x.category,x.n,x.aliases),m:x.m,fixed:!!x.fixed,confirmed:!!x.confirmed,food:!!x.food,auto:x.auto!==false,aliases:[...new Set(x.aliases)],start:rules(x.start,startLabels,true,[x.n,...x.aliases].some(n=>canon(n)==='앰플')),end:rules(x.end,endLabels,false)};
  });
 }
 function applyBuffProfile(a){
@@ -435,7 +448,7 @@ function snapshotBuffProfile(){
  return all.map(n=>{
   const x=buffProfile.find(x=>x.n===n)||{n,m:null,fixed:false,confirmed:false,food:false,auto:true,aliases:[n],start:[],end:[]};
   const ph=custom.find(c=>canon(c.n)===n)?.ph;
-  return {...x,m:durOf(n),start:ph&&!x.start.some(v=>v.text===ph)?[...x.start,{text:ph,again:true}]:x.start.slice(),end:x.end.slice()};
+  return {...x,category:categoryOf(n),m:durOf(n),start:ph&&!x.start.some(v=>v.text===ph)?[...x.start,{text:ph,again:true}]:x.start.slice(),end:x.end.slice()};
  });
 }
 function logBuffName(raw){
@@ -1045,7 +1058,7 @@ addEventListener('pointerdown',()=>{try{ctx=ctx||new AudioContext();ctx.resume()
 function timerCards(A){
   const now=Date.now();if(!A.length)return[el('div','dim','지금 돌아가는 버프가 없습니다. 게임에서 버프를 쓰면 자동으로 나타납니다.')];
   return orderBuffs(A).map(b=>{const r=b.end-now,c=el('div','tm'+(r<=0?' done':r<=60000?' soon':'')),h=el('div','n'),p=el('div','prog'),i=el('i');
-    const x=el('button','','끄기');x.style.padding='0 8px';x.ariaLabel=b.n+' 타이머 끄기';x.onclick=()=>{gone[b.n]=b.st;store.set('gone',gone);renderAll()};h.append(el('span','',b.n),x);
+    const x=el('button','','끄기');x.style.padding='0 8px';x.ariaLabel=b.n+' 타이머 끄기';x.onclick=()=>{gone[b.n]=b.st;store.set('gone',gone);renderAll()};h.append(el('span','',buffDisplayName(b.n)),x);
     i.style.width=Math.max(0,Math.min(100,r/(b.end-b.st)*100))+'%';p.append(i);c.append(h,el('b','',r<=0?'끝남':left(r)),p);return c});
 }
 // 1초마다: 남은 시간 갱신과 알림
@@ -1071,7 +1084,7 @@ function renderBuff(){
     c.onchange=()=>{leads=c.checked?[...leads,s]:leads.filter(x=>x!==s);store.set('leads',leads)};l.append(c,t);return l}));
   const ae=document.activeElement;if($('bset').contains(ae)&&ae.type==='number')return;
   const top=names(L.ev),used=new Set();for(const d of Object.values(days))for(const k in d.use){const[by,n]=k.split('\t');if(mine(by,d.top))used.add(n)}
-  const all=[...new Set([...Object.keys(BUFF),...custom.map(c=>canon(c.n)),...Object.keys(bcfg).map(canon),COOL])].filter(n=>!cfg(n).del);
+  const all=[...new Set([...Object.keys(BUFF),...custom.map(c=>canon(c.n)),...Object.keys(bcfg).map(canon),COOL])].filter(n=>!cfg(n).del).sort((a,b)=>categoryRank(a)-categoryRank(b));
   $('anl').replaceChildren(...[...used].filter(n=>!all.includes(n)).map(n=>new Option(n)));
   const dead=Object.keys(bcfg).filter(n=>bcfg[n].del);$('undel').hidden=!dead.length;$('undel').textContent=`지운 버프 되돌리기 (${dead.length})`;$('undel').title=dead.join(', ');
   const chk=(n,key,label)=>{const c=el('input');c.type='checkbox';c.checked=!cfg(n)[key];c.ariaLabel=`${n} ${label}`;c.onchange=()=>{bcfg[n]={...cfg(n),[key]:!c.checked};saveBuff()};return cell(c)};
@@ -1087,7 +1100,7 @@ function renderBuff(){
     const go=el('button','','시작'),del=el('button','','삭제');go.disabled=!durOf(n);go.title='지금부터 타이머를 돌립니다';del.ariaLabel=n+' 삭제';
     go.onclick=()=>{manual[n]=Date.now();saveBuff()};del.onclick=()=>dropBuff(n);
     if(n!==COOL){const edit=el('button','','편집');edit.ariaLabel=n+' 편집';edit.onclick=()=>openBuffEditor(n);act.append(go,' ',edit,' ')}act.append(del);
-    return row(name,tm,why,chk(n,'off','표시'),chk(n,'mute','소리'),act)}));
+    return row(el('td','buff-category',categoryOf(n)),name,tm,why,chk(n,'off','표시'),chk(n,'mute','소리'),act)}));
 }
 let editingBuff=null;
 const ruleLines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -1097,7 +1110,7 @@ function displayedStart(x){
 function openBuffEditor(n){
  const x=snapshotBuffProfile().find(x=>x.n===n);if(!x)return;
  const seconds=Math.round((x.m||0)*60), start=displayedStart(x).join('\n'),end=x.end.map(v=>v.text).join('\n');
- editingBuff={n,start,end};$('editBuffName').value=n;$('editBuffMin').value=Math.floor(seconds/60);$('editBuffSec').value=seconds%60;
+ editingBuff={n,start,end};$('editBuffCategory').value=x.category;$('editBuffName').value=n;$('editBuffMin').value=Math.floor(seconds/60);$('editBuffSec').value=seconds%60;
  $('editBuffStart').value=start;$('editBuffEnd').value=end;$('buffEditError').textContent='';$('buffEditor').showModal();
 }
 $('cancelBuffEdit').onclick=()=>$('buffEditor').close();
@@ -1112,7 +1125,7 @@ $('buffEditForm').onsubmit=async e=>{
   const editedStart=starts.join('\n')!==editingBuff.start,editedEnd=ends.join('\n')!==editingBuff.end;
   // Unchanged lines retain their original regexp, including whitespace tolerance.
   const change=(lines,oldRules,start)=>lines.map(text=>oldRules.find(v=>v.text===text)||{text,...(start?{again:!/(아이템을\s*사용|사용하였습니다)/.test(text)}:{})});
-  a[i]={...x,n,m:sec?sec/60:null,aliases:[...new Set([...x.aliases,old,n])],auto:editedStart?!starts.length:x.auto,
+  a[i]={...x,n,category:normalizeCategory($('editBuffCategory').value,n),m:sec?sec/60:null,aliases:[...new Set([...x.aliases,old,n])],auto:editedStart?!starts.length:x.auto,
    start:editedStart?change(starts,x.start,true):x.start,end:editedEnd?change(ends,x.end,false):x.end};
   const profile=validateBuffProfile(a);
   while(busy||indexing||setupBusy)await new Promise(r=>setTimeout(r,100));
@@ -1131,12 +1144,46 @@ $('addf').onsubmit=e=>{e.preventDefault();const n=$('an').value.trim(),m=(+$('am
   if(!safeBuffName(n)||n!==canon(n)){alert('사용 가능한 버프명을 입력해 주세요.');return}
   if(tracked(n)){openBuffEditor(n);return}
   $('am').setCustomValidity(m?'':'시간을 입력해 주세요');if(!m){$('am').reportValidity();return}
-  custom=[...custom.filter(c=>c.n!==n),{n,m,ph}];bcfg[n]={m};e.target.reset();saveBuff();if(ph)reparse()};
+  custom=[...custom.filter(c=>c.n!==n),{n,m,ph,category:normalizeCategory($('addBuffCategory').value,n)}];bcfg[n]={m};e.target.reset();saveBuff();if(ph)reparse()};
 $('am').oninput=$('as').oninput=()=>$('am').setCustomValidity('');
 
 /* ---------- 버프 전용 작은 창 (Document Picture-in-Picture, 팝업 대체) ---------- */
 let pipW=null,pipOpening=false,pipNativeFailed=false;
-const PIP_WIDTH=250,PIP_MAX_HEIGHT=420,PIP_BASE_ROWS=13,PIP_ROW_HEIGHT=22,PIP_CONTROL_SPACE=26;
+const PIP_WIDTH=200,PIP_MAX_HEIGHT=720,PIP_ROW_HEIGHT=22,PIP_CONTROL_SPACE=54;
+const PIP_FIXED_GROUPS={
+ '일반':['신속 포션','앰플','개-신뢰의 물약','비아누의 숨결','이자벨의 비법 (대미지)','클럽 상점 버프 Type P','공격 피해량 증가(1시간)'],
+ '경험':['경험의 심장','얼리버드 경험치 부스터','최상급 에오스의 파편','전설의 군고구마','클럽 상점 버프 Type E-1','클럽 상점 버프 Type E-2'],
+ '레어':['레어의 심장','로토의 부적','클럽 상점 버프 Type R-1','클럽 상점 버프 Type R-2']
+};
+function normalizePipGroups(a){
+ const selected=BUFF_CATEGORIES.filter(c=>Array.isArray(a)&&a.includes(c));
+ return selected.length?selected:BUFF_CATEGORIES.slice();
+}
+let pipGroups=normalizePipGroups(store.get('pipGroups',null));
+function togglePipGroup(group){
+ if(group==='전체')pipGroups=BUFF_CATEGORIES.slice();
+ else if(pipGroups.length===BUFF_CATEGORIES.length)pipGroups=[group];
+ else pipGroups=normalizePipGroups(pipGroups.includes(group)?pipGroups.filter(c=>c!==group):[...pipGroups,group]);
+ store.set('pipGroups',pipGroups);
+}
+function pipLayout(A,now=Date.now()){
+ const running=orderBuffs(A.filter(b=>b.end>now&&visible(b.n)));
+ const byName=new Map(running.map(b=>[b.n,b])),fixedNames=new Set(),groups=[];
+ for(const [group,names] of Object.entries(PIP_FIXED_GROUPS)){
+  const rows=names.map(n=>logBuffName(n)).filter(n=>{if(fixedNames.has(n))return false;fixedNames.add(n);return true})
+    .map(n=>({n,b:byName.get(n)||null}));
+  if(pipGroups.includes(group))groups.push({group,rows});
+ }
+ const extra=running.filter(b=>!fixedNames.has(b.n)&&pipGroups.includes(categoryOf(b.n))).map(b=>({n:b.n,b}));
+ if(extra.length)groups.push({group:'추가 버프',rows:extra,extra:true});
+ return groups;
+}
+function syncPipFilters(w){
+ for(const b of w.document.querySelectorAll('#pipFilters button')){
+  const key=b.dataset.group;
+  b.setAttribute('aria-pressed',String(key==='전체'?pipGroups.length===BUFF_CATEGORIES.length:pipGroups.includes(key)));
+ }
+}
 function setPipButton(open){
  const b=$('pip');b.textContent=open?'PIP 닫기':'PIP 열기';b.setAttribute('aria-pressed',String(open));
 }
@@ -1146,42 +1193,55 @@ function pipHost(){
 }
 const PIP_STYLE=`
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;color:var(--text,#eee);background:var(--bg,#15171c);font:11px/1.3 system-ui,"Malgun Gothic",sans-serif}
-body{padding:3px;display:flex;flex-direction:column;gap:2px;overflow:hidden;scrollbar-color:var(--accent,#9aa1ae) var(--panel,#1d2027)}
+html,body{margin:0;height:100%;color:var(--text,#eee);background:var(--bg,#15171c);font:10px/1.3 system-ui,"Malgun Gothic",sans-serif}
+body{padding:2px;display:flex;flex-direction:column;gap:2px;overflow:hidden;scrollbar-color:var(--accent,#9aa1ae) var(--panel,#1d2027)}
 [hidden]{display:none!important}
-#buff-only{display:grid;gap:1px;align-content:start;flex:0 1 auto;min-height:0;overflow:auto}
+#buff-only{display:grid;gap:3px;align-content:start;flex:0 1 auto;min-height:0;overflow:auto}
+#pipFilters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;flex:none}
+#pipFilters button{min-width:0;padding:3px 1px;white-space:nowrap;font:700 10px/1.2 system-ui,sans-serif;border:1px solid var(--line,#444);border-radius:3px;color:var(--text,#eee);background:var(--panel,#222);cursor:pointer}
+#pipFilters button[aria-pressed=true]{border-color:var(--accent,#999);background:var(--accent,#777);color:var(--bg,#15171c)}
+.pip-group{display:grid;align-content:start;gap:1px;min-width:0;border:1px solid var(--line,#444);border-radius:4px;padding:1px}
+.pip-group-title{font-size:10px;line-height:14px;margin:0 2px 1px;font-weight:750;color:var(--text,#eee)}
+.buff-entry.inactive{opacity:.20;--buff-color:var(--text,#eee)}
+.buff-entry.inactive .buff-dot{background:transparent;border:1px solid currentColor}
+.buff-entry.inactive .pip-dismiss{visibility:hidden;pointer-events:none}
 :root{--pip-green:#8be0a0;--pip-yellow:#f6db68;--pip-orange:#ffae64;--pip-red:#ff8585}
 :root[data-pip-light="true"]{--pip-green:#236d40;--pip-yellow:#806300;--pip-orange:#a14400;--pip-red:#b52535}
-.buff-entry{--buff-color:var(--pip-green);padding:2px 4px;background:var(--panel,#222);border-radius:3px;min-width:0;color:var(--buff-color)}
+.buff-entry{--buff-color:var(--pip-green);padding:2px 2px;background:var(--panel,#222);border-radius:3px;min-width:0;color:var(--buff-color)}
 .buff-entry.warning{--buff-color:var(--pip-yellow)}
 .buff-entry.soon{--buff-color:var(--pip-orange)}
 .buff-entry.urgent,.buff-entry.critical{--buff-color:var(--pip-red)}
-.buff-line{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:17px}
-.buff-name{display:flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;font-weight:600;color:inherit}
-.buff-label{min-width:0}
-.buff-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:currentColor}
-.buff-time{white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums;font-weight:750;color:inherit;margin-left:auto;flex:none}
-.pip-dismiss{flex:none;white-space:nowrap;font:600 10px/1.2 system-ui,sans-serif;padding:1px 4px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:3px;cursor:pointer}
+.buff-line{display:flex;align-items:center;justify-content:space-between;gap:2px;min-height:17px}
+.buff-name{display:flex;align-items:center;gap:2px;min-width:0;overflow-wrap:anywhere;font-weight:600;color:inherit}
+.buff-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buff-kind{flex:none;font-size:9px;font-weight:600;opacity:.85;white-space:nowrap}
+.buff-dot{flex:0 0 5px;width:5px;height:5px;border-radius:50%;background:currentColor}
+.buff-time{white-space:nowrap;font-size:10px;font-variant-numeric:tabular-nums;font-weight:750;color:inherit;margin-left:auto;flex:none}
+.pip-dismiss{flex:none;white-space:nowrap;font:600 9px/1.2 system-ui,sans-serif;padding:1px 2px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:3px;cursor:pointer}
 .pip-dismiss:hover,.pip-dismiss:focus-visible{background:var(--line,#444)}
 .pip-ess-warning .pip-dismiss{margin-left:2px}
 .buff-entry.critical .buff-line{animation:pip-alert-pulse .8s ease-in-out infinite}
 @keyframes pip-alert-pulse{0%,100%{opacity:1}50%{opacity:.38}}
 @media(prefers-reduced-motion:reduce){.buff-entry.critical .buff-line{animation:none}}
-.pip-ess-warning{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:3px;min-height:21px;padding:3px 4px;color:var(--pip-red);background:var(--panel,#222);background:color-mix(in srgb,var(--pip-red) 12%,var(--panel,#222));border:1px solid var(--pip-red);border-radius:3px;font-weight:800}
-.pip-ess-amount{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+.pip-ess-warning{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:2px;min-height:21px;padding:3px 2px;color:var(--pip-red);background:var(--panel,#222);background:color-mix(in srgb,var(--pip-red) 12%,var(--panel,#222));border:1px solid var(--pip-red);border-radius:3px;font-weight:800}
+.pip-ess-amount{margin-left:auto;font-size:10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
 .buff-empty{color:var(--dim,#9aa1ae);padding:3px;text-align:center}
 #pipFit{flex:none;display:block;width:100%;font:600 10px/1.2 system-ui,sans-serif;padding:2px 4px;margin:auto 0 0;color:var(--text,#eee);background:var(--panel,#222);border:1px solid var(--line,#444);border-radius:3px;cursor:pointer}
 `;
-// Opening size is independent of the number of active buffs. Only the explicit
-// Fit control requests a resize; adding, expiring or dismissing a buff does not.
-function initialPipHeight(){return Math.min(PIP_MAX_HEIGHT,PIP_BASE_ROWS*PIP_ROW_HEIGHT+PIP_CONTROL_SPACE)}
+// Opening size is based on the selected fixed rows. Only filter clicks and
+// the Fit control request a resize; timer changes do not resize the window.
+function initialPipHeight(){
+ const groups=pipLayout(L?active():[]);
+ const rows=groups.reduce((sum,g)=>sum+g.rows.length,0);
+ return Math.min(PIP_MAX_HEIGHT,Math.max(88,PIP_CONTROL_SPACE+rows*PIP_ROW_HEIGHT+groups.length*22+(pipEssWarning()?24:0)+(!L?20:0)));
+}
 function desiredPipHeight(w){
- const d=w.document,list=d.getElementById('buff-only'),fit=d.getElementById('pipFit');
+ const d=w.document,list=d.getElementById('buff-only'),fit=d.getElementById('pipFit'),filters=d.getElementById('pipFilters');
  if(!list)return initialPipHeight();
- const limit=Math.max(45,Math.min(PIP_MAX_HEIGHT,(w.screen?.availHeight||900)-100));
+ const limit=Math.max(88,Math.min(PIP_MAX_HEIGHT,(w.screen?.availHeight||900)-100));
  const content=Math.max(list.scrollHeight||0,list.getBoundingClientRect().height);
- const controls=(fit?.getBoundingClientRect().height||18)+8;
- return Math.min(limit,Math.max(45,Math.ceil(content+controls)));
+ const controls=(fit?.getBoundingClientRect().height||18)+(filters?.getBoundingClientRect().height||22)+10;
+ return Math.min(limit,Math.max(88,Math.ceil(content+controls)));
 }
 function fitFromClick(w){
  if(!w||w.closed)return;
@@ -1193,9 +1253,14 @@ function setupPip(w,native){
  d.title='삐약 · 버프 상태';
  d.documentElement.lang='ko';
  const style=d.createElement('style');style.textContent=PIP_STYLE;d.head.replaceChildren(style);
+ const filters=d.createElement('div');filters.id='pipFilters';filters.setAttribute('role','group');filters.setAttribute('aria-label','버프 구분 필터');
+ for(const group of ['전체',...BUFF_CATEGORIES]){
+  const b=d.createElement('button');b.type='button';b.dataset.group=group;b.textContent=group;
+  b.addEventListener('click',()=>{togglePipGroup(group);drawPip(L?active():[]);fitFromClick(w)});filters.append(b);
+ }
  const list=d.createElement('div');list.id='buff-only';
  const fit=d.createElement('button');fit.id='pipFit';fit.type='button';fit.hidden=false;fit.textContent='↕ 크기 맞춤';fit.title='버프 수에 맞게 작은 창 크기 조절';
- d.body.replaceChildren(list,fit);
+ d.body.replaceChildren(filters,list,fit);
  pipW=w;
  fit.addEventListener('click',()=>fitFromClick(w));
  w.addEventListener('pagehide',()=>{if(pipW===w){pipW=null;setPipButton(false)}},{once:true});
@@ -1219,12 +1284,14 @@ function drawPip(A){
   pr.dataset.pipLight=String(root.colorScheme==='light');
   const d=w.document,list=d.getElementById('buff-only');if(!list)return;
   const now=Date.now(),node=(tag,cls,txt)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-  const running=orderBuffs(A.filter(b=>b.end>now)),warning=pipEssWarning(),entries=[];
-  const signature=JSON.stringify([warning?essIncidentKey():'',running.map(b=>[b.n,b.st]),!!L]);
+  syncPipFilters(w);
+  const groups=pipLayout(A,now),warning=pipEssWarning(),entries=[];
+  const signature=JSON.stringify([pipGroups,warning?essIncidentKey():'',groups.map(g=>[g.group,g.rows.map(r=>[r.n,r.b?.st??null,r.b?categoryOf(r.n):null])]),!!L]);
   if(list.dataset.signature===signature){
    const amount=list.querySelector('.pip-ess-amount');if(amount&&warning)amount.textContent=fmt(warning.since);
    const cards=list.querySelectorAll('.buff-entry');
-   running.forEach((b,i)=>{const c=cards[i];if(c){c.className='buff-entry '+pipTimeClass(b.end-now);c.querySelector('.buff-time').textContent=left(b.end-now)}});
+   const rows=groups.flatMap(g=>g.rows);
+   rows.forEach((r,i)=>{const c=cards[i];if(c&&r.b){c.className='buff-entry '+pipTimeClass(r.b.end-now);c.querySelector('.buff-time').textContent=left(r.b.end-now)}});
    return;
   }
   list.dataset.signature=signature;
@@ -1236,14 +1303,23 @@ function drawPip(A){
    box.append(node('span','pip-ess-label','⚠ 정수 미교환'),node('span','pip-ess-amount',fmt(warning.since)),dismiss('정수 미교환',()=>{pipEssDismissed=essIncidentKey();store.set('pipEssDismissed',pipEssDismissed)}));
    entries.push(box);
   }
-  if(!running.length&&!warning){list.replaceChildren(node('div','buff-empty',L?'작동 중인 버프 없음':'로그 폴더 선택 필요'));return}
-  entries.push(...running.map(b=>{
-   const remaining=b.end-now,card=node('div','buff-entry '+pipTimeClass(remaining)),line=node('div','buff-line');
-   const name=node('span','buff-name');name.title=b.n;
-   const dot=node('span','buff-dot');dot.setAttribute('aria-hidden','true');
-   name.append(dot,node('span','buff-label',b.n));
-   line.append(name,node('b','buff-time',left(remaining)),dismiss(b.n,()=>{gone[b.n]=b.st;store.set('gone',gone)}));card.append(line);return card;
-  }));
+  if(!L)entries.push(node('div','buff-empty','로그 폴더 선택 필요'));
+  if(!groups.length&&L&&!warning)entries.push(node('div','buff-empty','작동 중인 버프 없음'));
+  for(const g of groups){
+   const block=node('section','pip-group'),title=node('h2','pip-group-title',g.group);
+   block.dataset.group=g.group;block.append(title);
+   for(const r of g.rows){
+    const b=r.b,remaining=b?b.end-now:0,card=node('div','buff-entry '+(b?pipTimeClass(remaining):'inactive')),line=node('div','buff-line');
+    const name=node('span','buff-name');name.title=buffDisplayName(r.n)+(b?'':' · 비활성');
+    const dot=node('span','buff-dot');dot.setAttribute('aria-hidden','true');name.append(dot);
+    if(g.extra)name.append(node('span','buff-kind','['+categoryOf(r.n)+']'));
+    name.append(node('span','buff-label',r.n));
+    const off=b?dismiss(r.n,()=>{gone[r.n]=b.st;store.set('gone',gone)}):node('button','pip-dismiss','해제');
+    if(!b){off.disabled=true;off.tabIndex=-1;off.setAttribute('aria-hidden','true')}
+    line.append(name,node('b','buff-time',b?left(remaining):'—'),off);card.append(line);block.append(card);
+   }
+   entries.push(block);
+  }
   list.replaceChildren(...entries);
  }catch(_){pipW=null;setPipButton(false)}
 }
@@ -1267,10 +1343,10 @@ window.addEventListener('pagehide',()=>{if(pipW&&!pipW.closed)try{pipW.close()}c
 
 /* ---------- 개인설정 전용 저장/불러오기 ---------- */
 // No chat logs, daily summaries, notes, timestamps, or permission handles.
-const PERSONAL_FORMAT='bbiyak-overlay-personal-settings',PERSONAL_VERSION=2;
+const PERSONAL_FORMAT='bbiyak-overlay-personal-settings',PERSONAL_VERSION=3;
 function personalSettingsSnapshot(){
  return {format:PERSONAL_FORMAT,version:PERSONAL_VERSION,settings:{
-  readSeconds,bcfg,custom,buffProfile:snapshotBuffProfile(),snd,leads,vol,on,hidden:[...hidden],pins,calendarPinsVersion:1,calendarMetrics,who,view,tab,
+  readSeconds,bcfg,custom,buffProfile:snapshotBuffProfile(),pipGroups:pipGroups.slice(),snd,leads,vol,on,hidden:[...hidden],pins,calendarPinsVersion:1,calendarMetrics,who,view,tab,
   range:$('range').value==='hour'?'hour':'all'
  }};
 }
@@ -1284,7 +1360,7 @@ function validatePersonalSettings(data){
   if(!Array.isArray(x)||x.length>10000||!x.every(safeName))fail();
   return [...new Set(x)];
  };
- if(!object(data)||data.format!==PERSONAL_FORMAT||![1,PERSONAL_VERSION].includes(data.version)||!object(data.settings))fail();
+ if(!object(data)||data.format!==PERSONAL_FORMAT||![1,2,PERSONAL_VERSION].includes(data.version)||!object(data.settings))fail();
  const x=data.settings;
  if(![60,300,600].includes(x.readSeconds)||!flag(x.snd)||typeof x.vol!=='number'||!Number.isFinite(x.vol)||x.vol<5||x.vol>100)fail();
  if(!Array.isArray(x.leads)||x.leads.length>5||!x.leads.every(n=>[0,10,30,60,180].includes(n)))fail();
@@ -1304,9 +1380,9 @@ function validatePersonalSettings(data){
  const customs=new Map();
  for(const c of x.custom){
   if(!object(c)||!safeName(c.n)||!minutes(c.m)||c.m===null||c.m<=0||typeof c.ph!=='string'||c.ph.length>200||/[\x00-\x1f\x7f]/.test(c.ph))fail();
-  const n=canon(c.n);customs.set(n,{n,m:c.m,ph:c.ph});
+  const n=canon(c.n);customs.set(n,{n,m:c.m,ph:c.ph,category:normalizeCategory(c.category,n)});
  }
- return {readSeconds:x.readSeconds,bcfg:config,custom:[...customs.values()],buffProfile:data.version===2?validateBuffProfile(x.buffProfile):defaultProfile,snd:x.snd?1:0,leads:[...new Set(x.leads)],vol:x.vol,
+ return {readSeconds:x.readSeconds,bcfg:config,custom:[...customs.values()],buffProfile:data.version>=2?validateBuffProfile(x.buffProfile):defaultProfile,pipGroups:normalizePipGroups(x.pipGroups),snd:x.snd?1:0,leads:[...new Set(x.leads)],vol:x.vol,
   on:filters,hidden:namesList(x.hidden),pins:x.calendarPinsVersion===1?namesList(x.pins):[...new Set([ESS,...namesList(x.pins)])],calendarPinsVersion:1,calendarMetrics:validateCalendarMetrics(x.calendarMetrics),who:x.who,view:x.view,tab:x.tab,range:x.range};
 }
 function settingsMessage(text,error=false){
@@ -1316,6 +1392,7 @@ function applyPersonalSettings(x){
  const phrases=a=>JSON.stringify(a.filter(c=>c.ph).map(c=>[c.n,c.ph]).sort((a,b)=>a[0].localeCompare(b[0])));
  const needReparse=phrases(custom)!==phrases(x.custom)||JSON.stringify(snapshotBuffProfile())!==JSON.stringify(x.buffProfile);
  applyBuffProfile(x.buffProfile);
+ pipGroups=normalizePipGroups(x.pipGroups);
  readSeconds=x.readSeconds;bcfg=x.bcfg;custom=x.custom;snd=x.snd;leads=x.leads;vol=x.vol;
  on=x.on;hidden=new Set(x.hidden);pins=x.pins;calendarMetrics=x.calendarMetrics;who=x.who;view=x.view;tab=x.tab;
  for(const [k,v] of Object.entries(x))store.set(k,v);
