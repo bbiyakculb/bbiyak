@@ -316,7 +316,7 @@ let BUFF={
   '신속 포션':[120,0],
   '앰플':[60,0],
   '개-신뢰의 물약':[30,0],
-  '비아누의 숨결':[30,1],
+  '비아누의 숨결':[30,0],
   '이자벨의 비법 (대미지)':[30,1],
   '클럽 상점 버프 Type P':[30,0],
   '공격 피해량 증가(1시간)':[60,0],
@@ -398,9 +398,10 @@ let START=[
   [itemStart('클럽 상점 버프 Type R-2'),'클럽 상점 버프 Type R-2',false],
   [/공격 피해량\(일반\) \+.*경험치 획득량 \+100%/,'경험치 획득량 +100%',true]
 ];
-let END=[[/능력치가 원래 상태로/,['비아누의 숨결']],[/공격 피해량\(이자벨\)이 원래/,['이자벨의 비법 (대미지)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/군고구마가 .*소화/,FOOD],[/고속상태가 풀렸/,['질풍의 약초']],[/공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
+let END=[[/능력치가 원래 상태로/,[]],[/공격 피해량\(이자벨\)이 원래/,['이자벨의 비법 (대미지)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/군고구마가 .*소화/,FOOD],[/고속상태가 풀렸/,['질풍의 약초']],[/공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
 // Keep original tolerant matchers when their displayed text is unchanged.
 const originalStart=START.slice(),originalEnd=END.map(([r,n])=>[r,n.slice()]);
+END=END.filter(([,n])=>n.length);
 const startLabels=[
  '[일루미네이션 축제 음료] 효과가 발동됩니다.','[신속 포션] 효과가 적용 되었습니다.','앰플] 아이템을 사용하셨습니다',
  '친구들이 주는 신뢰가 힘을 주고 있다.','상태이상 [비아누의 숨결]','공격 피해량(이자벨)이 상승했습니다.',
@@ -432,7 +433,9 @@ function validateBuffProfile(a){
  return a.map(x=>{
   if(!x||!safeBuffName(x.n)||seen.has(x.n)||!(x.m===null||typeof x.m==='number'&&Number.isFinite(x.m)&&x.m>=0&&x.m<=1441)||!Array.isArray(x.aliases)||x.aliases.length>50||!x.aliases.every(safeBuffName))fail();
   seen.add(x.n);
-  return {n:x.n,category:normalizeCategory(x.category,x.n,x.aliases),m:x.m,fixed:!!x.fixed,confirmed:!!x.confirmed,food:!!x.food,auto:x.auto!==false,aliases:[...new Set(x.aliases)],start:rules(x.start,startLabels,true,[x.n,...x.aliases].some(n=>canon(n)==='앰플')),end:rules(x.end,endLabels,false)};
+  const vianu=[x.n,...x.aliases].some(n=>canon(n)==='비아누의 숨결');
+  const end=rules(x.end,endLabels,false).filter(v=>!vianu||!(v.rule===0||v.text.includes(endLabels[0])));
+  return {n:x.n,category:normalizeCategory(x.category,x.n,x.aliases),m:x.m,fixed:!!x.fixed,confirmed:vianu?false:!!x.confirmed,food:!!x.food,auto:x.auto!==false,aliases:[...new Set(x.aliases)],start:rules(x.start,startLabels,true,[x.n,...x.aliases].some(n=>canon(n)==='앰플')),end};
  });
 }
 function applyBuffProfile(a){
