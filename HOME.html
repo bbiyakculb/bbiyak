@@ -75,6 +75,10 @@ body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-pan
 .community.discord .quick-icon{color:#7585ed}
 .party-panel .entry-meta{white-space:normal;overflow-wrap:anywhere}
 .party-panel .entry-tag{font-size:11px}
+/* Recruiting status only — translucent green, readable on every seasonal theme. */
+body.bb-home .party-panel .entry-tag.recruiting{color:#93e9b2;background:rgba(46,160,93,.20);border-color:rgba(65,180,109,.45);font-weight:700}
+:root:is([data-bbiyak-theme="spring"],[data-bbiyak-theme="summer"],[data-bbiyak-theme="autumn"],[data-bbiyak-theme="winter"]) body.bb-home .party-panel .entry-tag.recruiting{color:#20643c;background:rgba(46,160,93,.18);border-color:rgba(46,160,93,.43)}
+
 @media(max-width:700px){
  body.bb-home .hero-content{background:linear-gradient(90deg,var(--home-panel-fill) 15%,var(--home-panel-fill) 48%,transparent 100%)}
  body.bb-home .hero-image::before{background:linear-gradient(90deg,var(--home-panel-fill),transparent 65%)}
@@ -249,7 +253,7 @@ function renderParties(parties){
   const n=p.names.filter(x=>String(x??"").trim()).length;const full=n>=p.names.length;
   const departure=new Date(p.departure+"+09:00");const past=+departure<=Date.now();
   const date=p.departure.slice(0,10);
-  return row("PARTY_RECRUIT.html",p.content||"숙제모집",(date===day?"오늘 · ":"")+taskDay(date)+" "+p.departure.slice(11,16)+" · "+n+"/"+p.names.length+"명",past?"종료":full?"모집 완료":"모집 중",!past&&full?"done":"",null,p.id);
+  return row("PARTY_RECRUIT.html",p.content||"숙제모집",(date===day?"오늘 · ":"")+taskDay(date)+" "+p.departure.slice(11,16)+" · "+n+"/"+p.names.length+"명",past?"종료":full?"모집 완료":"모집 중",past?"":full?"done":"recruiting",null,p.id);
  }));
 }
 async function json(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);try{const r=await fetch(url,{cache:"no-store",credentials:"omit",signal:controller.signal});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}}
