@@ -169,7 +169,7 @@ body.tw-overlay #overlayCredit{
   <button id="change" hidden>폴더 변경</button>
   <div id="status" role="status"></div>
   <button type="button" id="pip" title="버프 상태만 표시하는 작은 창을 엽니다">PIP 열기</button>
-  <p id="overlayWarning"><strong>경고</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분, 10분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석한 후 오버레이합니다.(원본 로그를 열람하지 않습니다. 용량만 비교 후 복사하여 활용합니다.)</p>
+  <p id="overlayWarning"><strong>경고</strong> 본 오버레이 사용의 책임은 개인에게 있습니다. 선택한 시간(즉시, 1분, 5분, 10분)마다 챗로그 파일을 복사하여(C:\bbiyak 폴더로) 해당 로그파일을 분석한 후 오버레이합니다.</p>
 </div>
 <div id="start">
   <h2>로그 원본 및 복사 폴더 설정</h2>
@@ -363,29 +363,30 @@ const durOf=n=>{const c=bcfg[n]&&bcfg[n].m;if(c!==undefined)return c;const u=cus
 const tracked=n=>Object.hasOwn(BUFF,n)||custom.some(c=>c.n===n)||Object.hasOwn(bcfg,n);
 const orderBuffs=A=>A.slice().sort((a,b)=>(BUFF_ORDER.get(a.n)??999)-(BUFF_ORDER.get(b.n)??999)||a.end-b.end);
 const quoteRegex=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const itemStart=n=>new RegExp('(?:^|\\[)'+quoteRegex(n)+'\\]\\s*아이템을\\s*사용하셨습니다');
+// 버프 시작·종료 문구는 시스템 메시지의 어느 위치에 있어도 감지합니다.
+const itemStart=n=>new RegExp(''+quoteRegex(n)+'\\]\\s*아이템을\\s*사용하셨습니다');
 let START=[
-  [/^\[일루미네이션 축제 음료\]\s*효과가\s*발동\s*됩니다/,'일루미네이션 축제 음료',true],
-  [/^\[신속 포션\]\s*효과가\s*적용\s*되었습니다/,'신속 포션',true],
-  [/^앰플\s*효과가\s*발동\s*되었습니다/,'앰플',true],
+  [/\[일루미네이션 축제 음료\]\s*효과가\s*발동\s*됩니다/,'일루미네이션 축제 음료',true],
+  [/\[신속 포션\]\s*효과가\s*적용\s*되었습니다/,'신속 포션',true],
+  [/앰플\s*효과가\s*발동\s*되었습니다/,'앰플',true],
   [/친구들이 주는 신뢰가 힘을 주고 있다/,'개-신뢰의 물약',true],
   [/상태이상 \[비아누의 숨결\]/,'비아누의 숨결',true],
-  [/^공격 피해량\(이자벨\)이 상승했습니다/,'이자벨의 비법 (대미지)',true],
-  [/^클럽 상점 버프 Type P\s*효과가\s*발동\s*되었습니다/,'클럽 상점 버프 Type P',true],
-  [/^\[탐험포인트 - 공격 피해량 증가\]\s*가\s*적용되었습니다/,'공격 피해량 증가(1시간)',true],
-  [/^경험의 심장[을를]\s*사용하였습니다/,'경험의 심장',false],
+  [/공격 피해량\(이자벨\)이 상승했습니다/,'이자벨의 비법 (대미지)',true],
+  [/클럽 상점 버프 Type P\s*효과가\s*발동\s*되었습니다/,'클럽 상점 버프 Type P',true],
+  [/\[탐험포인트 - 공격 피해량 증가\]\s*가\s*적용되었습니다/,'공격 피해량 증가(1시간)',true],
+  [/경험의 심장[을를]\s*사용하였습니다/,'경험의 심장',false],
   [itemStart('얼리버드 경험치 부스터'),'얼리버드 경험치 부스터',false],
   [itemStart('최상급 에오스의 파편'),'최상급 에오스의 파편',false],
   [itemStart('전설의 군고구마'),'전설의 군고구마',false],
   [itemStart('클럽 상점 버프 Type E-1'),'클럽 상점 버프 Type E-1',false],
   [itemStart('클럽 상점 버프 Type E-2'),'클럽 상점 버프 Type E-2',false],
   [itemStart('로토의 부적'),'로토의 부적',false],
-  [/^레어의 심장[을를]\s*사용하였습니다/,'레어의 심장',false],
+  [/레어의 심장[을를]\s*사용하였습니다/,'레어의 심장',false],
   [itemStart('클럽 상점 버프 Type R-1'),'클럽 상점 버프 Type R-1',false],
   [itemStart('클럽 상점 버프 Type R-2'),'클럽 상점 버프 Type R-2',false],
-  [/^공격 피해량\(일반\) \+.*경험치 획득량 \+100%/,'경험치 획득량 +100%',true]
+  [/공격 피해량\(일반\) \+.*경험치 획득량 \+100%/,'경험치 획득량 +100%',true]
 ];
-let END=[[/^능력치가 원래 상태로/,['비아누의 숨결']],[/^공격 피해량\(이자벨\)이 원래/,['이자벨의 비법 (대미지)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/^군고구마가 .*소화/,FOOD],[/^고속상태가 풀렸/,['질풍의 약초']],[/^공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
+let END=[[/능력치가 원래 상태로/,['비아누의 숨결']],[/공격 피해량\(이자벨\)이 원래/,['이자벨의 비법 (대미지)']],[/경험치 획득량이 원래 상태로/,['경험치 획득량 +100%']],[/군고구마가 .*소화/,FOOD],[/고속상태가 풀렸/,['질풍의 약초']],[/공격 피해량\(일반\)이 원래/,['괴력의 햄']]];
 // Keep original tolerant matchers when their displayed text is unchanged.
 const originalStart=START.slice(),originalEnd=END.map(([r,n])=>[r,n.slice()]);
 const startLabels=[
@@ -455,16 +456,22 @@ function buffLine(P,t,s,e){
   for(const[r,n,again]of START)if(r.test(s))return buffStart(P,n,t,by,again);
   for(const c of custom)if(c.ph&&s.includes(c.ph))return buffStart(P,canon(c.n),t,'',true);
   let ended=false;for(const[r,a]of END)if(r.test(s)){ended=true;for(const n of a){P.end[n]=t;if(P.b[n]&&!P.b[n].x)P.b[n].x=t}}if(ended)return;
+  // For general item-use messages, recognize the item phrase independently of the
+  // acquisition/use parser, which still requires the original line formats.
+  if(m=/\[([^\[\]]+)\]\s*아이템을\s*사용하셨습니다/.exec(s)){
+    const n=logBuffName(m[1]);
+    if(automaticBuff(n)&&tracked(n))return buffStart(P,n,t,by,false);
+  }
   if(e&&e.k==='use'){
     const n=logBuffName(e.name);
-    if(automaticBuff(n)&&tracked(n)&&(/아이템을 사용하셨|^(?:경험의 심장|레어의 심장)/.test(s)))buffStart(P,n,t,e.by||'');
+    if(automaticBuff(n)&&tracked(n)&&(/아이템을 사용하셨|(?:경험의 심장|레어의 심장)/.test(s)))buffStart(P,n,t,e.by||'');
     return;
   }
-  if(m=/^\[(.+?)\]\s*효과(?:가\s*발동\s*됩니다|를\s*받았습니다)/.exec(s)){
+  if(m=/\[([^\[\]]+)\]\s*효과(?:가\s*발동\s*됩니다|를\s*받았습니다)/.exec(s)){
     const n=logBuffName(m[1]);if(automaticBuff(n)&&tracked(n))return buffStart(P,n,t,'',true);
   }
   if(m=/군고구마의 여운.*잔여 시간 : (?:(\d+)분 )?(?:(\d+)초)?/.exec(s))P.b[COOL]={t,by:'',until:t+(m[1]||0)*60+ +(m[2]||0)};
-  else if(m=/^경험의 정수 자동 전환 버프가 (비?)활성화/.exec(s))P.auto={on:!m[1],t};
+  else if(m=/경험의 정수 자동 전환 버프가 (비?)활성화/.exec(s))P.auto={on:!m[1],t};
 }
 
 /* ---------- 줄 읽기 ---------- */
@@ -519,7 +526,7 @@ let dir=null,sourceFile=null,copyRoot=null,copyDir=null,connected=false,setupBus
 let L=null,V=null,files=[],busy=false,fails=0,timer=0,days={},indexing=false,session=0;
 const COPY_SUBDIR="TW_ChatLog",COPY_KEY="copySetup-v1";
 const pendingRebuild=new Set();
-let settingsReparseRequested=false;
+let settingsReparseRequested=true; // 새 감지 조건으로 최신 및 직전 복사본 재분석
 let firstScan=true,todayFound=false;
 const savedReadSeconds=store.get('readSeconds',300);
 let readSeconds=[60,300,600].includes(savedReadSeconds)?savedReadSeconds:300,lastReadAt=0,queuedRead=false;
