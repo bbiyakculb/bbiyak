@@ -158,13 +158,35 @@ body.pattern-guide .map-row-divider:is(:hover,:focus-visible,.dragging)::before{
 }
 body.pattern-guide .map-row-divider:focus-visible{outline:1px solid var(--bbiyak-theme-accent,#d6bfff);outline-offset:-2px}
 @media(pointer:coarse){body.pattern-guide .map-row-divider{height:18px}}
+
+/* Personal Picture-in-Picture controls; no changes to shared layout. */
+body.pattern-guide #guidePipToggle,body.pattern-guide #guidePipSettings{height:24px;padding:2px 8px;font-size:12px;line-height:18px;white-space:nowrap}
+#guidePipToggle[aria-pressed="true"]{border-color:var(--bbiyak-theme-accent,#e7c680);color:var(--bbiyak-theme-accent,#e7c680)}
+#guidePipSettings[hidden]{display:none!important}
+#guidePipDialog{max-width:480px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);background:var(--bbiyak-theme-surface,#21192c);color:var(--bbiyak-theme-text,#f2edf9)}
+#guidePipDialog p{margin:4px 0 9px;font-size:12px;color:var(--bbiyak-theme-accent,#b7a9c6)}
+#guidePipDialog fieldset{border:1px solid var(--bbiyak-theme-border,#51435f);border-radius:8px;margin:8px 0;padding:8px 10px;min-width:0}
+#guidePipDialog legend{font-weight:700;padding:0 4px}
+#guidePipDialog label{display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer;font-size:13px}
+#guidePipDialog input[type=checkbox]{accent-color:var(--bbiyak-theme-accent,#e7c680);flex-shrink:0}
+#guidePipMapOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px}
+#guidePipPatternOptions{max-height:30vh;overflow:auto}
+#guidePipDialog .pip-map-actions{display:flex;gap:5px;margin-top:5px}
+#guidePipDialog .pip-map-actions button{font-size:12px;padding:4px 7px}
+#guidePipStatus:empty{display:none}
 </style>
 <script src="bbiyak-theme.js?v=5"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=6">
-</head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><div class="personal-heading-actions"><button type="button" id="openMapLayout">지도 설정</button><button type="button" id="toggleIndexMenu" aria-pressed="false" hidden>메뉴숨기기</button><button id="admin">관리자 모드</button></div></header><div class="layout personal-layout" id="personalMapLayout"><section class="maps map-private" id="maps"></section><div id="mapSplitter" role="separator" tabindex="0" aria-label="지도 영역 너비 조절" aria-orientation="vertical" aria-controls="maps" title="드래그하여 지도 너비 조절 · 방향키 사용 가능 · 두 번 클릭하면 기본 너비"></div><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area" id="guideNotesArea"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section><div id="notesSplitter" class="map-row-divider" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="패턴 및 참고사항 높이 조절" aria-controls="guideNotesArea" title="위아래로 드래그하여 참고사항 높이 조절 · 두 번 클릭하면 기본 높이"></div></aside></div></main><dialog id="modal"></dialog><dialog id="personalMapDialog" aria-labelledby="personalMapTitle">
+</head><body class="pattern-guide"><main data-bbiyak-title-parent><header data-bbiyak-page-title><p data-bbiyak-title-label>삐약 · 테일즈위버</p><h1 data-bbiyak-title-text>쟁탈 안내</h1><small>공략 지도 및 일일 패턴 DB</small><div class="personal-heading-actions"><button type="button" id="openMapLayout">지도 설정</button><button type="button" id="guidePipToggle" aria-pressed="false">PIP 열기</button><button type="button" id="guidePipSettings" hidden>PIP 설정</button><button type="button" id="toggleIndexMenu" aria-pressed="false" hidden>메뉴숨기기</button><button id="admin">관리자 모드</button></div></header><div class="layout personal-layout" id="personalMapLayout"><section class="maps map-private" id="maps"></section><div id="mapSplitter" role="separator" tabindex="0" aria-label="지도 영역 너비 조절" aria-orientation="vertical" aria-controls="maps" title="드래그하여 지도 너비 조절 · 방향키 사용 가능 · 두 번 클릭하면 기본 너비"></div><aside class="panel"><section class="pattern-area"><div class="actions"><button id="home">초기</button><button id="new">뉴패턴</button><button id="db">패턴확인</button><button id="mapToggle" disabled>지도공개</button><button id="records">DB확인</button></div><div class="patternrefs" id="refs"></div><div id="msg"></div><div class="result" id="result"></div></section><section class="notes-area" id="guideNotesArea"><div class="notes-head"><h2>참고사항</h2><button id="saveNotes" class="primary" hidden>저장</button></div><textarea id="notes" aria-label="참고사항" placeholder="등록된 참고사항이 없습니다." readonly></textarea><div class="notice"><span id="syncStatus">서버 연결 중</span></div></section><div id="notesSplitter" class="map-row-divider" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="패턴 및 참고사항 높이 조절" aria-controls="guideNotesArea" title="위아래로 드래그하여 참고사항 높이 조절 · 두 번 클릭하면 기본 높이"></div></aside></div></main><dialog id="modal"></dialog><dialog id="personalMapDialog" aria-labelledby="personalMapTitle">
 <h2 id="personalMapTitle">개인 지도 설정</h2><p class="map-pref-hint">보고 싶은 지도를 선택하고 각 지도의 상대 크기를 조절하세요. 지도 사이의 얇은 선을 드래그해도 크기를 바꿀 수 있습니다. 다른 사람의 화면에는 영향을 주지 않습니다.</p>
 <div id="personalMapRows"></div><div id="mapPrefStatus" role="status" aria-live="polite"></div>
 <div class="map-pref-actions"><button type="button" id="showAllMaps">전체 표시</button><button type="button" id="resetMapLayout">기본값</button><button type="button" id="closeMapLayout" class="primary">완료</button></div>
+</dialog><dialog id="guidePipDialog" aria-labelledby="guidePipTitle">
+<h2 id="guidePipTitle">쟁탈 PIP 설정</h2>
+<p>선택한 지도와 패턴만 작은 창에 표시합니다. PIP 안의 얇은 구분선을 드래그하면 각 영역 크기를 조절하고, 두 번 클릭하면 균등하게 맞춥니다.</p>
+<fieldset><legend>지도</legend><p id="guidePipMapHint"></p><div id="guidePipMapOptions"></div><div class="pip-map-actions"><button type="button" id="guidePipAllMaps">전체 선택</button><button type="button" id="guidePipNoMaps">전체 해제</button></div></fieldset>
+<fieldset><legend>패턴</legend><label><input type="checkbox" id="guidePipFollow"> 현재 진행 패턴 자동 표시</label><div id="guidePipPatternOptions"></div></fieldset>
+<p id="guidePipStatus" role="status" aria-live="polite"></p><div class="foot"><button type="button" id="guidePipCancel">취소</button><button class="primary" type="button" id="guidePipApply">PIP 열기</button></div>
 </dialog><script>
 const originals=["maps/지도1.jpg", "maps/지도2.jpg", "maps/지도3.jpg", "maps/지도4.jpg", "maps/지도5.jpg"]; const initial={active:null,mode:"home",draft:null,maps:originals,patterns:{"1": {"title": "맵-비", "rows": ["맵끝", "비석", "맵끝", "맵끝", "폭피", "맵끝", "3보스", "호두", "누", "맵끝", "3거리", "3체", "크리스탈", "발레", "맵끝", "유령", "3거리", "숫자", "베레"]}, "2": {"title": "맵-베", "rows": ["맵끝", "베레", "3보스", "맵끝", "3거리", "호두", "3체", "3거리", "발레", "폭피", "누", "맵끝", "크리스탈", "숫자", "맵끝", "맵끝", "맵끝", "유령", "비석"]}, "3": {"title": "맵-호", "rows": ["맵끝", "호두", "유령", "3보스", "3거리", "맵끝", "맵끝", "발레", "맵끝", "크리스탈", "베레", "3거리", "맵끝", "폭피", "누", "비석", "숫자", "3체", "맵끝"]}, "4": {"title": "맵-유", "rows": ["맵끝", "유령", "3거리", "3체", "3보스", "맵끝", "맵끝", "맵끝", "맵끝", "누", "발레", "베레", "숫자", "크리스탈", "폭피", "3거리", "호두", "맵끝", "비석"]}}};
 const key='bbiyak-pattern-demo-v3', $=id=>document.getElementById(id), el=(tag,txt)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;return e};
@@ -178,7 +200,7 @@ function nextNumber(){return Math.max(0,...Object.keys(state.patterns).map(Numbe
 async function auth(){if(admin)return true;if(hosted&&!online){msg('서버 연결 후 다시 시도하세요.');return false}const c=prompt(online?'관리자 코드 입력':'관리자 코드 입력 (샘플: 1234)');if(!c)return false;if(!online&&c!=='1234'){msg('관리자 코드가 일치하지 않습니다.');return false}if(online){try{const r=await fetch(API+'/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})});if(!r.ok){msg('관리자 코드가 일치하지 않습니다.');return false}}catch{msg('서버 연결 실패');return false}}code=c;admin=true;render();return true}
 function change(fn,quiet=false){if(!admin)return Promise.resolve(false);const next=structuredClone(state);fn(next);if(hosted&&!online){msg('서버 연결이 필요합니다.');return Promise.resolve(false)}if(online){const {records:ignoredRecords,...patternState}=next;const payload=JSON.stringify({state:patternState,code});state=next;pending++;if(!quiet)render();writeQueue=writeQueue.then(async()=>{try{const r=await fetch(API+'/api/pattern',{method:'PUT',headers:{'Content-Type':'application/json'},body:payload});if(!r.ok)throw Error(r.status===401?'관리자 코드가 일치하지 않습니다.':'서버 저장 실패');return true}catch(e){msg(e.message);return false}finally{pending--;if(!pending)poll()}});return writeQueue}try{localStorage.setItem(key,JSON.stringify(next));state=next;if(!quiet)render();return Promise.resolve(true)}catch{msg('DB 저장 실패');return Promise.resolve(false)}}
 async function switchMode(mode,n=null){if(!['home','new','pattern'].includes(mode)||!await auth())return;localView=null;localDbOpen=null;localHistory=[];change(s=>{s.mode=mode;s.active=n;s.draft=mode==='new'?{n:nextNumber(),title:'',rows:Array(25).fill(''),notes:''}:null;s.dbOpen=null});msg('')}
-function renderMap(){const visible=state.mapPublic===true;$('maps').classList.toggle('map-private',!visible);const b=$('mapToggle');b.textContent=visible?'지도비공개':'지도공개';b.setAttribute('aria-pressed',String(visible));b.disabled=!admin||mapBusy||(hosted&&!online);}
+function renderMap(){const visible=state.mapPublic===true;$('maps').classList.toggle('map-private',!visible);const b=$('mapToggle');b.textContent=visible?'지도비공개':'지도공개';b.setAttribute('aria-pressed',String(visible));b.disabled=!admin||mapBusy||(hosted&&!online);window.dispatchEvent(new Event("bbiyak:pattern-state"));}
 function render(){renderMap(); $('admin').textContent=admin?'관리자 모드 종료':'관리자 모드';const maps=$('maps');if(!maps.children.length)originals.forEach((src,i)=>{const slot=el('div');slot.className='slot';const img=el('img');img.src=src;img.alt='';img.setAttribute('aria-label','공략 지도 '+(i+1));slot.append(img);maps.append(slot)});
 const view=['home','new','pattern'].includes(state.mode)?state:{...state,mode:'home',active:null,draft:null};const mode=localView||view.mode;const compactMenu=['new','pattern','db'].includes(mode)||['new','pattern'].includes(view.mode)||(mode==='records'&&localHistory.includes('db'));for(const id of ['new','mapToggle'])$(id).hidden=compactMenu;$('db').hidden=false;$('refs').hidden=compactMenu;$('records').textContent=mode==='records'?'돌아가기':'DB확인';$('db').textContent=mode==='db'?'돌아가기':'패턴확인';$('records').disabled=false;$('db').disabled=false;document.querySelector('main').classList.toggle('records-view',mode==='records');if(mode!=='records')recordDraft=null;document.querySelector('.pattern-area').classList.toggle('home',mode==='home');for(const [id,m] of [['home','home'],['new','new'],['db','db'],['records','records']])$(id).classList.toggle('selected',mode===m);
 const refs=$('refs');refs.replaceChildren(el('div','등록된 패턴 제목'));for(const n of Object.keys(state.patterns).sort((a,b)=>a-b)){const b=el('button',n+'번('+state.patterns[n].title+')');b.className=mode==='pattern'&&Number(n)===view.active?'selected':'';b.disabled=!admin;b.onclick=()=>switchMode('pattern',Number(n));refs.append(b)}
@@ -511,6 +533,215 @@ applyMaps();
  button.addEventListener("click",()=>send("toggle"));
  window.addEventListener("pageshow",()=>send("request"));
  send("request");
+})();
+</script>
+<script>
+(function(){
+ "use strict";
+ const KEY="bbiyak-pattern-pip-v1",dlg=$("guidePipDialog"),toggle=$("guidePipToggle"),settings=$("guidePipSettings"),apply=$("guidePipApply");
+ const defaults=()=>({maps:[0,1,2,3,4],patterns:[],follow:true});
+ function normalizePipPrefs(x){
+  if(!x||typeof x!=="object")return defaults();
+  return {maps:[...new Set((Array.isArray(x.maps)?x.maps:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<originals.length))].sort((a,b)=>a-b),patterns:[...new Set((Array.isArray(x.patterns)?x.patterns:[]).map(String).filter(n=>/^\d+$/.test(n)))].sort((a,b)=>Number(a)-Number(b)),follow:x.follow===true};
+ }
+ let prefs=defaults();try{const saved=localStorage.getItem(KEY);if(saved)prefs=normalizePipPrefs(JSON.parse(saved));}catch(_){}
+ let draft=null,pip=null,opening=false,lastSignature="",root=null,observer=null,forcePopup=false;
+ const LAYOUT_KEY="bbiyak-pattern-pip-layout-v1",clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ function safeLayout(raw){
+  const weightMap=x=>{const o=Object.create(null);if(x&&typeof x==="object")for(const [k,v] of Object.entries(x))if(/^\d+$/.test(k)&&typeof v==="number"&&Number.isFinite(v)&&v>0)o[k]=clamp(v,.01,1000);return o};
+  const ratio=(x,d)=>typeof x==="number"&&Number.isFinite(x)?clamp(x,.12,.88):d;
+  return {x:ratio(raw?.x,.61),y:ratio(raw?.y,.55),maps:weightMap(raw?.maps),patterns:weightMap(raw?.patterns)};
+ }
+ let pipLayout=safeLayout(null);try{pipLayout=safeLayout(JSON.parse(localStorage.getItem(LAYOUT_KEY)||"null"))}catch(_){}
+ function saveLayout(){try{localStorage.setItem(LAYOUT_KEY,JSON.stringify(pipLayout))}catch(_){}}
+ const weight=(kind,id)=>pipLayout[kind][String(id)]||1;
+ const mainAxis=()=>pip&&pip.innerWidth<=285?"y":"x";
+ function applyMainSplit(){
+  if(!root)return;
+  const maps=root.querySelector(".pip-maps"),patterns=root.querySelector(".pip-patterns"),divider=root.querySelector(".pip-main-split");
+  if(!maps||!patterns)return;
+  const axis=mainAxis(),v=pipLayout[axis];maps.style.flexGrow=String(v);patterns.style.flexGrow=String(1-v);
+  if(divider){divider.setAttribute("aria-orientation",axis==="x"?"vertical":"horizontal");divider.setAttribute("aria-valuenow",String(Math.round(v*100)))}
+ }
+ function makeDivider(doc,kind,before,after,getRatio,setRatio,getAxis,title){
+  const h=doc.createElement("div");h.className="pip-split "+(kind==="main"?"pip-main-split":"pip-row-split");h.tabIndex=0;h.title=title+" · 드래그 / 두 번 클릭하여 균등 조절";h.setAttribute("role","separator");h.setAttribute("aria-label",title);
+  let drag=null;
+  const update=()=>{h.setAttribute("aria-orientation",getAxis()==="x"?"vertical":"horizontal");h.setAttribute("aria-valuenow",String(Math.round(getRatio()*100)))};
+  const set=v=>{setRatio(clamp(v,.08,.92));update()};
+  const extent=(node,axis)=>{const box=node.getBoundingClientRect();return axis==="x"?box.width:box.height};
+  h.addEventListener("pointerdown",e=>{
+   if(e.button!==0||drag)return;
+   const axis=getAxis(),length=extent(before,axis)+extent(after,axis);if(length<=0)return;
+   e.preventDefault();drag={id:e.pointerId,axis,start:axis==="x"?e.clientX:e.clientY,value:getRatio(),length};
+   h.classList?.add("dragging");try{h.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  h.addEventListener("pointermove",e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const d=drag;if(getAxis()!==d.axis){finish(e);return}
+   const delta=(d.axis==="x"?e.clientX:e.clientY)-d.start;
+   const min=Math.max(.08,Math.min(.36,22/d.length));set(clamp(d.value+delta/d.length,min,1-min));
+  });
+  function finish(e){if(!drag||e.pointerId!==drag.id)return;const id=drag.id;drag=null;h.classList?.remove("dragging");try{if(h.hasPointerCapture(id))h.releasePointerCapture(id)}catch(_){}saveLayout()}
+  for(const event of ["pointerup","pointercancel","lostpointercapture"])h.addEventListener(event,finish);
+  h.addEventListener("dblclick",()=>{set(.5);saveLayout()});
+  h.addEventListener("focus",update);
+  h.addEventListener("keydown",e=>{
+   const axis=getAxis(),step=axis==="x"?{ArrowLeft:-.05,ArrowRight:.05}:{ArrowUp:-.05,ArrowDown:.05};
+   if(!Object.hasOwn(step,e.key))return;e.preventDefault();set(getRatio()+step[e.key]);saveLayout();
+  });
+  update();return h;
+ }
+ function attachStack(doc,group,kind,entries){
+  for(const [id,node] of entries){node.style.flexGrow=String(weight(kind,id));}
+  entries.forEach(([id,node],i)=>{
+   if(i){
+    const [a,first]=entries[i-1],b=id;
+    const get=()=>weight(kind,a)/(weight(kind,a)+weight(kind,b));
+    const set=v=>{const sum=weight(kind,a)+weight(kind,b);pipLayout[kind][String(a)]=sum*v;pipLayout[kind][String(b)]=sum*(1-v);first.style.flexGrow=String(weight(kind,a));node.style.flexGrow=String(weight(kind,b))};
+    group.append(makeDivider(doc,"row",first,node,get,set,()=>"y",(kind==="maps"?"지도 ":"패턴 ")+(kind==="maps"?Number(a)+1:a)+" / "+(kind==="maps"?Number(b)+1:b)+" 높이 조절"));
+   }
+   group.append(node);
+  });
+ }
+ const exists=()=>!!pip&&!pip.closed;
+ const note=t=>{$("guidePipStatus").textContent=t};
+ const activePatterns=p=>{
+  const ids=p.patterns.slice();
+  if(p.follow&&state.mode==="pattern"&&state.active!=null){const n=String(state.active);if(!ids.includes(n))ids.unshift(n)}
+  return ids.filter(n=>Object.hasOwn(state.patterns||{},n));
+ };
+ const count=p=>p.maps.length+p.patterns.length+Number(p.follow);
+ function updateButtons(){
+  const open=exists();toggle.textContent=open?"PIP 닫기":"PIP 열기";toggle.setAttribute("aria-pressed",String(open));settings.hidden=!open;
+  apply.textContent=open?"적용":forcePopup?"작은 창 열기":"PIP 열기";apply.disabled=opening||!draft||!count(draft);
+  $("guidePipMapHint").textContent=state.mapPublic?"지도 공개 중":"지도 비공개 중 · PIP에서도 숨김";
+ }
+ function checkLine(container,label,checked,onChange){
+  const l=el("label"),c=el("input");c.type="checkbox";c.checked=checked;c.addEventListener("change",()=>{onChange(c.checked);updateButtons()});l.append(c,el("span",label));container.append(l);
+ }
+ const toggleValue=(list,value,checked)=>checked?[...new Set([...list,value])]:list.filter(x=>x!==value);
+ function drawChoices(){
+  const maps=$("guidePipMapOptions"),patterns=$("guidePipPatternOptions");maps.replaceChildren();patterns.replaceChildren();
+  originals.forEach((_,i)=>checkLine(maps,"지도 "+(i+1),draft.maps.includes(i),checked=>{draft.maps=toggleValue(draft.maps,i,checked)}));
+  const keys=Object.keys(state.patterns||{}).sort((a,b)=>Number(a)-Number(b));
+  for(const n of keys)checkLine(patterns,n+"번 ("+state.patterns[n].title+")",draft.patterns.includes(n),checked=>{draft.patterns=toggleValue(draft.patterns,n,checked)});
+  if(!keys.length)patterns.append(el("span","등록된 패턴이 없습니다."));
+  $("guidePipFollow").checked=draft.follow;updateButtons();
+ }
+ function openSettings(){draft=normalizePipPrefs(prefs);note("");forcePopup=false;drawChoices();if(!dlg.open)dlg.showModal()}
+ $("guidePipFollow").onchange=e=>{draft.follow=e.target.checked;updateButtons()};
+ $("guidePipAllMaps").onclick=()=>{draft.maps=originals.map((_,i)=>i);drawChoices()};
+ $("guidePipNoMaps").onclick=()=>{draft.maps=[];drawChoices()};
+ $("guidePipCancel").onclick=()=>dlg.close();settings.onclick=openSettings;
+ toggle.onclick=()=>{if(exists()){try{pip.close()}catch(_){}closed()}else openSettings()};
+ function closed(){saveLayout();if(observer){observer.disconnect();observer=null}pip=null;root=null;lastSignature="";updateButtons()}
+ const style=[
+ '*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}',
+ 'body{background:var(--pip-bg,#15101e);color:var(--pip-text,#f2edf9);font:13px/1.35 system-ui,"Malgun Gothic",sans-serif;padding:4px}',
+ '#pipGuideRoot{height:100%;min-height:0;display:flex;flex-direction:row;gap:0;overflow:hidden}',
+ '#pipGuideRoot.both{flex-direction:row}',
+ '.pip-maps,.pip-patterns{display:flex;flex-direction:column;flex:1 1 0;gap:0;min-height:0;min-width:0;overflow:hidden}',
+ '.pip-map{position:relative;flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;overflow:hidden;background:#080a10;border:1px solid var(--pip-border,#51435f);border-radius:5px}',
+ '.pip-map img{height:100%;width:100%;object-fit:contain;display:block;min-height:0}',
+ '.pip-map-label{position:absolute;top:3px;left:4px;font-size:10px;background:#0009;color:white;padding:1px 4px;border-radius:3px;pointer-events:none}',
+ '.pip-hidden{font-size:12px;color:var(--pip-muted,#b7a9c6);text-align:center;padding:8px}',
+ '.pip-patterns{min-height:0;min-width:0}',
+ '.pip-pattern{flex:1 1 0;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--pip-accent,#b7a9c6) var(--pip-bg,#15101e);border:1px solid var(--pip-border,#51435f);border-radius:5px;background:var(--pip-panel,#21192c);padding:5px 7px;margin-bottom:0}',
+ '.pip-pattern h2{font-size:13px;color:var(--pip-accent,#f5d68e);margin:0 0 4px;overflow-wrap:anywhere}',
+ '.pip-row{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.23;padding:1px 0}',
+ '.pip-empty{padding:9px;color:var(--pip-muted,#b7a9c6)}',
+ '.pip-split{position:relative;flex:0 0 7px;align-self:stretch;touch-action:none;user-select:none;z-index:1;outline:none}',
+ '.pip-split::before{content:"";position:absolute;background:var(--pip-accent,#9a85b8);opacity:.52;border-radius:1px;transition:opacity .1s}',
+ '.pip-split:hover::before,.pip-split:focus-visible::before,.pip-split.dragging::before{opacity:1}',
+ '.pip-main-split{cursor:col-resize}.pip-main-split::before{inset:2px 3px}',
+ '.pip-row-split{cursor:row-resize}.pip-row-split::before{inset:3px 2px}',
+ '@media(max-width:285px){#pipGuideRoot.both{flex-direction:column}.pip-main-split{cursor:row-resize}.pip-main-split::before{inset:3px 2px}}'
+ ].join("\n");
+ function syncTheme(){
+  if(!exists())return;
+  try{
+   const css=getComputedStyle(document.documentElement),body=getComputedStyle(document.body),dest=pip.document.documentElement;
+   const colors={"--pip-bg":["--bbiyak-theme-background","#15101e"],"--pip-text":["--bbiyak-theme-text","#f2edf9"],"--pip-panel":["--bbiyak-theme-surface","#21192c"],"--pip-border":["--bbiyak-theme-border","#51435f"],"--pip-accent":["--bbiyak-theme-accent","#f5d68e"],"--pip-muted":["--bbiyak-theme-accent","#b7a9c6"]};
+   for(const [k,[v,fallback]] of Object.entries(colors))dest.style.setProperty(k,body.getPropertyValue(v).trim()||css.getPropertyValue(v).trim()||fallback);
+  }catch(_){}
+ }
+ function drawPip(){
+  if(!exists()||!root)return;
+  const publicMaps=state.mapPublic===true,ids=activePatterns(prefs);
+  const patternData=ids.map(n=>[n,state.patterns[n].title,state.patterns[n].rows]);
+  const signature=JSON.stringify([prefs.maps,publicMaps,prefs.follow,patternData]);
+  if(signature===lastSignature){syncTheme();return}lastSignature=signature;
+  const doc=pip.document,create=(tag,cls,text)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const hasMaps=prefs.maps.length>0,hasPatterns=prefs.follow||prefs.patterns.length>0;
+  const oldScroll=new Map();for(const card of root.querySelectorAll(".pip-pattern[data-pattern-id]"))oldScroll.set(card.dataset.patternId,card.scrollTop);
+  root.className=hasMaps&&hasPatterns?"both":"";
+  const children=[];let mapGroup=null,patternGroup=null;
+  if(hasMaps){
+   const group=create("section","pip-maps"),mapEntries=[];mapGroup=group;
+   for(const i of prefs.maps){
+    const slot=create("div","pip-map");
+    if(publicMaps){const img=create("img");img.alt="지도 "+(i+1);img.src=new URL(originals[i],document.baseURI).href;img.addEventListener("error",()=>{img.remove();slot.append(create("div","pip-hidden","지도 "+(i+1)+" 불러오기 실패"))},{once:true});slot.append(img,create("span","pip-map-label","지도 "+(i+1)))}
+    else slot.append(create("div","pip-hidden","지도 "+(i+1)+" · 비공개"));
+    mapEntries.push([i,slot]);
+   }attachStack(doc,group,"maps",mapEntries);children.push(group);
+  }
+  if(hasPatterns){
+   const panel=create("section","pip-patterns"),patternEntries=[];patternGroup=panel;
+   for(const [n,title,rows] of patternData){
+    const card=create("article","pip-pattern");card.dataset.patternId=String(n);card.append(create("h2","",n+"번 ("+title+")"));
+    for(const line of Array.isArray(rows)?rows:[])card.append(create("div","pip-row",line));
+    patternEntries.push([n,card]);
+   }attachStack(doc,panel,"patterns",patternEntries);
+   if(!patternData.length)panel.append(create("div","pip-empty",prefs.follow?"현재 진행 패턴 대기 중":"선택한 패턴이 없습니다."));
+   children.push(panel);
+  }
+  if(mapGroup&&patternGroup){
+   const divider=makeDivider(doc,"main",mapGroup,patternGroup,()=>pipLayout[mainAxis()],v=>{pipLayout[mainAxis()]=clamp(v,.12,.88);applyMainSplit()},mainAxis,"지도 / 패턴 영역 크기 조절");
+   children.splice(1,0,divider);
+  }
+  root.replaceChildren(...children);applyMainSplit();
+  for(const card of root.querySelectorAll(".pip-pattern[data-pattern-id]"))card.scrollTop=oldScroll.get(card.dataset.patternId)||0;
+  syncTheme();
+ }
+ function installWindow(w){
+  if(!w||w.closed)throw Error("작은 창을 열지 못했습니다. 팝업 차단 설정을 확인하세요.");
+  pip=w;lastSignature="";
+  const doc=w.document;doc.title="쟁탈 안내 · PIP";doc.documentElement.lang="ko";
+  const css=doc.createElement("style");css.textContent=style;doc.head.replaceChildren(css);
+  root=doc.createElement("div");root.id="pipGuideRoot";doc.body.replaceChildren(root);
+  w.addEventListener("pagehide",()=>{if(pip===w)closed()},{once:true});w.addEventListener("resize",()=>{if(pip===w)applyMainSplit()});
+  if(typeof MutationObserver==="function"){observer=new MutationObserver(syncTheme);observer.observe(document.documentElement,{attributes:true});observer.observe(document.body,{attributes:true});}
+  drawPip();updateButtons();
+ }
+ function findHost(){
+  try{if(window.top.location.origin===location.origin&&window.top.documentPictureInPicture)return window.top}catch(_){}
+  return window.documentPictureInPicture?window:null;
+ }
+ function sizeFor(p){
+  const maps=p.maps.length,patterns=p.follow||p.patterns.length;
+  return {width:maps&&patterns?470:maps?390:235,height:Math.min(640,Math.max(patterns?410:200,maps*120+12))};
+ }
+ function savePreferences(p){prefs=normalizePipPrefs(p);try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch(_){}}
+ apply.onclick=async()=>{
+  if(opening||!draft||!count(draft))return;
+  savePreferences(draft);
+  if(exists()){drawPip();dlg.close();return}
+  opening=true;updateButtons();note("");
+  const size=sizeFor(prefs),host=forcePopup?null:findHost();
+  try{
+   if(host){
+    try{const w=await host.documentPictureInPicture.requestWindow({...size});installWindow(w);dlg.close();return}
+    catch(e){forcePopup=true;note("PIP를 열지 못했습니다. 다시 누르면 일반 작은 창으로 엽니다.");return}
+   }
+   const w=window.open("","_blank","popup=yes,width="+size.width+",height="+size.height+",resizable=yes,scrollbars=yes");
+   installWindow(w);dlg.close();
+  }catch(e){note(e.message||"작은 창을 열 수 없습니다.")}
+  finally{opening=false;updateButtons()}
+ };
+ window.addEventListener("bbiyak:pattern-state",()=>{if(exists())drawPip();if(dlg.open)updateButtons()});
+ const timer=setInterval(()=>{if(pip&&pip.closed)closed();else if(exists())drawPip()},1000);
+ window.addEventListener("pagehide",()=>{clearInterval(timer);if(exists())try{pip.close()}catch(_){}closed()});
+ updateButtons();
 })();
 </script>
 </body></html>
