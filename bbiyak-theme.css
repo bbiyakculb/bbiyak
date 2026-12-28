@@ -2749,3 +2749,75 @@ body.bb-home{
   --home-tile-fill:color-mix(in srgb,var(--bbiyak-theme-background,#14101e) var(--bbiyak-panel-alpha),transparent)!important;
  }
 }
+
+
+/* Three independent fixed background artworks.
+   Their upper/lower right boxes are at most 44vh/47.25vh respectively,
+   and upper-left + upper-right occupy at most 96vw. No overlap on resize.
+   Keep the existing seasonal and HOME opacity variables; do not fade UI. */
+body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test) {
+  --bbiyak-art-left: min(36vw,540px,45vh);
+  --bbiyak-art-lineup: min(60vw,1140px,132vh);
+  --bbiyak-art-outdoor: min(46vw,720px,84vh);
+  --bbiyak-art-alpha: var(--bbiyak-photo-opacity,.22);
+  --bbiyak-lineup-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22x%22%3E%3Cstop%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.035%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.965%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x1%3D%220%22%20x2%3D%220%22%20y1%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.79%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20maskUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23y%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23x%29%22%20mask%3D%22url%28%23m%29%22%2F%3E%3C%2Fsvg%3E");
+  --bbiyak-outdoor-mask: radial-gradient(ellipse 52% 52% at 50% 50%,#000 34%,#000 61%,rgba(0,0,0,.68) 78%,transparent 96%);
+}
+/* Two disjoint image and mask layers in a single fixed right-hand pseudo-element. */
+body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::before {
+  content:"";
+  position:fixed;
+  pointer-events:none;
+  z-index:-1;
+  right:0;top:0;bottom:0;left:auto;
+  width:max(var(--bbiyak-art-lineup),var(--bbiyak-art-outdoor));
+  height:100%;
+  aspect-ratio:auto;
+  background-image:url("bbiyak-tales-chicks.webp"),url("bbiyak-five-chicks.webp");
+  background-position:right top,right bottom;
+  background-size:var(--bbiyak-art-lineup) auto,var(--bbiyak-art-outdoor) auto;
+  background-repeat:no-repeat;
+  opacity:var(--bbiyak-art-alpha);
+  -webkit-mask-image:var(--bbiyak-lineup-mask),var(--bbiyak-outdoor-mask);
+  mask-image:var(--bbiyak-lineup-mask),var(--bbiyak-outdoor-mask);
+  -webkit-mask-position:right top,right bottom;
+  mask-position:right top,right bottom;
+  -webkit-mask-size:var(--bbiyak-art-lineup) calc(var(--bbiyak-art-lineup) * 682 / 2048),var(--bbiyak-art-outdoor) calc(var(--bbiyak-art-outdoor) * 941 / 1672);
+  mask-size:var(--bbiyak-art-lineup) calc(var(--bbiyak-art-lineup) * 682 / 2048),var(--bbiyak-art-outdoor) calc(var(--bbiyak-art-outdoor) * 941 / 1672);
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  -webkit-mask-composite:source-over;
+  mask-composite:add;
+}
+/* The resting pair is already naturally faded on the right and bottom. */
+body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {
+  content:"";
+  position:fixed;
+  pointer-events:none;
+  z-index:-1;
+  left:0;top:0;right:auto;bottom:auto;
+  width:var(--bbiyak-art-left);
+  height:auto;
+  aspect-ratio:1;
+  background:url("bbiyak-top-chicks.webp") left top/contain no-repeat;
+  opacity:var(--bbiyak-art-alpha);
+  -webkit-mask-image:radial-gradient(ellipse 73% 74% at 23% 24%,#000 12%,#000 40%,rgba(0,0,0,.64) 63%,transparent 100%);
+  mask-image:radial-gradient(ellipse 73% 74% at 23% 24%,#000 12%,#000 40%,rgba(0,0,0,.64) 63%,transparent 100%);
+}
+@media(max-width:650px) {
+  body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test) {
+    --bbiyak-art-left:min(40vw,320px,45vh);
+    --bbiyak-art-lineup:min(56vw,760px,132vh);
+    --bbiyak-art-outdoor:min(85vw,430px,84vh);
+    --bbiyak-art-alpha:calc(var(--bbiyak-photo-opacity,.22) * .72);
+  }
+}
+/* Respect existing focus modes and printing. */
+body:is(.bb-game-focus,.bb-game-focused,.seotda-mobile-focus)::before,
+body:is(.bb-game-focus,.bb-game-focused,.seotda-mobile-focus)::after,
+body.mobile-playing:not(.bb-game-menu-open)::before,
+body.mobile-playing:not(.bb-game-menu-open)::after {display:none!important}
+@media print {
+  body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::before,
+  body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {display:none!important}
+}
