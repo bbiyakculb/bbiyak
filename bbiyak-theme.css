@@ -2828,3 +2828,40 @@ body h1::after,
   display:none!important;
   background:none!important;
 }
+
+/* Desktop unified subpage content rail (1200px outer, 24px inner gutters).
+   Apply only to desktop-sized mouse/trackpad viewports; keep all touch/mobile
+   breakpoints, game focus modes, home popups, modals and PIP layouts unchanged.
+   Override the outer main/footer rail, not any board, table or input grid. */
+@media screen and (min-width:1001px) and (hover:hover) and (pointer:fine) {
+  :root {
+    --bbiyak-content-rail:1200px;
+    --bbiyak-content-inset:24px;
+  }
+  body:where(:not(.bbiyak-theme-shell,.bbiyak-theme-test,.bb-home,.bb-home-popup,.bb-game-focus,.bb-game-focused,.mobile-playing,.seotda-mobile-focus)):has(> header[data-bbiyak-page-title],> main[data-bbiyak-title-parent]) > :is(main,footer) {
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:var(--bbiyak-content-rail)!important;
+    min-width:0!important;
+    margin-inline:auto!important;
+    padding-inline:var(--bbiyak-content-inset)!important;
+  }
+  /* A nested page heading is already inside the common inset. No breakout
+     is necessary on PC; its text lines align with the body content edges. */
+  body:where(:not(.bbiyak-theme-shell,.bbiyak-theme-test,.bb-home,.bb-home-popup,.bb-game-focus,.bb-game-focused,.mobile-playing,.seotda-mobile-focus)):has(> header[data-bbiyak-page-title],> main[data-bbiyak-title-parent]) > main[data-bbiyak-title-parent] > header[data-bbiyak-page-title] {
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    margin-inline:0!important;
+    padding-inline:0!important;
+  }
+  /* The chat-log page has independent toolbar/setup/view/credit siblings. */
+  body.tw-overlay:not(.bb-home-popup) > :is(#overlayToolbar,#start,#overlayCredit) {
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:var(--bbiyak-content-rail)!important;
+    min-width:0!important;
+    margin-inline:auto!important;
+    padding-inline:var(--bbiyak-content-inset)!important;
+  }
+}
