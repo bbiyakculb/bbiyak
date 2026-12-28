@@ -69,6 +69,16 @@
   }
   let particles = null;
   let particleMode = "";
+  // The four seasonal effects are twice as dense only on the PC layout.
+  // The original touch/mobile and reduced-motion particle counts remain intact.
+  const desktopParticleMedia = window.matchMedia
+    ? window.matchMedia("(min-width:801px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)")
+    : null;
+  function particleCount(active) {
+    const base = active === "summer" ? 44 : active === "dark" ? 40 : 32;
+    return active !== "dark" && desktopParticleMedia && desktopParticleMedia.matches ? base * 2 : base;
+  }
+
   function parentOwnsParticles() {
     // The main site draws a single layer over the whole viewport, including its iframe.
     // Standalone pages and older cached parent pages retain their own fallback layer.
@@ -87,16 +97,17 @@
       particleMode = "";
       return;
     }
-    if (particleMode === active && particles && particles.isConnected) return;
+    const count = particleCount(active);
+    const modeKey = active + ":" + count;
+    if (particleMode === modeKey && particles && particles.isConnected) return;
     if (!particles || !particles.isConnected) {
       particles = document.createElement("div");
       particles.className = "bbiyak-season-particles";
       particles.setAttribute("aria-hidden", "true");
       document.body.appendChild(particles);
     }
-    particleMode = active;
+    particleMode = modeKey;
     const fragment = document.createDocumentFragment();
-    const count = active === "summer" ? 44 : active === "dark" ? 40 : 32;
     for (let i = 0; i < count; i++) {
       const particle = document.createElement("i");
       const duration = 12 + Math.random() * 13;
@@ -129,6 +140,11 @@
     render(mode);
   }
   render(readMode());
+  if (desktopParticleMedia) {
+    const onDensityChange = function () { renderParticles(root.dataset.bbiyakTheme); };
+    if (desktopParticleMedia.addEventListener) desktopParticleMedia.addEventListener("change",onDensityChange);
+    else if (desktopParticleMedia.addListener) desktopParticleMedia.addListener(onDensityChange);
+  }
   document.addEventListener("change", function (event) {
     const control = event.target;
     if (control && control.matches && control.matches("[data-bbiyak-theme-control]")) update(control.value);
