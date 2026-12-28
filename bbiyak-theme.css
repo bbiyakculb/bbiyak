@@ -2432,9 +2432,6 @@
 body{isolation:isolate;background:radial-gradient(ellipse at 86% 0,var(--bbiyak-theme-glow),transparent 74%),var(--bbiyak-theme-background)!important;color:var(--bbiyak-theme-text)}
 /* Main title and the new transparent chick decorations. */
 body h1::before{content:"";display:inline-block;vertical-align:-.13em;width:.93em;height:1.06em;margin-right:.14em;background:url("bbiyak-one-chick.png") center/contain no-repeat;pointer-events:none}
-body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):not(.bbiyak-theme-scheduler) h1::after{content:"";float:right;width:clamp(78px,12vw,144px);height:clamp(37px,5.8vw,70px);margin-left:8px;background:url("bbiyak-three-chicks.png") center/contain no-repeat;pointer-events:none}
-.bbiyak-theme-shell .bbiyak-theme-control::before,.bbiyak-theme-test .bbiyak-theme-control::before{content:"";display:inline-block;width:92px;height:40px;margin-right:7px;background:url("bbiyak-three-chicks.png") center/contain no-repeat;pointer-events:none}
-.bbiyak-theme-scheduler .header-actions::before{content:"";display:inline-block;width:100px;height:46px;background:url("bbiyak-three-chicks.png") center/contain no-repeat;pointer-events:none}
 .bbiyak-theme-shell .content,.bbiyak-theme-shell #clubFrame,.bbiyak-theme-test iframe{background:var(--bbiyak-theme-background)}
 /* Artwork remains fixed in lower right, softened with an edge mask. */
 body:not(.bbiyak-theme-shell)::before{content:"";position:fixed;z-index:-1;pointer-events:none;width:clamp(320px,46vw,720px);aspect-ratio:1304/1206;right:-18px;bottom:-20px;background:url("bbiyak-five-chicks.webp") center/contain no-repeat;opacity:var(--bbiyak-photo-opacity);-webkit-mask-image:radial-gradient(ellipse at 55% 57%,#000 23%,#000 45%,transparent 73%);mask-image:radial-gradient(ellipse at 55% 57%,#000 23%,#000 45%,transparent 73%)}
@@ -2452,17 +2449,16 @@ body[data-bbiyak-game] .shade .tiny{color:#dbe9f5}
 body[data-bbiyak-game] .shade strong{color:#ffe49b}
 @media(max-width:800px){
  .bbiyak-theme-shell .bbiyak-theme-control{position:absolute;right:15px;top:5px}
- .bbiyak-theme-shell .bbiyak-theme-control::before,.bbiyak-theme-test .bbiyak-theme-control::before{width:65px;height:30px;margin-right:1px}
+
 }
 @media(max-width:650px){
  body:not(.bbiyak-theme-shell)::before{width:min(85vw,430px);right:-11px;bottom:-10px;opacity:calc(var(--bbiyak-photo-opacity) * .72)}
- body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):not(.bbiyak-theme-scheduler) h1::after{width:68px;height:33px;margin-left:5px}
+
  .bbiyak-theme-control{font-size:11px}
  .bbiyak-theme-control select{min-height:25px;min-width:60px}
  .bbiyak-theme-test .bbiyak-theme-control{right:12px;top:5px}
- .bbiyak-theme-scheduler .header-actions::before{width:66px;height:32px}
+
 }
-@media(max-width:350px){.bbiyak-theme-shell .bbiyak-theme-control::before,.bbiyak-theme-test .bbiyak-theme-control::before{width:48px;height:25px}}
 @media print{body::before,body::after,body h1::before,body h1::after,.bbiyak-theme-control{display:none!important}}
 
 /* Seasonal finish for the game-specific controls previously using fixed purple values. */
@@ -2751,43 +2747,41 @@ body.bb-home{
 }
 
 
-/* Three independent fixed background artworks.
-   Their upper/lower right boxes are at most 44vh/47.25vh respectively,
-   and upper-left + upper-right occupy at most 96vw. No overlap on resize.
+/* Two independent fixed background artworks.
+   The 19-chick lineup is now a title decoration, not a fixed background.
+   Upper-left and lower-right artwork remain disjoint on resize.
    Keep the existing seasonal and HOME opacity variables; do not fade UI. */
 body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test) {
   --bbiyak-art-left: min(36vw,540px,45vh);
-  --bbiyak-art-lineup: min(60vw,1140px,132vh);
+
   --bbiyak-art-outdoor: min(46vw,720px,84vh);
   --bbiyak-art-alpha: var(--bbiyak-photo-opacity,.22);
   --bbiyak-lineup-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22x%22%3E%3Cstop%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.035%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.965%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x1%3D%220%22%20x2%3D%220%22%20y1%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.79%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20maskUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23y%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23x%29%22%20mask%3D%22url%28%23m%29%22%2F%3E%3C%2Fsvg%3E");
   --bbiyak-outdoor-mask: radial-gradient(ellipse 52% 52% at 50% 50%,#000 34%,#000 61%,rgba(0,0,0,.68) 78%,transparent 96%);
 }
-/* Two disjoint image and mask layers in a single fixed right-hand pseudo-element. */
+/* The outdoor party is the only fixed right-hand background. */
 body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::before {
   content:"";
   position:fixed;
   pointer-events:none;
   z-index:-1;
-  right:0;top:0;bottom:0;left:auto;
-  width:max(var(--bbiyak-art-lineup),var(--bbiyak-art-outdoor));
-  height:100%;
-  aspect-ratio:auto;
-  background-image:url("bbiyak-tales-chicks.webp"),url("bbiyak-five-chicks.webp");
-  background-position:right top,right bottom;
-  background-size:var(--bbiyak-art-lineup) auto,var(--bbiyak-art-outdoor) auto;
+  right:0;top:auto;bottom:0;left:auto;
+  width:var(--bbiyak-art-outdoor);
+  height:auto;
+  aspect-ratio:1672/941;
+  background-image:url("bbiyak-five-chicks.webp");
+  background-position:center;
+  background-size:contain;
   background-repeat:no-repeat;
   opacity:var(--bbiyak-art-alpha);
-  -webkit-mask-image:var(--bbiyak-lineup-mask),var(--bbiyak-outdoor-mask);
-  mask-image:var(--bbiyak-lineup-mask),var(--bbiyak-outdoor-mask);
-  -webkit-mask-position:right top,right bottom;
-  mask-position:right top,right bottom;
-  -webkit-mask-size:var(--bbiyak-art-lineup) calc(var(--bbiyak-art-lineup) * 682 / 2048),var(--bbiyak-art-outdoor) calc(var(--bbiyak-art-outdoor) * 941 / 1672);
-  mask-size:var(--bbiyak-art-lineup) calc(var(--bbiyak-art-lineup) * 682 / 2048),var(--bbiyak-art-outdoor) calc(var(--bbiyak-art-outdoor) * 941 / 1672);
+  -webkit-mask-image:var(--bbiyak-outdoor-mask);
+  mask-image:var(--bbiyak-outdoor-mask);
+  -webkit-mask-position:center;
+  mask-position:center;
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
   -webkit-mask-repeat:no-repeat;
   mask-repeat:no-repeat;
-  -webkit-mask-composite:source-over;
-  mask-composite:add;
 }
 /* The resting pair is already naturally faded on the right and bottom. */
 body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {
@@ -2807,7 +2801,7 @@ body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {
 @media(max-width:650px) {
   body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test) {
     --bbiyak-art-left:min(40vw,320px,45vh);
-    --bbiyak-art-lineup:min(56vw,760px,132vh);
+
     --bbiyak-art-outdoor:min(85vw,430px,84vh);
     --bbiyak-art-alpha:calc(var(--bbiyak-photo-opacity,.22) * .72);
   }
@@ -2820,4 +2814,57 @@ body.mobile-playing:not(.bb-game-menu-open)::after {display:none!important}
 @media print {
   body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::before,
   body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {display:none!important}
+}
+
+/* 19 adventurer chicks replace the original three title-side chicks.
+   This is an inline heading decoration and scrolls with the title. */
+body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):not(.bbiyak-theme-scheduler) h1::after {
+  content:"";
+  display:block;
+  float:right;
+  width:min(46%,540px);
+  aspect-ratio:5.2/1;
+  height:auto;
+  margin:0 0 0 8px;
+  background:url("bbiyak-tales-chicks.webp") center 43%/100% auto no-repeat;
+  opacity:.5;
+  pointer-events:none;
+  -webkit-mask-image:var(--bbiyak-lineup-mask);
+  mask-image:var(--bbiyak-lineup-mask);
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+}
+.bbiyak-theme-scheduler .header-actions::before {
+  content:"";
+  display:inline-block;
+  flex:0 1 auto;
+  min-width:0;
+  width:min(24vw,320px);
+  aspect-ratio:5.2/1;
+  height:auto;
+  background:url("bbiyak-tales-chicks.webp") center 43%/100% auto no-repeat;
+  opacity:.5;
+  pointer-events:none;
+  -webkit-mask-image:var(--bbiyak-lineup-mask);
+  mask-image:var(--bbiyak-lineup-mask);
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+}
+@media(max-width:650px) {
+  body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):not(.bbiyak-theme-scheduler) h1::after {
+    width:min(36%,180px);
+    margin-left:5px;
+  }
+  .bbiyak-theme-scheduler .header-actions::before {width:min(29vw,118px)}
+}
+body.bb-home .hero h1::after,
+body.bbiyak-theme-shell .bbiyak-theme-control::before,
+body.bbiyak-theme-test .bbiyak-theme-control::before {
+  content:none!important;
+  display:none!important;
+}
+@media print {
+  body h1::after,.bbiyak-theme-scheduler .header-actions::before {display:none!important}
 }
