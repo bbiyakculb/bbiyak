@@ -2756,7 +2756,9 @@ body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test) {
 
   --bbiyak-art-outdoor: min(46vw,720px,84vh);
   --bbiyak-art-alpha: min(1,calc(var(--bbiyak-photo-opacity,.22) + .10));
-  --bbiyak-outdoor-mask: radial-gradient(ellipse 52% 52% at 50% 50%,#000 34%,#000 61%,rgba(0,0,0,.68) 78%,transparent 96%);
+  /* Fade only the upper and inward (left) edges. The bottom/right reach
+     the viewport edges at full artwork opacity, without a circular halo. */
+  --bbiyak-outdoor-mask: linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 29%,#000 100%),linear-gradient(to right,transparent 0%,rgba(0,0,0,.5) 8%,#000 20%,#000 100%);
 }
 /* Dungeon illustration is the fixed lower-right background. The HOME hero still uses bbiyak-five-chicks.webp. */
 body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::before {
@@ -2775,6 +2777,8 @@ body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::before {
   opacity:var(--bbiyak-art-alpha);
   -webkit-mask-image:var(--bbiyak-outdoor-mask);
   mask-image:var(--bbiyak-outdoor-mask);
+  -webkit-mask-composite:source-in,source-over;
+  mask-composite:intersect;
   -webkit-mask-position:center;
   mask-position:center;
   -webkit-mask-size:100% 100%;
