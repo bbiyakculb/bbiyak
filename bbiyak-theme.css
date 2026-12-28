@@ -2434,7 +2434,7 @@ body{isolation:isolate;background:radial-gradient(ellipse at 86% 0,var(--bbiyak-
 body h1::before{content:"";display:inline-block;vertical-align:-.13em;width:.93em;height:1.06em;margin-right:.14em;background:url("bbiyak-one-chick.png") center/contain no-repeat;pointer-events:none}
 .bbiyak-theme-shell .content,.bbiyak-theme-shell #clubFrame,.bbiyak-theme-test iframe{background:var(--bbiyak-theme-background)}
 /* Artwork remains fixed in lower right, softened with an edge mask. */
-body:not(.bbiyak-theme-shell)::before{content:"";position:fixed;z-index:-1;pointer-events:none;width:clamp(320px,46vw,720px);aspect-ratio:1304/1206;right:-18px;bottom:-20px;background:url("bbiyak-five-chicks.webp") center/contain no-repeat;opacity:var(--bbiyak-photo-opacity);-webkit-mask-image:radial-gradient(ellipse at 55% 57%,#000 23%,#000 45%,transparent 73%);mask-image:radial-gradient(ellipse at 55% 57%,#000 23%,#000 45%,transparent 73%)}
+body:not(.bbiyak-theme-shell)::before{content:"";position:fixed;z-index:-1;pointer-events:none;width:clamp(320px,46vw,720px);aspect-ratio:1306/1205;right:-18px;bottom:-20px;background:url("bbiyak-dungeon-chicks.webp") center/contain no-repeat;opacity:var(--bbiyak-photo-opacity);-webkit-mask-image:radial-gradient(ellipse at 55% 57%,#000 23%,#000 45%,transparent 73%);mask-image:radial-gradient(ellipse at 55% 57%,#000 23%,#000 45%,transparent 73%)}
 .bbiyak-theme-control{display:inline-flex;align-items:center;gap:6px;color:var(--bbiyak-theme-accent);font:600 12px/1.2 system-ui,sans-serif;white-space:nowrap}
 .bbiyak-theme-control select{appearance:auto;color:var(--bbiyak-theme-text);background:var(--bbiyak-theme-surface);border:1px solid var(--bbiyak-theme-border);border-radius:7px;min-width:65px;min-height:29px;padding:3px 7px;font:inherit;cursor:pointer}
 .bbiyak-theme-control select:focus-visible{outline:2px solid var(--bbiyak-theme-accent);outline-offset:2px}
@@ -2748,18 +2748,17 @@ body.bb-home{
 
 
 /* Two independent fixed background artworks.
-   The 19-chick lineup is now a title decoration, not a fixed background.
+   The 19-chick lineup is disabled in both title and background.
    Upper-left and lower-right artwork remain disjoint on resize.
-   Keep the existing seasonal and HOME opacity variables; do not fade UI. */
+   Retain seasonal and HOME opacity differences, increasing artwork opacity by 10 percentage points; do not fade UI. */
 body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test) {
   --bbiyak-art-left: min(36vw,540px,45vh);
 
   --bbiyak-art-outdoor: min(46vw,720px,84vh);
-  --bbiyak-art-alpha: var(--bbiyak-photo-opacity,.22);
-  --bbiyak-lineup-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22x%22%3E%3Cstop%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.035%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.965%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22y%22%20x1%3D%220%22%20x2%3D%220%22%20y1%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3Cstop%20offset%3D%22.18%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%22.79%22%20stop-color%3D%22white%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22m%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20maskUnits%3D%22userSpaceOnUse%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23y%29%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23x%29%22%20mask%3D%22url%28%23m%29%22%2F%3E%3C%2Fsvg%3E");
+  --bbiyak-art-alpha: min(1,calc(var(--bbiyak-photo-opacity,.22) + .10));
   --bbiyak-outdoor-mask: radial-gradient(ellipse 52% 52% at 50% 50%,#000 34%,#000 61%,rgba(0,0,0,.68) 78%,transparent 96%);
 }
-/* The outdoor party is the only fixed right-hand background. */
+/* Dungeon illustration is the fixed lower-right background. The HOME hero still uses bbiyak-five-chicks.webp. */
 body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::before {
   content:"";
   position:fixed;
@@ -2768,8 +2767,8 @@ body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::before {
   right:0;top:auto;bottom:0;left:auto;
   width:var(--bbiyak-art-outdoor);
   height:auto;
-  aspect-ratio:1672/941;
-  background-image:url("bbiyak-five-chicks.webp");
+  aspect-ratio:1306/1205;
+  background-image:url("bbiyak-dungeon-chicks.webp");
   background-position:center;
   background-size:contain;
   background-repeat:no-repeat;
@@ -2802,8 +2801,8 @@ body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {
   body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test) {
     --bbiyak-art-left:min(40vw,320px,45vh);
 
-    --bbiyak-art-outdoor:min(85vw,430px,84vh);
-    --bbiyak-art-alpha:calc(var(--bbiyak-photo-opacity,.22) * .72);
+    --bbiyak-art-outdoor:min(85vw,430px,54vh);
+    --bbiyak-art-alpha:min(1,calc(var(--bbiyak-photo-opacity,.22) * .72 + .10));
   }
 }
 /* Respect existing focus modes and printing. */
@@ -2816,55 +2815,12 @@ body.mobile-playing:not(.bb-game-menu-open)::after {display:none!important}
   body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test)::after {display:none!important}
 }
 
-/* 19 adventurer chicks replace the original three title-side chicks.
-   This is an inline heading decoration and scrolls with the title. */
-body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):not(.bbiyak-theme-scheduler) h1::after {
-  content:"";
-  display:block;
-  float:right;
-  width:min(46%,540px);
-  aspect-ratio:5.2/1;
-  height:auto;
-  margin:0 0 0 8px;
-  background:url("bbiyak-tales-chicks.webp") center 43%/100% auto no-repeat;
-  opacity:.5;
-  pointer-events:none;
-  -webkit-mask-image:var(--bbiyak-lineup-mask);
-  mask-image:var(--bbiyak-lineup-mask);
-  -webkit-mask-size:100% 100%;
-  mask-size:100% 100%;
-  -webkit-mask-repeat:no-repeat;
-  mask-repeat:no-repeat;
-}
+/* No right-hand title chick artwork. Keep the title-left icon. */
+body h1::after,
+.bbiyak-theme-shell .bbiyak-theme-control::before,
+.bbiyak-theme-test .bbiyak-theme-control::before,
 .bbiyak-theme-scheduler .header-actions::before {
-  content:"";
-  display:inline-block;
-  flex:0 1 auto;
-  min-width:0;
-  width:min(24vw,320px);
-  aspect-ratio:5.2/1;
-  height:auto;
-  background:url("bbiyak-tales-chicks.webp") center 43%/100% auto no-repeat;
-  opacity:.5;
-  pointer-events:none;
-  -webkit-mask-image:var(--bbiyak-lineup-mask);
-  mask-image:var(--bbiyak-lineup-mask);
-  -webkit-mask-size:100% 100%;
-  mask-size:100% 100%;
-}
-@media(max-width:650px) {
-  body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):not(.bbiyak-theme-scheduler) h1::after {
-    width:min(36%,180px);
-    margin-left:5px;
-  }
-  .bbiyak-theme-scheduler .header-actions::before {width:min(29vw,118px)}
-}
-body.bb-home .hero h1::after,
-body.bbiyak-theme-shell .bbiyak-theme-control::before,
-body.bbiyak-theme-test .bbiyak-theme-control::before {
   content:none!important;
   display:none!important;
-}
-@media print {
-  body h1::after,.bbiyak-theme-scheduler .header-actions::before {display:none!important}
+  background:none!important;
 }
