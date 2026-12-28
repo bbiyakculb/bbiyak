@@ -2865,3 +2865,55 @@ body h1::after,
     padding-inline:var(--bbiyak-content-inset)!important;
   }
 }
+
+/* Exact index brand alignment: CSS variables come from the parent frame's
+   visible header and include the difference in classic scrollbar gutters. */
+:root[data-bbiyak-shell-rail="true"] body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):where(:not(.bbiyak-theme-shell,.bbiyak-theme-test,.bb-home,.bb-home-popup,.bb-game-focus,.bb-game-focused,.mobile-playing,.seotda-mobile-focus)) > header[data-bbiyak-page-title] {
+  box-sizing:border-box!important;
+  width:var(--bbiyak-shell-width)!important;
+  max-width:none!important;
+  margin-inline-start:var(--bbiyak-shell-left)!important;
+  margin-inline-end:auto!important;
+  padding-inline:0!important;
+}
+/* On narrow/touch screens keep native body widths; only align the title. */
+:root[data-bbiyak-shell-rail="true"] body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):where(:not(.bbiyak-theme-shell,.bbiyak-theme-test,.bb-home,.bb-home-popup,.bb-game-focus,.bb-game-focused,.mobile-playing,.seotda-mobile-focus)) > main[data-bbiyak-title-parent] > header[data-bbiyak-page-title] {
+  box-sizing:border-box!important;
+  width:var(--bbiyak-shell-width)!important;
+  max-width:none!important;
+  margin-inline-start:calc((100% - var(--bbiyak-title-viewport))/2 + var(--bbiyak-shell-left))!important;
+  margin-inline-end:auto!important;
+  padding-inline:0!important;
+}
+@media screen and (min-width:1001px) and (hover:hover) and (pointer:fine) {
+  /* Parent-aligned PC content edges, including all four overlay views.
+     No internal table, board, input or scrollbar sizes are changed. */
+  :root[data-bbiyak-shell-rail="true"] body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):where(:not(.bbiyak-theme-shell,.bbiyak-theme-test,.bb-home,.bb-home-popup,.bb-game-focus,.bb-game-focused,.mobile-playing,.seotda-mobile-focus)):has(> header[data-bbiyak-page-title],> main[data-bbiyak-title-parent]) > :is(main,footer),
+  :root[data-bbiyak-shell-rail="true"] body.tw-overlay:not(.bb-home-popup) > :is(#overlayToolbar,#start,#overlayCredit) {
+    box-sizing:border-box!important;
+    width:var(--bbiyak-shell-width)!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-inline-start:var(--bbiyak-shell-left)!important;
+    margin-inline-end:auto!important;
+    padding-inline:0!important;
+  }
+  :root[data-bbiyak-shell-rail="true"] body:not(.bbiyak-theme-shell):not(.bbiyak-theme-test):where(:not(.bbiyak-theme-shell,.bbiyak-theme-test,.bb-home,.bb-home-popup,.bb-game-focus,.bb-game-focused,.mobile-playing,.seotda-mobile-focus)) > main[data-bbiyak-title-parent] > header[data-bbiyak-page-title] {
+    width:100%!important;
+    margin-inline:0!important;
+    padding-inline:0!important;
+  }
+}
+/* Softer scrollbar for HOME homework status only, preserving the other feeds. */
+body.bb-home .party-panel > .feed {
+  scrollbar-color:rgba(110,122,136,.30) transparent!important;
+  scrollbar-color:color-mix(in srgb,var(--bbiyak-theme-accent,#527489) 34%,transparent) transparent!important;
+}
+body.bb-home .party-panel > .feed::-webkit-scrollbar-thumb {
+  background:rgba(110,122,136,.30)!important;
+  background:color-mix(in srgb,var(--bbiyak-theme-accent,#527489) 34%,transparent)!important;
+  border-radius:6px;
+}
+body.bb-home .party-panel > .feed::-webkit-scrollbar-thumb:hover {
+  background:color-mix(in srgb,var(--bbiyak-theme-accent,#527489) 52%,transparent)!important;
+}

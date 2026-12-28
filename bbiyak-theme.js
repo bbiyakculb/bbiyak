@@ -6,15 +6,50 @@
   const root = document.documentElement;
   let selected = "auto";
   root.dataset.bbiyakMotionVersion = "4";
-  // clientWidth excludes the desktop scrollbar, keeping nested title rails exact.
+  // Match the content rail to the actual index brand position, not to
+  // the narrower iframe viewport (which may reserve a scrollbar gutter).
+  function setRailValue(name,value) {
+    if (root.style.getPropertyValue(name) !== value)
+      root.style.setProperty(name,value);
+  }
+  function clearShellRail() {
+    if (root.dataset.bbiyakShellRail === "true") {
+      delete root.dataset.bbiyakShellRail;
+      root.style.removeProperty("--bbiyak-shell-left");
+      root.style.removeProperty("--bbiyak-shell-width");
+    }
+  }
   function syncTitleViewport() {
     const width = root.clientWidth;
-    if (width > 0 && root.style.getPropertyValue("--bbiyak-title-viewport") !== width + "px")
-      root.style.setProperty("--bbiyak-title-viewport", width + "px");
+    if (width <= 0) return;
+    setRailValue("--bbiyak-title-viewport",width+"px");
+    try {
+      const frame = window.frameElement;
+      // Do not affect standalone pages, HOME record popups or PIP.
+      if (!frame || frame.id !== "clubFrame" || window.parent === window) {
+        clearShellRail(); return;
+      }
+      const doc = window.parent.document;
+      const brand = doc.querySelector("body.bbiyak-theme-shell .brand-line h1");
+      const rail = doc.querySelector("body.bbiyak-theme-shell .header-inner");
+      if (!brand || !rail || !rail.getClientRects().length) {
+        clearShellRail(); return;
+      }
+      const frameLeft = frame.getBoundingClientRect().left + frame.clientLeft;
+      const headerRight = rail.getBoundingClientRect().right -
+        (parseFloat(window.parent.getComputedStyle(rail).paddingRight) || 0);
+      const left = Math.max(0,Math.min(width,brand.getBoundingClientRect().left-frameLeft));
+      const right = Math.max(left,Math.min(width,headerRight-frameLeft));
+      if (right-left < 100) {clearShellRail();return;}
+      setRailValue("--bbiyak-shell-left",left+"px");
+      setRailValue("--bbiyak-shell-width",(right-left)+"px");
+      root.dataset.bbiyakShellRail="true";
+    } catch (_) {clearShellRail();}
   }
   syncTitleViewport();
-  window.addEventListener("resize", syncTitleViewport);
-  document.addEventListener("DOMContentLoaded", syncTitleViewport);
+  window.addEventListener("resize",syncTitleViewport);
+  window.addEventListener("pageshow",syncTitleViewport);
+  document.addEventListener("DOMContentLoaded",syncTitleViewport);
   if (typeof ResizeObserver === "function") {
     const titleViewportObserver = new ResizeObserver(syncTitleViewport);
     titleViewportObserver.observe(root);
