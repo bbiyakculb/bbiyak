@@ -34,6 +34,10 @@ header[data-bbiyak-page-title]{display:block;flex-shrink:0;padding:28px 24px 0;w
 #lootSettingsDialog .loot-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 #lootSearch{flex:1;min-width:140px}
 #lootItems{max-height:min(48dvh,380px);overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+.loot-group+ .loot-group{border-top:1px solid var(--line)}
+.loot-group-title{position:sticky;top:0;z-index:1;margin:0;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.loot-group-title .dim{font-size:11px;font-weight:400}
+.loot-group .empty{padding:12px 10px;font-size:12px}
 .loot-option{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere}
 .loot-option:last-child{border-bottom:0}.loot-option input{flex-shrink:0}
 .loot-option:has(input:checked){background:var(--selected)}
@@ -224,7 +228,7 @@ body.tw-overlay #overlayCredit{
 </main>
 <dialog id="lootSettingsDialog" aria-labelledby="lootSettingsTitle">
  <h2 id="lootSettingsTitle">득템 설정</h2>
- <p class="dim small">로그에서 획득한 아이템 중 달력에 표시할 아이템을 선택하세요. 이전에 선택한 아이템도 목록에 유지됩니다.</p>
+ <p class="dim small">주요 아이템은 기본 제공되며, 기타 아이템은 로그에서 확인한 항목입니다. 달력에 표시할 아이템을 선택하세요.</p>
  <fieldset id="lootMetrics"><legend>달력 표시 항목</legend>
   <label><input id="lootEss" type="checkbox"> 정수</label><label><input id="lootXp" type="checkbox"> 경험치</label><label><input id="lootElso" type="checkbox"> 엘소</label>
  </fieldset>
@@ -254,9 +258,38 @@ const KINDS={ess:'경험의 정수',item:'아이템',use:'사용',exp:'경험치
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('twlog.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('twlog.'+k,JSON.stringify(v))}catch{}}};
 let on={ess:1,item:1,use:1,exp:1,spend:1,etc:1,hunt:0,elso:0,...store.get('on',{})}, hidden=new Set(store.get('hidden',[]));
 let marks=store.get('mark',{}), sel=null, tab=store.get('tab','get')==='use'?'use':'get', who=store.get('who',''); // who: ''=자동, '*'=모두
+const MAJOR_LOOT_ITEMS=Object.freeze([
+ '가짜 달여왕 군단의 무구',
+ '가짜 달여왕 군단의 각갑 파편',
+ '가짜 달여왕 군단의 펜던트 파편',
+ '가짜 달여왕 군단의 갑옷 파편',
+ '가짜 달여왕 군단의 건틀렛 파편',
+ '가짜 달여왕 군단의 투구 장식',
+ '가짜 달여왕 군단의 휘장 장식',
+ '가짜 달여왕 군단의 방패 조각',
+ '가짜 달여왕 군단의 무기 파편',
+ '가짜 달여왕 군단의 문양',
+ '룬의 결정',
+ '수호자의 영혼석',
+ '아크론 요새의 문양',
+ '아크론 요새의 변환 장치',
+ '연금술사의 시험관',
+ '에오니스 라피스',
+ '갤럭시 스톤',
+ '에테르 오브',
+ '설계자의 반지',
+ '세크리드 주화 주머니',
+ '세크리드 룬스톤',
+]);
+const MAJOR_LOOT_SET=new Set(MAJOR_LOOT_ITEMS);
 let pins=store.get('pins',['시오칸하임 코어 상자','장비 강화석']), notes=store.get('notes',{}), view=store.get('view','live');
 // Preserve the old default once, then allow essence to be deselected.
 if(store.get('calendarPinsVersion',0)!==1){pins=[...new Set([ESS,...pins])];store.set('pins',pins);store.set('calendarPinsVersion',1)}
+// Add the newly provided defaults once, including for existing installations.
+if(store.get('calendarMajorItemsVersion',0)!==1){
+ pins=[...new Set([...pins,...MAJOR_LOOT_ITEMS])];
+ store.set('pins',pins);store.set('calendarMajorItemsVersion',1);
+}
 const DEFAULT_CALENDAR_METRICS={xp:false,elso:true};
 function validateCalendarMetrics(x){
  if(x===undefined)return {...DEFAULT_CALENDAR_METRICS};
@@ -906,7 +939,7 @@ const LOOT_SETTINGS_FORMAT='bbiyak-overlay-loot-settings',LOOT_RECORD_FORMAT='bb
 const validLootName=n=>typeof n==='string'&&n.trim().length>0&&n.length<=200&&!['__proto__','prototype','constructor'].includes(n)&&!/[\x00-\x1f\x7f]/.test(n);
 function lootMessage(message,error=false){const e=$('lootStatus');e.textContent=message;e.classList.toggle('err',error)}
 function lootNames(){
- const a=new Set(pins.filter(validLootName));
+ const a=new Set([...MAJOR_LOOT_ITEMS,...pins.filter(validLootName)]);
  for(const s of Object.values(days)){
   for(const [n,count] of Object.entries(s.items||{}))if(count>0&&validLootName(n))a.add(n);
   if(s.ess>0)a.add(ESS);
@@ -917,16 +950,24 @@ function lootNames(){
 let lootDraft=null,lootMetricsDraft=null;
 function visibleLootNames(){
  const q=$('lootSearch').value.trim().toLocaleLowerCase();
- return lootNames().filter(n=>n!==ESS&&(!q||n.toLocaleLowerCase().includes(q))&&(!$('lootSelectedOnly').checked||lootDraft.has(n)));
+ const matches=n=>n!==ESS&&(!q||n.toLocaleLowerCase().includes(q))&&(!$('lootSelectedOnly').checked||lootDraft.has(n));
+ return [...MAJOR_LOOT_ITEMS.filter(matches),...lootNames().filter(n=>!MAJOR_LOOT_SET.has(n)&&matches(n))];
 }
 function drawLootOptions(){
  const a=visibleLootNames(),list=$('lootItems');
- list.replaceChildren(...a.map(n=>{
-  const label=el('label','loot-option'),c=el('input');c.type='checkbox';c.checked=lootDraft.has(n);
-  c.onchange=()=>{c.checked?lootDraft.add(n):lootDraft.delete(n);if($('lootSelectedOnly').checked&&!c.checked)drawLootOptions();else updateLootSelectionCount()};
-  label.append(c,el('span','',n));return label;
- }));
- if(!a.length)list.append(el('div','empty','조건에 맞는 아이템이 없습니다.'));
+ const makeGroup=(title,names,empty)=>{
+  const group=el('section','loot-group'),heading=el('h3','loot-group-title',title);
+  heading.append(el('span','dim',names.length+'개'));group.append(heading);
+  for(const n of names){
+   const label=el('label','loot-option'),c=el('input');c.type='checkbox';c.checked=lootDraft.has(n);
+   c.onchange=()=>{c.checked?lootDraft.add(n):lootDraft.delete(n);if($('lootSelectedOnly').checked&&!c.checked)drawLootOptions();else updateLootSelectionCount()};
+   label.append(c,el('span','',n));group.append(label);
+  }
+  if(!names.length)group.append(el('div','empty',empty));
+  return group;
+ };
+ const major=a.filter(n=>MAJOR_LOOT_SET.has(n)),other=a.filter(n=>!MAJOR_LOOT_SET.has(n));
+ list.replaceChildren(makeGroup('주요 아이템',major,'조건에 맞는 주요 아이템이 없습니다.'),makeGroup('기타 아이템 (로그 및 기존 선택)',other,'조건에 맞는 기타 아이템이 없습니다.'));
  $('lootSelectVisible').disabled=!a.length;$('lootClearVisible').disabled=!a.length;updateLootSelectionCount();
 }
 function updateLootSelectionCount(){$('lootSelectionCount').textContent=(lootDraft.size+Number(lootMetricsDraft.xp)+Number(lootMetricsDraft.elso))+'개 선택'}
