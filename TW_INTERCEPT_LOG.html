@@ -177,6 +177,39 @@ body.tw-overlay #overlayCredit{
  body.tw-overlay #calv .detail{padding-left:0}
  body.tw-overlay #calv #cal{padding-right:0}
 }
+
+/* The calendar is document-scrolled, never a viewport-height inner scroller. */
+body.tw-overlay:has(#calv:not([hidden])){height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+body.tw-overlay #calv:not([hidden]){flex:1 0 auto;min-height:0;max-height:none;overflow:visible}
+body.tw-overlay #calv #calcols{flex:none;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start;gap:16px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px;overflow:visible;max-height:none}
+body.tw-overlay #calv #cal{min-width:0;padding:0;overflow:visible;align-content:start;grid-auto-rows:auto}
+body.tw-overlay #calv .day{min-height:86px;height:auto;overflow:visible;min-width:0}
+body.tw-overlay #calv .day .l{align-items:baseline;flex-wrap:wrap;gap:0 4px}
+body.tw-overlay #calv .day .l i{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+body.tw-overlay #calv .day .l b{flex:none;margin-left:auto}
+#monthSummary{min-width:0;padding:0 0 0 12px;border-left:1px solid var(--line)}
+#monthSummary h2{font-size:15px;margin:0 0 6px}
+#monthSummary #mstats{display:grid;gap:0;padding:0;border:0}
+#monthSummary #mstats>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);min-width:0}
+#monthSummary #mstats span{font-size:12px;overflow-wrap:anywhere;min-width:0}
+#monthSummary #mstats b{font-size:13px;white-space:nowrap;flex:none}
+#calendarNotes{margin-top:12px;color:var(--dim);font-size:12px}
+#calendarNotes summary{cursor:pointer}
+body.tw-overlay #calv #calendarNotes .detail{padding:8px 0 0}
+.loot-check{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer}
+.loot-alias-input{width:100px;max-width:36%;min-width:0;padding:4px 6px;font-size:12px}
+#lootItems{--loot-alias-width:clamp(76px,26%,112px)}
+.loot-option,.loot-column-head{display:grid;grid-template-columns:minmax(0,1fr) var(--loot-alias-width);align-items:center;gap:8px}
+.loot-column-head{font-size:12px;color:var(--dim);padding:5px 10px;border-bottom:1px solid var(--line)}
+.loot-column-head span:first-child{padding-left:22px}
+.loot-column-head span:last-child{text-align:center}
+.loot-option .loot-alias-input{width:100%;max-width:none;min-width:0;cursor:text}
+.loot-alias-input::placeholder{color:var(--dim);opacity:.55}
+@media(max-width:820px){
+ body.tw-overlay #calv #calcols{grid-template-columns:minmax(0,1fr)}
+ body.tw-overlay #calv .day{min-height:72px}
+ #monthSummary{border-left:0;padding:10px 0 0;border-top:1px solid var(--line)}
+}
 </style>
 <script src="bbiyak-theme.js?v=5"></script>
 <link rel="stylesheet" href="bbiyak-theme.css?v=6">
@@ -217,8 +250,7 @@ body.tw-overlay #overlayCredit{
 <main id="calv" hidden>
   <div class="sub"><button id="prev" aria-label="이전 달">‹</button><b id="ym" style="font-size:16px;min-width:104px;text-align:center"></b><button id="next" aria-label="다음 달">›</button>
     <span id="idx" class="dim small"></span><span style="flex:1"></span><button id="lootSettings" type="button">득템 설정</button><button id="exp" type="button">백업(득템기록)</button><button id="imp" type="button">복구(득템기록)</button><input id="impf" type="file" accept=".json,application/json" hidden><button id="lootSave" type="button">설정 저장</button><button id="lootRestore" type="button">설정 복원</button><input id="lootSettingsFile" type="file" accept=".json,application/json" hidden><p id="lootStatus" role="status" aria-live="polite"></p></div>
-  <div id="mstats" class="stats"></div>
-  <div id="calcols"><div class="scroll"><div id="cal"></div></div><section class="scroll" id="detail"></section></div>
+  <div id="calcols"><div id="cal"></div><section id="monthSummary" aria-labelledby="monthSummaryTitle"><h2 id="monthSummaryTitle">월간 득템 합계</h2><div id="mstats" class="stats"></div><details id="calendarNotes"><summary>선택 날짜 메모 · 시드</summary><div id="detail"></div></details></section></div>
 </main>
 <main id="essv" class="scroll" hidden><div class="pad" id="essnow"></div><div class="pad"><h2 id="hh"></h2><div id="hours"></div></div>
   <div class="pad"><h2 id="eh"></h2><table style="max-width:900px"><thead><tr><th>날짜</th><th>얻은 경험치</th><th>교환한 경험치</th><th>차이</th><th>교환</th><th>정수 합계</th></tr></thead><tbody id="esst"></tbody></table></div></main>
@@ -248,7 +280,8 @@ body.tw-overlay #overlayCredit{
  <fieldset id="lootMetrics"><legend>달력 표시 항목</legend>
   <label><input id="lootEss" type="checkbox"> 정수</label><label><input id="lootXp" type="checkbox"> 경험치</label><label><input id="lootElso" type="checkbox"> 엘소</label>
  </fieldset>
- <div class="loot-controls"><input id="lootSearch" type="search" placeholder="아이템 이름 검색" aria-label="아이템 검색"><label class="small"><input id="lootSelectedOnly" type="checkbox"> 선택한 아이템만</label></div>
+ <div class="loot-controls"><input id="lootSearch" type="search" placeholder="아이템 이름 또는 약어 검색" aria-label="아이템 검색"><label class="small"><input id="lootSelectedOnly" type="checkbox"> 선택한 아이템만</label></div>
+ <p id="lootAliasHelp" class="dim small">약어는 달력에만 표시됩니다. 빈칸으로 두면 실제 아이템 이름이 표시됩니다.</p>
  <div id="lootItems"></div>
  <div class="loot-controls"><button type="button" id="lootSelectVisible">검색 결과 전체 선택</button><button type="button" id="lootClearVisible">검색 결과 선택 해제</button></div>
  <div class="loot-controls"><span id="lootSelectionCount" role="status"></span><button id="lootCancel" type="button">취소</button><button id="lootApply" type="button" class="main">적용</button></div>
@@ -305,6 +338,20 @@ const MAJOR_LOOT_ITEMS=Object.freeze([
  '세크리드 룬스톤',
 ]);
 const MAJOR_LOOT_SET=new Set(MAJOR_LOOT_ITEMS);
+const DEFAULT_LOOT_ALIASES=Object.freeze(Object.fromEntries(MAJOR_LOOT_ITEMS.map((n,i)=>[n,['짭무구','짭다리','짭목걸이','짭갑옷','짭건틀','짭투구','짭휘장','짭방패','짭무기','짭문양','룬결','수영석','문양','변장','시험관','라피스','스톤','오브','설반','주화','룬스톤'][i]])));
+function validateLootAliases(x){
+ const result={...DEFAULT_LOOT_ALIASES};
+ if(x===undefined)return result;
+ if(!x||typeof x!=='object'||Array.isArray(x)||Object.keys(x).length>10000)throw Error('약어 설정이 올바르지 않습니다.');
+ for(const [n,a] of Object.entries(x)){
+  if(!n.trim()||n.length>200||['__proto__','prototype','constructor'].includes(n)||/[\x00-\x1f\x7f]/.test(n)||typeof a!=='string'||a.length>40||/[\x00-\x1f\x7f]/.test(a))throw Error('약어 설정이 올바르지 않습니다.');
+  result[n]=a.trim();
+ }
+ return result;
+}
+let lootAliases;
+try{lootAliases=validateLootAliases(store.get('lootAliases',undefined))}catch(_){lootAliases=validateLootAliases(undefined)}
+const lootAlias=(name,map=lootAliases)=>Object.hasOwn(map,name)&&map[name]?map[name]:name;
 let pins=store.get('pins',['시오칸하임 코어 상자','장비 강화석']), notes=store.get('notes',{}), view=store.get('view','live');
 // Preserve the old default once, then allow essence to be deselected.
 if(store.get('calendarPinsVersion',0)!==1){pins=[...new Set([ESS,...pins])];store.set('pins',pins);store.set('calendarPinsVersion',1)}
@@ -925,6 +972,7 @@ const lootCount=(s,n)=>n===ESS?(s.items?.[n]??s.ess??0):(Object.hasOwn(s.items||
 function renderCal(){
   initMonth();const[y,m]=month.split('-').map(Number);$('ym').textContent=`${y}년 ${m}월`;
   const D=monthDays(),sum=f=>D.reduce((a,s)=>a+f(s),0);
+  $('monthSummaryTitle').textContent=m+'월 득템 합계';
   let seed=0;for(const d in notes)if(d.startsWith(month))seed+=seedOf(d);
   $('mstats').replaceChildren(...stat([...pins.map(p=>[p,sum(s=>lootCount(s,p)).toLocaleString()+'개']),...(calendarMetrics.xp?[['얻은 경험치',fmt(sum(s=>s.xp))]]:[]),...(calendarMetrics.elso?[['엘소 포인트',sum(s=>s.elso).toLocaleString()]]:[]),...(seed?[['시드 (직접 입력)',signed(seed)]]:[])]));
   const c=[...'일월화수목금토'].map(d=>el('div','dow',d));
@@ -932,8 +980,8 @@ function renderCal(){
   for(let i=1;i<=new Date(y,m,0).getDate();i++){
     const d=`${month}-${p2(i)}`,s=days[d],nt=notes[d],b=el('button','day'+(s?'':' none')+(d===day?' on':'')+(d===iso(new Date())?' today':''));
     const h=el('span','d',i);if(nt&&nt.memo)h.append(el('span','','메모'));b.append(h);
-    const l=(k,v,loot=false)=>{const r=el('span',loot?'l loot-item':'l');r.title=k+' '+v;r.append(el('i','',k),el('b','',v));b.append(r)};
-    if(s){for(const p of pins){const count=lootCount(s,p);if(count)l(p===ESS?'정수':p,count.toLocaleString(),true)}if(calendarMetrics.xp)l('경험치',fmt(s.xp).split(' ')[0],true);if(calendarMetrics.elso)l('엘소',s.elso.toLocaleString(),true)}
+    const l=(k,v,loot=false,fullName=k)=>{const r=el('span',loot?'l loot-item':'l');r.title=fullName+' '+v;r.append(el('i','',k),el('b','',v));b.append(r)};
+    if(s){for(const p of pins){const count=lootCount(s,p);if(count)l(p===ESS?'정수':lootAlias(p),count.toLocaleString(),true,p)}if(calendarMetrics.xp)l('경험치',fmt(s.xp).split(' ')[0],true);if(calendarMetrics.elso)l('엘소',s.elso.toLocaleString(),true)}
     if(seedOf(d))l('시드',signed(seedOf(d)));
     b.onclick=()=>{day=d;renderCal()};c.push(b)}
   $('cal').replaceChildren(...c);
@@ -941,22 +989,13 @@ function renderCal(){
 }
 let detailDay=null, keep=false; // keep: 입력칸을 쓰는 중에는 다시 그리지 않음
 function drawDetail(){
-  detailDay=day;const box=$('detail');if(!day){box.replaceChildren(el('div','empty','날짜를 누르면 그날 기록이 나옵니다.'));return}
-  const s=days[day],nt=notes[day]||{},t=el('div','detail'),out=[t];
+  detailDay=day;const box=$('detail');if(!day){box.replaceChildren(el('p','dim','달력에서 날짜를 선택하세요.'));return}
+  const nt=notes[day]||{},t=el('div','detail'),out=[t];
   t.append(el('h2','',day));
-  const f=files.find(h=>dateOf(h.name)===day);
-  if(s&&f){const b=el('button','','이날 상세 로그 보기');b.onclick=()=>{openDay(f.name);show('live')};t.append(b)}
-  if(!s)t.append(el('p','dim','이날 로그 파일이 없습니다.'));
   const save=(k,v)=>{const n={...notes[day],[k]:v.trim()};if(!n.seed&&!n.memo)delete notes[day];else notes[day]=n;store.set('notes',notes);keep=true;renderCal();keep=false};
   const l1=el('label','','시드 수입 (예: 3억 5000만, 지출은 -5000만)'),i1=el('input');i1.value=nt.seed||'';
   i1.onchange=()=>{const v=i1.value.trim(),bad=v&&!/^-?\s*[\d,]+(\.\d+)?\s*([조억만]\s*([\d,]+\s*[억만]?\s*)*)?$/.test(v);i1.setCustomValidity(bad?'숫자나 3억 5000만 형태로 적어 주세요':'');if(bad)i1.reportValidity();else save('seed',v)};l1.append(i1);
   const l2=el('label','','메모'),i2=el('textarea');i2.rows=2;i2.value=nt.memo||'';i2.onchange=()=>save('memo',i2.value);l2.append(i2);t.append(l1,l2);
-  if(s){
-    const tb=(h,rows)=>{const x=el('table'),b=el('tbody');const th=el('tr');th.append(el('th','',h),el('th','','수량'));const H=el('thead');H.append(th);b.append(...rows);x.append(H,b);return x};
-    out.push(tb('획득',[...(calendarMetrics.xp?[row('얻은 경험치',fmt(s.xp))]:[]),...(calendarMetrics.elso?[row('엘소 포인트',s.elso.toLocaleString())]:[]),...Object.entries(s.items).filter(([n])=>n!==ESS||pinned(ESS)).sort((a,b)=>pinned(b[0])-pinned(a[0])||b[1]-a[1]).map(([n,c])=>{const a=el('div','sn');a.append(star(n),el('span','',n));return row(cell(a),c.toLocaleString())})]));
-    const u=Object.entries(s.use).map(([k,c])=>[...k.split('\t'),c]).filter(a=>mine(a[0],s.top)).sort((a,b)=>b[2]-a[2]);
-    if(u.length)out.push(tb('사용',u.map(a=>row(a[1],a[2].toLocaleString()))));
-  }
   box.replaceChildren(...out);
 }
 // Calendar acquisition criteria and record archives are deliberately separate.
@@ -964,7 +1003,7 @@ const LOOT_SETTINGS_FORMAT='bbiyak-overlay-loot-settings',LOOT_RECORD_FORMAT='bb
 const validLootName=n=>typeof n==='string'&&n.trim().length>0&&n.length<=200&&!['__proto__','prototype','constructor'].includes(n)&&!/[\x00-\x1f\x7f]/.test(n);
 function lootMessage(message,error=false){const e=$('lootStatus');e.textContent=message;e.classList.toggle('err',error)}
 function lootNames(){
- const a=new Set([...MAJOR_LOOT_ITEMS,...pins.filter(validLootName)]);
+ const a=new Set([...MAJOR_LOOT_ITEMS,...Object.keys(lootAliases).filter(validLootName),...pins.filter(validLootName)]);
  for(const s of Object.values(days)){
   for(const [n,count] of Object.entries(s.items||{}))if(count>0&&validLootName(n))a.add(n);
   if(s.ess>0)a.add(ESS);
@@ -972,10 +1011,10 @@ function lootNames(){
  for(const P of new Set([L,V]))if(P)for(const e of P.ev||[])if((e.k==='item'||e.k==='ess')&&validLootName(e.name))a.add(e.name);
  return [...a].sort((a,b)=>a.localeCompare(b,'ko'));
 }
-let lootDraft=null,lootMetricsDraft=null;
+let lootDraft=null,lootMetricsDraft=null,lootAliasDraft=null;
 function visibleLootNames(){
  const q=$('lootSearch').value.trim().toLocaleLowerCase();
- const matches=n=>n!==ESS&&(!q||n.toLocaleLowerCase().includes(q))&&(!$('lootSelectedOnly').checked||lootDraft.has(n));
+ const matches=n=>n!==ESS&&(!q||(n.toLocaleLowerCase().includes(q)||lootAlias(n,lootAliasDraft).toLocaleLowerCase().includes(q)))&&(!$('lootSelectedOnly').checked||lootDraft.has(n));
  return [...MAJOR_LOOT_ITEMS.filter(matches),...lootNames().filter(n=>!MAJOR_LOOT_SET.has(n)&&matches(n))];
 }
 function drawLootOptions(){
@@ -983,10 +1022,13 @@ function drawLootOptions(){
  const makeGroup=(title,names,empty)=>{
   const group=el('section','loot-group'),heading=el('h3','loot-group-title',title);
   heading.append(el('span','dim',names.length+'개'));group.append(heading);
+  if(names.length){const cols=el('div','loot-column-head');cols.append(el('span','','아이템명'),el('span','','약어'));group.append(cols)}
   for(const n of names){
-   const label=el('label','loot-option'),c=el('input');c.type='checkbox';c.checked=lootDraft.has(n);
+   const option=el('div','loot-option'),label=el('label','loot-check'),c=el('input');c.type='checkbox';c.checked=lootDraft.has(n);
    c.onchange=()=>{c.checked?lootDraft.add(n):lootDraft.delete(n);if($('lootSelectedOnly').checked&&!c.checked)drawLootOptions();else updateLootSelectionCount()};
-   label.append(c,el('span','',n));group.append(label);
+   label.append(c,el('span','',n));option.append(label);
+   {const a=el('input','loot-alias-input');a.type='text';a.maxLength=40;a.placeholder='약어';a.value=Object.hasOwn(lootAliasDraft,n)?lootAliasDraft[n]:'';a.setAttribute('aria-label',n+' 약어');a.oninput=()=>{lootAliasDraft[n]=a.value.replace(/[\x00-\x1f\x7f]/g,'').slice(0,40)};option.append(a)}
+   group.append(option);
   }
   if(!names.length)group.append(el('div','empty',empty));
   return group;
@@ -996,11 +1038,11 @@ function drawLootOptions(){
  $('lootSelectVisible').disabled=!a.length;$('lootClearVisible').disabled=!a.length;updateLootSelectionCount();
 }
 function updateLootSelectionCount(){$('lootSelectionCount').textContent=(lootDraft.size+Number(lootMetricsDraft.xp)+Number(lootMetricsDraft.elso))+'개 선택'}
-function applyLootPins(a,metrics=calendarMetrics){
- calendarMetrics=validateCalendarMetrics(metrics);pins=[...new Set(a)];store.set('pins',pins);store.set('calendarPinsVersion',1);store.set('calendarMetrics',calendarMetrics);renderAll();
+function applyLootPins(a,metrics=calendarMetrics,aliases=lootAliases){
+ const validated=validateLootAliases(aliases);calendarMetrics=validateCalendarMetrics(metrics);lootAliases=validated;store.set('lootAliases',lootAliases);pins=[...new Set(a)];store.set('pins',pins);store.set('calendarPinsVersion',1);store.set('calendarMetrics',calendarMetrics);renderAll();
 }
 $('lootSettings').onclick=()=>{
- lootDraft=new Set(pins);lootMetricsDraft={...calendarMetrics};$('lootEss').checked=lootDraft.has(ESS);$('lootXp').checked=lootMetricsDraft.xp;$('lootElso').checked=lootMetricsDraft.elso;$('lootSearch').value='';$('lootSelectedOnly').checked=false;drawLootOptions();$('lootSettingsDialog').showModal();
+ lootDraft=new Set(pins);lootMetricsDraft={...calendarMetrics};lootAliasDraft=validateLootAliases(lootAliases);$('lootEss').checked=lootDraft.has(ESS);$('lootXp').checked=lootMetricsDraft.xp;$('lootElso').checked=lootMetricsDraft.elso;$('lootSearch').value='';$('lootSelectedOnly').checked=false;drawLootOptions();$('lootSettingsDialog').showModal();
 };
 $('lootEss').onchange=()=>{$('lootEss').checked?lootDraft.add(ESS):lootDraft.delete(ESS);updateLootSelectionCount()};
 $('lootXp').onchange=()=>{lootMetricsDraft.xp=$('lootXp').checked;updateLootSelectionCount()};
@@ -1010,7 +1052,7 @@ $('lootSelectVisible').onclick=()=>{for(const n of visibleLootNames())lootDraft.
 $('lootClearVisible').onclick=()=>{for(const n of visibleLootNames())lootDraft.delete(n);drawLootOptions()};
 $('lootCancel').onclick=()=>$('lootSettingsDialog').close();
 $('lootApply').onclick=()=>{
- applyLootPins([...lootDraft],lootMetricsDraft);$('lootSettingsDialog').close();lootMessage('득템 설정을 적용했습니다.');
+ applyLootPins([...lootDraft],lootMetricsDraft,lootAliasDraft);$('lootSettingsDialog').close();lootMessage('득템 설정을 적용했습니다.');
 };
 function downloadLootJSON(data,filename){
  const a=el('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'}));
@@ -1018,17 +1060,17 @@ function downloadLootJSON(data,filename){
 }
 function validateLootSettings(j){
  if(!j||j.format!==LOOT_SETTINGS_FORMAT||j.version!==1||!Array.isArray(j.pins)||j.pins.length>10000||!j.pins.every(validLootName))throw Error('올바른 득템 설정 파일이 아닙니다.');
- return {pins:[...new Set(j.pins)],calendarMetrics:validateCalendarMetrics(j.calendarMetrics)};
+ return {pins:[...new Set(j.pins)],calendarMetrics:validateCalendarMetrics(j.calendarMetrics),lootAliases:validateLootAliases(j.lootAliases)};
 }
 $('lootSave').onclick=()=>{
- try{downloadLootJSON({format:LOOT_SETTINGS_FORMAT,version:1,pins,calendarMetrics},'삐약_득템설정.json');lootMessage('득템 기준만 설정 파일로 저장했습니다.')}catch(e){lootMessage('설정 저장 실패: '+e.message,true)}
+ try{downloadLootJSON({format:LOOT_SETTINGS_FORMAT,version:1,pins,calendarMetrics,lootAliases},'삐약_득템설정.json');lootMessage('득템 기준만 설정 파일로 저장했습니다.')}catch(e){lootMessage('설정 저장 실패: '+e.message,true)}
 };
 $('lootRestore').onclick=()=>$('lootSettingsFile').click();
 $('lootSettingsFile').onchange=async e=>{
  const f=e.target.files?.[0];e.target.value='';if(!f)return;
  try{
   if(f.size>2*1024*1024)throw Error('설정 파일이 너무 큽니다.');
-  const a=validateLootSettings(JSON.parse(await f.text()));applyLootPins(a.pins,a.calendarMetrics);lootMessage('득템 기준을 복원했습니다. 기록은 그대로 유지됩니다.');
+  const a=validateLootSettings(JSON.parse(await f.text()));applyLootPins(a.pins,a.calendarMetrics,a.lootAliases);lootMessage('득템 기준을 복원했습니다. 기록은 그대로 유지됩니다.');
  }catch(err){lootMessage('설정 복원 실패: '+err.message,true)}
 };
 const recordObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -1464,7 +1506,7 @@ window.addEventListener('pagehide',()=>{if(pipW&&!pipW.closed)try{pipW.close()}c
 const PERSONAL_FORMAT='bbiyak-overlay-personal-settings',PERSONAL_VERSION=3;
 function personalSettingsSnapshot(){
  return {format:PERSONAL_FORMAT,version:PERSONAL_VERSION,settings:{
-  readSeconds,bcfg,custom,buffProfile:snapshotBuffProfile(),pipGroups:pipGroups.slice(),pipFixedNames:pipFixedNames.slice(),snd,leads,vol,on,hidden:[...hidden],pins,calendarPinsVersion:1,calendarMetrics,who,view,tab,
+  readSeconds,bcfg,custom,buffProfile:snapshotBuffProfile(),pipGroups:pipGroups.slice(),pipFixedNames:pipFixedNames.slice(),snd,leads,vol,on,hidden:[...hidden],pins,calendarPinsVersion:1,calendarMetrics,lootAliases,who,view,tab,
   range:$('range').value==='hour'?'hour':'all'
  }};
 }
@@ -1501,7 +1543,7 @@ function validatePersonalSettings(data){
   const n=canon(c.n);customs.set(n,{n,m:c.m,ph:c.ph,category:normalizeCategory(c.category,n)});
  }
  return {readSeconds:x.readSeconds,bcfg:config,custom:[...customs.values()],buffProfile:data.version>=2?validateBuffProfile(x.buffProfile):defaultProfile,pipGroups:normalizePipGroups(x.pipGroups),pipFixedNames:x.pipFixedNames===undefined?PIP_DEFAULT_FIXED_NAMES.slice():namesList(x.pipFixedNames),snd:x.snd?1:0,leads:[...new Set(x.leads)],vol:x.vol,
-  on:filters,hidden:namesList(x.hidden),pins:x.calendarPinsVersion===1?namesList(x.pins):[...new Set([ESS,...namesList(x.pins)])],calendarPinsVersion:1,calendarMetrics:validateCalendarMetrics(x.calendarMetrics),who:x.who,view:x.view,tab:x.tab,range:x.range};
+  on:filters,hidden:namesList(x.hidden),pins:x.calendarPinsVersion===1?namesList(x.pins):[...new Set([ESS,...namesList(x.pins)])],calendarPinsVersion:1,calendarMetrics:validateCalendarMetrics(x.calendarMetrics),lootAliases:validateLootAliases(x.lootAliases),who:x.who,view:x.view,tab:x.tab,range:x.range};
 }
 function settingsMessage(text,error=false){
  const e=$('settingsStatus');e.textContent=text;e.classList.toggle('err',error);
@@ -1512,7 +1554,7 @@ function applyPersonalSettings(x){
  applyBuffProfile(x.buffProfile);
  pipGroups=normalizePipGroups(x.pipGroups);pipFixedNames=normalizePipFixedNames(x.pipFixedNames);
  readSeconds=x.readSeconds;bcfg=x.bcfg;custom=x.custom;snd=x.snd;leads=x.leads;vol=x.vol;
- on=x.on;hidden=new Set(x.hidden);pins=x.pins;calendarMetrics=x.calendarMetrics;who=x.who;view=x.view;tab=x.tab;
+ on=x.on;hidden=new Set(x.hidden);pins=x.pins;calendarMetrics=x.calendarMetrics;lootAliases=x.lootAliases;who=x.who;view=x.view;tab=x.tab;
  for(const [k,v] of Object.entries(x))store.set(k,v);
  store.set('buffRulesRevision',2);
  $('range').value=x.range;updateReadControls();
